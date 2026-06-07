@@ -1,0 +1,95 @@
+{
+  "chapter": "ch19",
+  "cards": [
+    {
+      "id": "ch19-c01",
+      "front": "What are the three main email protocols and what does each one do?",
+      "back": "SMTP (Simple Mail Transfer Protocol) sends and relays email between servers. IMAP (Internet Message Access Protocol) lets email clients read mail stored on a server, keeping it synchronized across devices. POP3 (Post Office Protocol v3) downloads mail to a local device, typically removing it from the server.",
+      "tags": ["smtp", "imap", "pop3", "email"]
+    },
+    {
+      "id": "ch19-c02",
+      "front": "What is a DNS MX record and why is it needed for email?",
+      "back": "An MX (Mail Exchanger) record is a special DNS record that specifies which mail server should receive email for a given domain. When your mail server wants to deliver a message to user@example.com, it looks up the MX record for example.com to find the correct destination server.",
+      "tags": ["dns", "mx-record", "email-routing"]
+    },
+    {
+      "id": "ch19-c03",
+      "front": "What is the fundamental authentication flaw built into the original SMTP design?",
+      "back": "SMTP was designed with no sender authentication. Any server can connect to any other server and claim to be sending mail from any address. The receiving server had no built-in way to verify the claim, making email forgery trivially easy and enabling spam and phishing at scale.",
+      "tags": ["smtp", "authentication", "security-history"]
+    },
+    {
+      "id": "ch19-c04",
+      "front": "What does SPF do and how does it work?",
+      "back": "SPF (Sender Policy Framework) is a DNS TXT record that a domain owner publishes to list which IP addresses are authorized to send email for their domain. Receiving servers check this record against the sending server's IP. If it does not match, the message fails SPF and may be rejected or marked as spam.",
+      "tags": ["spf", "email-authentication", "dns"]
+    },
+    {
+      "id": "ch19-c05",
+      "front": "What does DKIM do and how does it differ from SPF?",
+      "back": "DKIM (DomainKeys Identified Mail) cryptographically signs outgoing email using a private key. The corresponding public key is published in DNS. Receivers verify the signature to confirm the message was sent by an authorized server and was not modified in transit. Unlike SPF, DKIM is based on cryptographic signatures rather than IP addresses, and survives email forwarding.",
+      "tags": ["dkim", "email-authentication", "cryptography"]
+    },
+    {
+      "id": "ch19-c06",
+      "front": "What role does DMARC play in email authentication?",
+      "back": "DMARC (Domain-Based Message Authentication, Reporting and Conformance) is a DNS policy record that tells receiving servers what to do when messages fail both SPF and DKIM — reject them, quarantine them to spam, or take no action. It also requests that receivers send reports back to the domain owner so they can monitor for spoofing.",
+      "tags": ["dmarc", "email-policy", "reporting"]
+    },
+    {
+      "id": "ch19-c07",
+      "front": "Why is email content not private by default, even when TLS is used?",
+      "back": "TLS encrypts the connection between servers in transit, but the servers themselves store messages in plaintext. Your email provider can read your mail, and so can anyone who gains access to those servers. Only end-to-end encryption tools like PGP protect the content from the servers themselves.",
+      "tags": ["email-privacy", "tls", "end-to-end-encryption"]
+    },
+    {
+      "id": "ch19-c08",
+      "front": "What is the difference between SFTP and FTP?",
+      "back": "FTP (File Transfer Protocol) is a legacy plaintext protocol that transmits files and credentials unencrypted. SFTP (SSH File Transfer Protocol) is a completely different protocol that runs inside an SSH tunnel, inheriting SSH's encryption and authentication. Despite the similar name, SFTP is not FTP with TLS added.",
+      "tags": ["sftp", "ftp", "ssh", "file-transfer"]
+    },
+    {
+      "id": "ch19-c09",
+      "front": "What is SSH used for, and what port does it use?",
+      "back": "SSH (Secure Shell) provides encrypted remote command-line access to another computer and also supports secure file transfer. It operates on port 22. SSH can authenticate with a username/password or, more securely, with key-based authentication where a private key proves identity without the key crossing the network.",
+      "tags": ["ssh", "remote-access", "port-22"]
+    },
+    {
+      "id": "ch19-c10",
+      "front": "Why does NTP (Network Time Protocol) matter for security?",
+      "back": "Accurate time is required for TLS certificate expiration checks, authentication protocols like Kerberos (which fails if clocks differ by more than five minutes), correlating log files across machines during incident investigations, and preventing authentication tokens from expiring at the wrong moment. Clock skew can silently break security mechanisms.",
+      "tags": ["ntp", "time-synchronization", "security"]
+    },
+    {
+      "id": "ch19-c11",
+      "front": "What port does SMTP use for client-to-server submission, and why is it different from port 25?",
+      "back": "Port 587 is the submission port for client-to-server mail; it requires authentication before accepting mail. Port 25 is for server-to-server (MTA-to-MTA) delivery and is often blocked by ISPs on home connections to prevent infected machines from sending spam directly.",
+      "tags": ["smtp", "ports", "submission"]
+    },
+    {
+      "id": "ch19-c12",
+      "front": "What is DNS over HTTPS (DoH) and what privacy problem does it solve?",
+      "back": "DoH wraps DNS queries inside HTTPS connections. Traditional DNS sends queries in plaintext over UDP, letting ISPs, network observers, and on-path devices see every domain name you look up — even when your web traffic is encrypted. DoH hides these lookups from anyone except the resolver you choose.",
+      "tags": ["doh", "dns", "privacy", "encryption"]
+    },
+    {
+      "id": "ch19-c13",
+      "front": "What is the 'store-and-forward' model, and which email protocol embodies it?",
+      "back": "Store-and-forward means messages are stored at intermediate servers before being relayed to the next hop, rather than delivered directly end-to-end in real time. SMTP embodies this model: each mail server stores the message temporarily while it determines the next hop and establishes a connection to pass it along.",
+      "tags": ["store-and-forward", "smtp", "email-architecture"]
+    },
+    {
+      "id": "ch19-c14",
+      "front": "Why is Telnet considered insecure, and what has replaced it?",
+      "back": "Telnet transmits everything — keystrokes, command output, usernames, and passwords — in plaintext. Anyone capturing traffic on the network path can read all of it. SSH replaced Telnet by providing the same remote terminal functionality over an encrypted, authenticated connection.",
+      "tags": ["telnet", "ssh", "plaintext", "insecure-protocol"]
+    },
+    {
+      "id": "ch19-c15",
+      "front": "What is IMAP's main advantage over POP3 for modern email use?",
+      "back": "IMAP keeps mail on the server and synchronizes state (read/unread, folders, deletions) across all devices. POP3 downloads mail to one device and removes it from the server, making it impossible to access the same messages on multiple devices. IMAP fits the modern multi-device world.",
+      "tags": ["imap", "pop3", "email", "synchronization"]
+    }
+  ]
+}

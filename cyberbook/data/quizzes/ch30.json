@@ -1,0 +1,157 @@
+{
+  "chapter": "ch30",
+  "questions": [
+    {
+      "id": "ch30-q01",
+      "type": "mcq",
+      "prompt": "A developer constructs a SQL query by concatenating the user's search term directly into the query string. An attacker enters: ' OR '1'='1. What is the most likely result?",
+      "choices": [
+        "The database returns an error and the page crashes",
+        "The attacker's input is treated as a literal string with no special effect",
+        "The query logic is changed so it returns all rows in the table",
+        "The database is deleted"
+      ],
+      "answer": 2,
+      "explanation": "By injecting ' OR '1'='1, the attacker closes the intended string literal and appends an OR condition that is always true. The WHERE clause now matches every row in the table. The attacker can retrieve data they should not have access to. This is a classic SQL injection. The input is not treated as literal text — it becomes part of the query syntax."
+    },
+    {
+      "id": "ch30-q02",
+      "type": "mcq",
+      "prompt": "Which defense most completely prevents SQL injection?",
+      "choices": [
+        "Blocking the single-quote character at the web application firewall",
+        "Using parameterized queries (prepared statements) for all database access",
+        "Storing passwords in plain text to avoid database queries",
+        "Requiring users to log in before accessing search features"
+      ],
+      "answer": 1,
+      "explanation": "Parameterized queries fundamentally separate SQL structure from data: user input is always treated as a data value, never as SQL syntax. WAF-based blocking of quotes is an incomplete defense because sophisticated injection can be encoded in ways that bypass character-level filters. The other options do not address the vulnerability."
+    },
+    {
+      "id": "ch30-q03",
+      "type": "mcq",
+      "prompt": "The Samy worm of 2005 spread to over one million MySpace profiles in under 24 hours. What type of vulnerability did it exploit?",
+      "choices": [
+        "SQL injection in the MySpace database",
+        "Stored cross-site scripting (stored XSS)",
+        "Cross-site request forgery (CSRF)",
+        "Insecure direct object reference (IDOR)"
+      ],
+      "answer": 1,
+      "explanation": "The Samy worm used stored XSS: it placed a JavaScript payload in a MySpace profile. Every logged-in user who viewed the infected profile ran the script, which added itself to the viewer's own profile and sent a friend request. The worm spread automatically because the malicious script was stored on the server and executed in every visiting browser's context."
+    },
+    {
+      "id": "ch30-q04",
+      "type": "short",
+      "prompt": "Explain the difference between stored XSS, reflected XSS, and DOM-based XSS. Which is generally considered most dangerous and why?",
+      "answer": "Stored XSS: the payload is saved in the server's database and served to all users who view the affected page — no targeting needed. Reflected XSS: the payload is in a URL; the server reflects it back in the response when a victim visits the crafted link — requires tricking victims into clicking. DOM-based XSS: the payload is processed and injected into the page entirely by client-side JavaScript without touching the server — hardest to detect with server-side tools. Stored XSS is generally most dangerous because a single submission compromises all visitors automatically, potentially at massive scale.",
+      "explanation": "A strong answer correctly describes all three variants, identifies the key difference (where the payload is stored and how execution is triggered), and justifies why stored XSS has the highest potential impact due to its automatic, non-targeted nature."
+    },
+    {
+      "id": "ch30-q05",
+      "type": "mcq",
+      "prompt": "A web application displays account information at the URL /account?id=5001. A user changes the ID to 5002 in their browser's address bar and sees another user's account data. This is an example of:",
+      "choices": [
+        "SQL injection",
+        "Cross-site scripting",
+        "Insecure direct object reference (IDOR)",
+        "Cross-site request forgery"
+      ],
+      "answer": 2,
+      "explanation": "This is a classic IDOR: the application uses a user-controlled identifier (the account ID in the URL) to fetch a resource, without verifying that the requesting user is authorized to access account 5002. The fix is a server-side authorization check on every resource access: confirm the authenticated user owns the requested object before returning it."
+    },
+    {
+      "id": "ch30-q06",
+      "type": "mcq",
+      "prompt": "CSRF (Cross-Site Request Forgery) exploits which browser behavior?",
+      "choices": [
+        "Browsers execute JavaScript from any domain equally",
+        "Browsers automatically include cookies when making requests to the matching domain, even if the request was triggered by a different site",
+        "Browsers cache sensitive form data indefinitely",
+        "Browsers allow any website to read the cookies of any other website"
+      ],
+      "answer": 1,
+      "explanation": "CSRF relies on the fact that browsers automatically attach cookies — including session tokens — to any request going to the domain those cookies belong to, regardless of which site triggered the request. An attacker's page can cause the victim's browser to send a request to bank.com, and the browser will include the victim's bank.com session cookie. Without CSRF tokens or SameSite cookies, the bank cannot distinguish this forged request from a legitimate one."
+    },
+    {
+      "id": "ch30-q07",
+      "type": "short",
+      "prompt": "A banking application protects sensitive actions with CSRF tokens but does not set the HttpOnly flag on session cookies. A separate XSS vulnerability exists on a low-sensitivity page. Explain how an attacker could chain these two issues to compromise accounts.",
+      "answer": "The attacker exploits the XSS vulnerability to inject a script into the low-sensitivity page. When the victim visits that page, the script runs in their browser with access to all cookies for the domain (because HttpOnly is not set). The script reads the session cookie and sends it to the attacker. The attacker now has a valid session token and can replay it from their own browser to authenticate as the victim — bypassing the CSRF token entirely, because they have the session, not just the ability to forge requests.",
+      "explanation": "This answer illustrates vulnerability chaining: XSS enables session hijacking when HttpOnly is absent, and session hijacking bypasses CSRF protection entirely. A strong answer explains each step and why the CSRF token does not help once the attacker has a real session."
+    },
+    {
+      "id": "ch30-q08",
+      "type": "mcq",
+      "prompt": "The 2019 Capital One breach involved which web vulnerability class?",
+      "choices": [
+        "SQL injection through the customer portal",
+        "Server-side request forgery (SSRF) that reached the AWS metadata service",
+        "Stored XSS in Capital One's mobile application",
+        "Broken authentication via credential stuffing"
+      ],
+      "answer": 1,
+      "explanation": "The Capital One breach involved an SSRF vulnerability in a misconfigured web application firewall. The attacker exploited SSRF to cause the server to make requests to the AWS instance metadata service, which returned temporary AWS credentials. Using those credentials, the attacker accessed S3 buckets containing over 100 million customer records."
+    },
+    {
+      "id": "ch30-q09",
+      "type": "lab",
+      "prompt": "Hands-on (safe, isolated environment only): Install OWASP Juice Shop on your local machine using Docker or Node.js (instructions at owasp.org/www-project-juice-shop). Find the 'SQL Injection' challenge in the scoreboard. Attempt to log in as the admin user using SQL injection in the email field. Observe what happens. Then read the solution hints to understand how it works. Do NOT attempt this against any real application or system you do not own.",
+      "answer": "You should be able to bypass the login by injecting SQL into the email field. A common approach is to enter something like admin@juice-sh.op'-- in the email field, which comments out the password check in the underlying query. Juice Shop will log you in as the admin and mark the challenge complete.",
+      "explanation": "Juice Shop is a deliberately vulnerable application built for exactly this kind of practice. The exercise teaches SQL injection in a safe, legal, controlled environment and makes the concept concrete and memorable. The '--' sequence in SQL comments out everything that follows, which typically includes the password comparison."
+    },
+    {
+      "id": "ch30-q10",
+      "type": "mcq",
+      "prompt": "A Content Security Policy (CSP) header set to allow scripts only from 'self' (the same origin) primarily defends against:",
+      "choices": [
+        "SQL injection from the database layer",
+        "CSRF by blocking cross-site form submissions",
+        "XSS by preventing the execution of injected inline scripts and scripts from external domains",
+        "IDOR by enforcing access control on API endpoints"
+      ],
+      "answer": 2,
+      "explanation": "CSP tells the browser which script sources are permitted. A policy restricted to 'self' means scripts must come from the application's own domain. Inline scripts (such as those injected via XSS) and scripts loaded from attacker-controlled external domains will be blocked by the browser. CSP does not address SQL injection, CSRF, or IDOR directly."
+    },
+    {
+      "id": "ch30-q11",
+      "type": "short",
+      "prompt": "Explain why a web application firewall (WAF) is described as a 'defense-in-depth' layer rather than a sufficient defense against SQL injection on its own.",
+      "answer": "A WAF inspects HTTP traffic and blocks requests that match known attack patterns. However, SQL injection can be encoded in many ways — using URL encoding, Unicode escaping, comment sequences, or unusual whitespace — that may not match the WAF's signatures. A WAF may also have gaps in its rule coverage. More fundamentally, a WAF does not fix the underlying flaw: the application still builds queries through string concatenation. If the WAF is bypassed or misconfigured, the vulnerability is immediately exposed. Parameterized queries fix the root cause; the WAF adds a useful but imperfect outer layer.",
+      "explanation": "The key point is the difference between fixing a vulnerability and adding a layer of detection/blocking. Defense in depth means the WAF makes exploitation harder, but it should not be the only defense. A strong answer explains both what WAFs do and their limitations."
+    },
+    {
+      "id": "ch30-q12",
+      "type": "mcq",
+      "prompt": "Which of the following session token characteristics best prevents brute-force session hijacking?",
+      "choices": [
+        "The token encodes the user's username and role",
+        "The token is generated from the user's IP address",
+        "The token is at least 128 bits of random data from a cryptographically secure source",
+        "The token expires after 24 hours"
+      ],
+      "answer": 2,
+      "explanation": "A token needs to be unpredictable and have enough entropy that guessing it is computationally infeasible. 128 bits from a cryptographically secure random number generator means there are 2^128 possible values — astronomical. Encoding the username makes tokens predictable. Using the IP address is both predictable and breaks for users on shared IPs. Expiration after 24 hours limits the window of stolen token use but doesn't prevent guessing — it's a secondary measure, not the primary defense."
+    },
+    {
+      "id": "ch30-q13",
+      "type": "short",
+      "prompt": "A developer is building a feature that lets users specify a URL to fetch a preview of an external web page. What specific vulnerability does this feature risk introducing, and what defenses would you recommend?",
+      "answer": "This feature risks SSRF — Server-Side Request Forgery. The server will make an HTTP request to whatever URL the user provides. An attacker could provide internal IP addresses (like 192.168.x.x or 10.x.x.x), the cloud metadata service address (169.254.169.254 on AWS), or other internal endpoints unreachable from the internet. Recommended defenses: validate and allowlist permitted destination URLs (only HTTPS to specific approved domains); resolve the URL and check that the resolved IP address is not in any private range before making the request; make the request from a separate, isolated service account with minimal cloud permissions; block all private IP ranges at the network level for outbound requests from the application tier.",
+      "explanation": "A complete answer identifies SSRF by name, explains the risk (reaching internal/cloud infrastructure), and provides multiple specific defenses. The Capital One breach is a good real-world reference. The key insight is that the server is inside the network perimeter, so it can reach things external users cannot."
+    },
+    {
+      "id": "ch30-q14",
+      "type": "mcq",
+      "prompt": "Which of the following best explains why command injection is typically more severe than SQL injection?",
+      "choices": [
+        "Command injection can only target Windows servers; SQL injection affects all platforms",
+        "Command injection usually leads to arbitrary OS-level command execution on the server, while SQL injection is typically limited to database operations",
+        "Command injection is easier to detect with a WAF than SQL injection",
+        "Command injection requires the attacker to know the server's operating system in advance"
+      ],
+      "answer": 1,
+      "explanation": "SQL injection gives the attacker power within the database: they can read, modify, or delete data. Command injection gives the attacker power at the operating system level: they can run arbitrary commands, create or delete files, install malware, pivot to other systems, or do anything the web server's OS user account can do. This is generally a much broader blast radius than database access alone."
+    }
+  ]
+}

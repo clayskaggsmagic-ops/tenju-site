@@ -1,0 +1,157 @@
+{
+  "chapter": "ch51",
+  "questions": [
+    {
+      "id": "ch51-q01",
+      "type": "mcq",
+      "prompt": "When you use a commercial VPN, who can still see your traffic?",
+      "choices": [
+        "Your ISP",
+        "The coffee shop's Wi-Fi router",
+        "Your VPN provider",
+        "No one — it is completely hidden"
+      ],
+      "answer": 2,
+      "explanation": "A VPN shifts trust from your ISP to your VPN provider. The VPN server decrypts your traffic before forwarding it to its destination, meaning the provider can see everything you do. Your ISP only sees encrypted traffic going to the VPN server."
+    },
+    {
+      "id": "ch51-q02",
+      "type": "mcq",
+      "prompt": "In a Tor circuit, which relay knows your real IP address?",
+      "choices": [
+        "The exit relay",
+        "The middle relay",
+        "The guard relay (entry node)",
+        "All three relays"
+      ],
+      "answer": 2,
+      "explanation": "Only the guard relay (entry node) knows your real IP address because it is the first hop. The middle relay knows only the guard's and exit's addresses. The exit relay knows only the middle relay's address and the final destination."
+    },
+    {
+      "id": "ch51-q03",
+      "type": "mcq",
+      "prompt": "What does end-to-end encryption guarantee that a VPN does not?",
+      "choices": [
+        "That your ISP cannot see you are communicating",
+        "That only the sender and recipient can read the message content",
+        "That your IP address is hidden from the destination",
+        "That you are anonymous on the internet"
+      ],
+      "answer": 1,
+      "explanation": "End-to-end encryption means the service provider's servers only ever handle ciphertext — they cannot read your messages. A VPN encrypts traffic between you and the VPN server, but the server can read everything before forwarding it."
+    },
+    {
+      "id": "ch51-q04",
+      "type": "mcq",
+      "prompt": "What is the primary advantage of forward secrecy in Signal's Double Ratchet protocol?",
+      "choices": [
+        "Messages are delivered faster",
+        "The server cannot store messages",
+        "Past messages stay safe even if current session keys are compromised",
+        "Your phone number is not linked to your account"
+      ],
+      "answer": 2,
+      "explanation": "Forward secrecy means each message uses a freshly derived key. An adversary who captures your key material at a given moment cannot decrypt messages sent before that moment, because those messages used different, now-discarded keys."
+    },
+    {
+      "id": "ch51-q05",
+      "type": "mcq",
+      "prompt": "Which of the following is a legitimate use of Tor's onion services?",
+      "choices": [
+        "Faster video streaming by bypassing ISP throttling",
+        "Accessing SecureDrop to safely submit documents to journalists",
+        "Getting a different IP address to bypass regional pricing",
+        "Encrypting your messages so only the recipient can read them"
+      ],
+      "answer": 1,
+      "explanation": "SecureDrop is a well-known legitimate onion service used by news organizations to receive documents from whistleblowers securely. The other options describe uses of ordinary VPNs or end-to-end messaging, not onion services."
+    },
+    {
+      "id": "ch51-q06",
+      "type": "short",
+      "prompt": "Explain why logging into your regular Google account while using Tor defeats much of the anonymity Tor provides.",
+      "answer": "When you log into Google, you identify yourself to Google regardless of your IP address. Google now knows your account is associated with that browsing session. The Tor circuit hides your IP from Google, but your authenticated identity is fully visible — identity is not just an IP address.",
+      "explanation": "A good answer recognizes that anonymity requires not just hiding your IP but also not providing identifying information through other means — cookies, account logins, browser fingerprinting, etc. Tor protects the network layer but not the application layer authentication you voluntarily perform."
+    },
+    {
+      "id": "ch51-q07",
+      "type": "short",
+      "prompt": "What is a threat model, and give an example of how two people with different threat models might make different VPN choices?",
+      "answer": "A threat model defines who your adversary is and what they can do. A teenager worried about their ISP seeing their browsing might choose any reputable commercial VPN. A journalist worried about government subpoenas would choose a VPN provider in a jurisdiction with no mandatory logging laws and with an independently audited no-logs policy — or avoid VPNs entirely in favor of Tor.",
+      "explanation": "The key insight is that threat models are personal. The 'right' privacy tool depends entirely on who you are defending against. There is no universally correct answer — only answers that fit or don't fit a specific threat model."
+    },
+    {
+      "id": "ch51-q08",
+      "type": "mcq",
+      "prompt": "Why is WireGuard considered more security-auditable than older VPN protocols?",
+      "choices": [
+        "It uses stronger encryption algorithms",
+        "It only works on enterprise hardware",
+        "Its codebase is small enough for thorough human review",
+        "It stores no logs on the VPN server"
+      ],
+      "answer": 2,
+      "explanation": "WireGuard's entire codebase is dramatically smaller than OpenVPN's, making it practical for security researchers to read and audit every line. Complexity is the enemy of security — a smaller codebase has fewer places for bugs to hide."
+    },
+    {
+      "id": "ch51-q09",
+      "type": "short",
+      "prompt": "Describe what 'metadata' means in the context of communications privacy, and explain why protecting metadata matters even when message content is encrypted.",
+      "answer": "Metadata is information about communications — who talked to whom, when, how often, for how long — rather than the content of those communications. It matters because metadata reveals patterns: knowing that a journalist called a government official's private number 15 times over a week reveals a source relationship even without knowing what was said. Intelligence agencies have documented programs built entirely on metadata analysis.",
+      "explanation": "Strong answers should explain that metadata can be as revealing as content, especially in aggregate. The NSA's surveillance programs, for example, were often justified as 'only' collecting metadata — yet metadata alone can map social networks, reveal relationships, and expose sensitive activities."
+    },
+    {
+      "id": "ch51-q10",
+      "type": "lab",
+      "prompt": "Hands-on: Install the Tor Browser on your own machine and visit check.torproject.org. What does the page report about your connection? Then visit a standard HTTPS website. Compare the page load speed to your normal browser. Finally, click the padlock icon on an HTTPS site inside Tor Browser to see the certificate. Note: only do this on your own equipment and on sites you would normally visit.",
+      "answer": "check.torproject.org should report that you are using Tor and show the exit relay's IP address, not your real IP. HTTPS sites will load noticeably slower due to the three-relay circuit. The certificate will show the site's normal TLS certificate — Tor adds anonymity at the network level; HTTPS still handles content encryption.",
+      "explanation": "This lab demonstrates the fundamental properties of Tor: IP address masking, the performance cost of anonymity, and that Tor complements rather than replaces HTTPS. Seeing the exit relay's IP on check.torproject.org makes the onion routing concept concrete."
+    },
+    {
+      "id": "ch51-q11",
+      "type": "mcq",
+      "prompt": "What does Signal's 'sealed sender' feature accomplish?",
+      "choices": [
+        "It hides the content of messages from Signal's servers",
+        "It encrypts the sender's identity so Signal's servers do not learn who sent a message to whom",
+        "It prevents the recipient from forwarding messages",
+        "It automatically deletes messages after a set time"
+      ],
+      "answer": 1,
+      "explanation": "Regular E2EE hides message content but still requires the server to know sender and recipient for routing. Sealed sender goes further by encrypting the sender's identity inside the message envelope, so even Signal's infrastructure learns less about the communication graph."
+    },
+    {
+      "id": "ch51-q12",
+      "type": "short",
+      "prompt": "A friend says: 'I use Signal so I'm completely anonymous and my phone is totally secure.' Identify at least three specific claims in this statement that are inaccurate.",
+      "answer": "First, Signal is not anonymous — your phone number ties your account to your real identity. Second, Signal does not secure your phone — if your device is seized and unlocked, all your messages are visible. Third, if malware is on your device, messages can be captured before encryption or after decryption. Fourth, Signal does not hide the fact that you communicate with specific people at specific times.",
+      "explanation": "A good answer demonstrates understanding that Signal solves a specific, limited problem: protecting message content from network observers and the service provider. It does not solve device security, anonymity, or operational security problems."
+    },
+    {
+      "id": "ch51-q13",
+      "type": "mcq",
+      "prompt": "Which scenario is a traffic correlation attack against Tor most dangerous for?",
+      "choices": [
+        "A casual user who just wants to browse without their ISP seeing their history",
+        "Someone whose adversary is a nation-state with access to major internet backbone links",
+        "A journalist who uses Tor to access blocked news sites in another country",
+        "Anyone who uses Tor over a slow internet connection"
+      ],
+      "answer": 1,
+      "explanation": "Traffic correlation attacks require observing both ends of a Tor circuit simultaneously — a capability only very powerful adversaries, like national intelligence agencies with access to backbone infrastructure, realistically possess. For most users and threat models, this attack is not a practical concern."
+    },
+    {
+      "id": "ch51-q14",
+      "type": "mcq",
+      "prompt": "Which privacy tool is most appropriate when your primary concern is protecting message content from your messaging service provider?",
+      "choices": [
+        "A commercial VPN",
+        "The Tor Browser",
+        "Signal or another app using end-to-end encryption",
+        "A firewall rule blocking port 80"
+      ],
+      "answer": 2,
+      "explanation": "End-to-end encrypted messaging (like Signal) ensures the service provider only handles ciphertext and cannot read messages. A VPN does not protect message content from the application provider. Tor provides network anonymity but does not by itself encrypt application-layer messages."
+    }
+  ]
+}

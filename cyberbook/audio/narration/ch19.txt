@@ -1,0 +1,199 @@
+Chapter 19. Email and Other Application Protocols.
+
+Email feels instant and simple, but behind the scenes it is a Rube Goldberg machine of cooperating protocols, bouncing messages through servers on multiple continents before delivering them to your inbox. This chapter follows an email from your click of Send to the recipient's screen, introducing SMTP for sending, IMAP and POP3 for retrieval, and DNS MX records for routing. We then step back to the broader landscape of application-layer protocols — FTP, SSH, DNS over HTTPS, NTP, and more — showing how the same layered model from Chapter 10 appears again and again. Along the way we confront email's original sin: it was designed with no authentication at all, and the protocols that patch this gap — SPF, DKIM, and DMARC — are fascinating stories about how the internet retrofits security onto legacy designs.
+
+How Email Feels Versus How Email Works.
+
+When you press Send on an email, the experience feels like dropping a letter in a mailbox. What actually happens is more like handing your letter to a courier, who hands it to a regional sorting facility, which hands it to another courier, who delivers it to a post office near the recipient, where it sits in a locked box until the recipient's mail client comes to collect it. Every one of those steps uses a different protocol, and understanding them is the foundation for understanding why email security is as complicated as it is.
+
+Email also differs from a phone call or a chat message in a fundamental way: it is a store-and-forward system. Your email is stored on servers along the way, potentially for minutes or hours, before it is delivered. This has profound security implications: anyone with access to any of those servers in transit has potential access to your message. End-to-end encryption of email content is technically possible (through tools like PGP, or Pretty Good Privacy, which we will meet in Chapter 22), but the email system as designed does not provide it by default.
+
+The Cast of Protocols.
+
+Email relies on three main protocols, each with a distinct job.
+
+SMTP, the Simple Mail Transfer Protocol, handles sending and relaying email. When you click Send, your email client speaks SMTP to hand your message to your provider's outgoing mail server. That server speaks SMTP again to deliver the message to the recipient's mail server. SMTP is the protocol of movement — it pushes messages forward.
+
+IMAP, the Internet Message Access Protocol, handles reading email from a server. IMAP is designed so your email stays on the server and you access it remotely. This is why you can open Gmail on your phone, your laptop, and your work computer and see the same messages, with the same read/unread status. IMAP keeps everything synchronized. If you delete a message in IMAP, it is deleted from the server and disappears from all your devices.
+
+POP3, the Post Office Protocol version 3, is an older alternative to IMAP. POP3 downloads email to your local device and typically deletes it from the server. This made sense in the era of a single desktop computer with dial-up access, but it is increasingly rare today. POP3 is simpler and has no concept of folders or server-side state beyond whether messages have been downloaded.
+
+Today, IMAP dominates for personal and business email, and many modern email systems expose a web interface or proprietary API rather than IMAP directly — but IMAP and SMTP remain the open-standard backbone.
+
+How an Email Travels: Step by Step.
+
+Let us trace a specific email. You are using a Gmail account and you send a message to a friend who uses a Fastmail account. Here is what happens, step by step.
+
+First, your email client — Gmail's web interface in your browser, in this case — takes your composed message and hands it to Google's outgoing SMTP server. The connection is encrypted with TLS (as we studied in Chapter 18), so your message is protected while crossing the internet from your browser to Google's server. Google's SMTP server accepts the message and takes responsibility for delivering it.
+
+Second, Google's mail server needs to know where to send the message. Your friend's address ends in "@fastmail.com." The mail server performs a DNS lookup — not the usual A record lookup that translates a name to an IP address (we covered DNS in Chapter 15), but a special DNS record type called an MX record, short for Mail Exchanger. The MX record for fastmail.com tells Google's server the hostname of the mail server that accepts incoming mail for that domain. A domain can have multiple MX records with different priorities, so if the primary mail server is down, email automatically routes to a backup.
+
+Third, Google's SMTP server connects to Fastmail's incoming SMTP server on port 25 — the standard SMTP port for server-to-server mail delivery — and delivers the message. Again, modern mail servers use TLS to encrypt this server-to-server connection, though historically this step was often unencrypted. Fastmail's server receives the message and stores it, associating it with your friend's account.
+
+Fourth, your friend opens their email client, which connects to Fastmail's server using IMAP over TLS. The IMAP session tells the client which messages exist, which are new, which are read, and what folders they are in. The client displays your message.
+
+The entire sequence — from your click of Send to your friend seeing the message — might take between a few seconds and a few minutes, depending on server load, spam checks, and DNS propagation. Most of the time, it feels instant.
+
+Ports and Their Meanings.
+
+Just as HTTP uses port 80 and HTTPS uses port 443 (revisited from Chapter 16), email protocols have their own well-known port numbers.
+
+Port 25 is the traditional SMTP port used between mail servers — called MTA-to-MTA traffic, where MTA stands for Mail Transfer Agent. This port is often blocked by home ISPs to prevent infected home computers from sending spam directly to the world.
+
+Port 587 is the submission port used by your email client to hand a message to your provider's outgoing server. This port requires authentication — you must prove you are the account holder — before the server will accept your mail.
+
+Port 465 is an older port sometimes called SMTPS, which is SMTP over TLS from the very start of the connection. Port 587 with STARTTLS — a command that upgrades a plain connection to TLS mid-conversation — is considered more standard today, but port 465 persists.
+
+Port 993 is IMAP over TLS. Port 143 is plain IMAP, rarely used today. Port 995 is POP3 over TLS.
+
+If you have ever set up an email client manually and had to fill in an incoming and outgoing server address with a port number, these are the numbers you were filling in.
+
+The Original Sin: Email Was Designed Without Authentication.
+
+Here is the uncomfortable truth about email: when SMTP was designed in 1982, the internet was a small academic network where everyone knew everyone else. SMTP was designed with no authentication mechanism whatsoever. Any server on the internet could connect to any other server and say "I am google.com, deliver this email from president@google.com." The receiving server had no way to check that claim.
+
+This design decision made email extremely easy to set up and decentralized. It also made email trivially easy to forge. Sending an email that appears to come from any address you like is, with raw SMTP access, a matter of typing a few lines of text. The "From" field you see in your email client is just a string in the message — there is nothing built into the original protocol that verifies it.
+
+This is why phishing and spam exist at scale. A spam campaign can send millions of emails appearing to come from legitimate companies or government agencies, because the original design provides no check. Chapter 33 will explore phishing attacks in depth, but understanding their technical foundation starts here: email forgery is easy because SMTP was not designed to prevent it.
+
+The industry has spent decades building three bolt-on systems to repair this gap. They are not perfect, but they have made a real difference.
+
+SPF: Sender Policy Framework.
+
+SPF, the Sender Policy Framework, is a DNS record that a domain owner publishes to say: "These are the IP addresses that are authorized to send email claiming to be from our domain."
+
+For example, the administrators of example-corp.com might publish an SPF record saying: "Only mail from the IP ranges operated by Google and our office IP address is legitimate mail from example-corp.com." When a mail server receives a message claiming to be from president@example-corp.com, it looks up the SPF record for example-corp.com and checks whether the sending server's IP address is on the approved list. If not, the message fails SPF.
+
+SPF lives in DNS as a TXT record — a text record, which is a flexible DNS record type that can hold arbitrary strings of data. You cannot see it when you look up a website, but your mail server fetches and checks it automatically.
+
+SPF's limitation is that it checks the envelope sender — the address used in the SMTP conversation — not necessarily the From address that you see in your email client. These can be different, a subtlety that phishers have exploited. SPF also breaks under forwarding: if someone forwards your email from university.edu to their gmail.com, the forwarding server's IP is not in your SPF record, so the forwarded mail may fail SPF at Gmail. This is an awkward corner case that the email ecosystem has partially patched with other mechanisms.
+
+DKIM: DomainKeys Identified Mail.
+
+DKIM, short for DomainKeys Identified Mail, takes a different approach. Instead of checking IP addresses, it uses cryptographic signatures.
+
+When your mail server sends an outgoing email, it uses a private key to sign certain parts of the message — headers like the From address and Subject, and optionally the message body. This signature is added to the message as a special header. The corresponding public key is published in DNS as a TXT record under a special subdomain.
+
+When the receiving server gets the message, it looks up the public key in DNS, verifies the signature, and confirms two things: the message was sent by a server that holds the private key for that domain, and the signed headers and body have not been modified in transit.
+
+DKIM is powerful because it survives email forwarding — the signature stays attached to the message no matter how many servers relay it. Its limitation is that it does not tell the receiver what to do if verification fails. It is evidence, not enforcement.
+
+DMARC: Domain-Based Message Authentication, Reporting and Conformance.
+
+DMARC — Domain-Based Message Authentication, Reporting and Conformance — is the policy layer that sits on top of SPF and DKIM.
+
+A domain owner publishes a DMARC record in DNS that says, in essence: "If a message claims to be from our domain but fails both SPF and DKIM checks, here is what you should do with it: reject it, quarantine it to spam, or do nothing. And please send us a report about what you observed." The "reporting" part is genuinely valuable: domain owners receive aggregate reports showing which mail servers are sending email in their name, making it possible to detect unauthorized use of their domain.
+
+DMARC also solves the mismatch between the envelope sender and the visible From address: it requires alignment between what SPF or DKIM verifies and what appears in the From header the user sees.
+
+Together, SPF, DKIM, and DMARC make it significantly harder to convincingly spoof email from a domain that has properly configured all three. Major email providers like Google and Microsoft check all three and use them to filter spam and phishing. In 2023 and 2024, both providers began requiring DMARC records before they would accept bulk email at all.
+
+That said, these mechanisms only help for domains that configure them. A spammer can register a fresh domain, configure nothing, and still send millions of emails — the email just will not look like it is from a well-known brand. Phishing often does not need to use exactly your bank's real domain; it just needs something close enough to fool a quick glance.
+
+Email as Plaintext: The End-to-End Encryption Gap.
+
+Even with SPF, DKIM, and DMARC, email content is not private by default. TLS protects the connection between your client and your mail server, and between mail servers during transit, but the servers themselves hold your messages in plaintext. If Google is your email provider, Google can read your email. If law enforcement compels Google with a court order, your email may be disclosed. If a breach hits Google's mail servers, your messages may be exposed.
+
+True end-to-end encryption of email — where only the sender and recipient can read the content, and not the servers in between — is provided by PGP (Pretty Good Privacy) and its open-source implementation GPG (GNU Privacy Guard). PGP uses public-key cryptography: you publish your public key so anyone can encrypt a message that only your private key can open. We will explore how this works in Chapter 22 and Chapter 23. PGP is technically elegant but notoriously hard to use for non-experts, which is why it has never achieved mainstream adoption despite decades of existence.
+
+Some newer services like ProtonMail and Tutanota are built around end-to-end encryption with better usability, though they achieve this by holding encryption keys on your behalf or only providing full end-to-end encryption between accounts on the same service.
+
+SSH: The Secure Shell.
+
+Having covered email extensively, let us look at a few other application-layer protocols that you will encounter constantly in networking and security work.
+
+SSH, the Secure Shell protocol, is the standard way to remotely access the command line of another computer securely. If you need to log into a Linux server that is physically in a data center across the country, you open an SSH session from your laptop. SSH encrypts everything — your keystrokes, the server's output, file transfers — using a TLS-like mechanism with asymmetric keys for authentication. We touched on the command line in Chapter 6; SSH is how you use that command line remotely.
+
+SSH operates on port 22. Authentication can be done with a username and password, but the more secure and much more common approach is key-based authentication: you generate a key pair, put the public key on the server, and your client proves possession of the private key during login without the private key ever leaving your machine. This is far more resistant to password guessing attacks (which we will cover in Chapter 38).
+
+SSH also supports tunneling — you can route other protocols through an SSH connection, essentially piggybacking traffic onto the encrypted channel. This is a common technique for accessing internal services through a firewall, and a common technique for attackers trying to blend malicious traffic with legitimate SSH traffic.
+
+FTP and SFTP.
+
+FTP — the File Transfer Protocol — is one of the oldest protocols in use, designed in the 1970s to transfer files between computers. Like HTTP of the early web, it transmits everything in plaintext, including usernames and passwords. FTP on its own is considered insecure and is rarely appropriate today.
+
+SFTP — the SSH File Transfer Protocol — is not actually FTP at all; it is a completely different protocol that runs inside an SSH connection. SFTP inherits SSH's encryption and authentication, making it safe for transferring files to and from remote servers. The name similarity is confusing; just remember that SFTP is "file transfer over SSH" and is the modern, secure replacement.
+
+There is also FTPS — FTP Secure — which is actual FTP with TLS added on top. FTPS is used in some enterprise file transfer scenarios. Both SFTP and FTPS are vastly preferable to plain FTP.
+
+DNS over HTTPS and DNS over TLS.
+
+We covered DNS in Chapter 15 — the system that turns human-readable names like google.com into IP addresses. Traditional DNS has a significant problem: queries are sent in plaintext over UDP. Your ISP, anyone on your local network, and any network device between you and the DNS resolver can see every domain name you query. Even if you use HTTPS for all your web traffic, your DNS queries reveal which sites you are visiting.
+
+DNS over HTTPS, abbreviated DoH, wraps DNS queries inside ordinary HTTPS connections. DNS over TLS, abbreviated DoT, wraps them in TLS without the HTTP layer. Both encrypt your DNS queries so that only the resolver you have chosen can read them. Browsers like Firefox and Chrome have built-in support for DoH and use it by default in some configurations, sending DNS queries to trusted resolvers like Cloudflare's 1.1.1.1 or Google's 8.8.8.8 rather than your ISP's resolver. We will revisit privacy technology in depth in Chapter 51.
+
+NTP: Keeping Time in Sync.
+
+NTP, the Network Time Protocol, is one of the most underappreciated protocols in all of networking. It exists to synchronize the clocks on computers around the world.
+
+Why does that matter for security? Because cryptography depends on accurate time. TLS certificates have expiration dates that are checked against the current time. Kerberos, a common enterprise authentication system, requires that all machines be within five minutes of each other's time or it refuses to authenticate. Log files, which are crucial for investigating security incidents, become much harder to correlate if different machines have their clocks skewed. Authentication tokens often expire after a number of minutes — if your clock is wrong, tokens expire too early or never expire at all.
+
+NTP operates on UDP port 123. Computers query NTP servers — often organized in a hierarchy called a stratum, with atomic clocks at stratum zero, major public servers at stratum one, and so on down — to gradually adjust their clocks to match. The adjustment is gradual, not a sudden jump, because sudden time jumps can confuse running software.
+
+NTP is also a classic example of a protocol that was designed with no authentication and has been retrofitted with security. Older versions of NTP were exploited in large-scale DDoS amplification attacks: an attacker could send a small forged query to an NTP server and cause it to send a much larger response to a victim's IP address. NTPsec and NTP's own authentication extensions have addressed many of these issues.
+
+DHCP: The Protocol That Hands You a Network.
+
+We covered DHCP, the Dynamic Host Configuration Protocol, in Chapter 16 in the context of home networks. It bears a brief mention here because it is another application-layer protocol — it runs on UDP ports 67 and 68 — that shapes every network connection you make. DHCP is how your device automatically learns its IP address, subnet mask, default gateway, and the address of the DNS server it should use, all within seconds of connecting to a network.
+
+SNMP: Managing Networks.
+
+SNMP — the Simple Network Management Protocol — is how network administrators monitor and manage routers, switches, and other network devices remotely. A network monitoring system can query a router via SNMP to ask: "How much traffic have you processed in the last minute? Are all your interfaces up? What is your CPU load?" The router responds with structured data. SNMP is also how graphs of network utilization are generated for dashboards.
+
+SNMP has had a turbulent security history. Early versions (v1 and v2c) used only a simple "community string" — essentially a shared password in plaintext — for authentication. SNMP v3 added proper authentication and encryption, but older versions remain in widespread use. Misconfigured SNMP can expose detailed network topology information to anyone who guesses the community string, which attackers use during network reconnaissance (Chapter 35 and 36 cover this in detail).
+
+Telnet: The Cautionary Tale.
+
+Telnet is the predecessor to SSH. It provides remote terminal access — the ability to run commands on a remote computer — but everything is transmitted in plaintext: keystrokes, output, usernames, and passwords. Packet capture on any network between you and the remote machine reveals everything.
+
+Telnet on port 23 is the textbook example of a protocol that should simply not exist in most environments today. Yet it persists: embedded devices like old routers and industrial control systems often still run Telnet because replacing old firmware is expensive and slow. Incident response and penetration testing often turn up Telnet unexpectedly, sometimes on devices nobody realized still had it enabled.
+
+A Pattern: All Application Protocols Share a Structure.
+
+Looking across all these protocols — HTTP (Chapter 17), TLS (Chapter 18), SMTP, IMAP, SSH, FTP, DNS, NTP, SNMP, Telnet — a pattern emerges. Each protocol is an application-layer conversation (Layer 7 in the OSI model from Chapter 10) that runs on top of TCP or UDP (Chapter 14), which runs on top of IP (Chapter 12). Each protocol has a defined port number, a defined message format, and a defined sequence of exchanges (called a request-response cycle or, in more complex cases, a state machine).
+
+The security profile of each protocol is determined by whether it was designed with authentication, encryption, and integrity in mind. Most were not. Most were designed for a small, trusted network in an era before ubiquitous adversaries on the internet. The story of network security is largely the story of retrofitting authentication and encryption onto protocols that were not built for it, and the complications that arise when you try to bolt security onto a 40-year-old design.
+
+This is why Chapter 39 on network attacks will feel so familiar: attacking unencrypted protocols, replaying credentials, and intercepting traffic are natural consequences of the gaps in the original designs. And Chapter 44 on defense will show how defenders compensate: network segmentation, modern encrypted alternatives, and strict configuration controls.
+
+Key Terms.
+
+SMTP (Simple Mail Transfer Protocol) — The protocol for sending and relaying email; handles mail from client to server and between mail servers.
+
+IMAP (Internet Message Access Protocol) — A protocol for reading email stored on a server; keeps mail synchronized across multiple devices.
+
+POP3 (Post Office Protocol version 3) — An older email retrieval protocol that downloads messages to a local device and typically removes them from the server.
+
+MX record (Mail Exchanger record) — A DNS record type that specifies which mail server should receive email for a given domain.
+
+MTA (Mail Transfer Agent) — A server that sends and receives email on behalf of a domain; the "post office" of the email system.
+
+SPF (Sender Policy Framework) — A DNS-based mechanism that lists which IP addresses are authorized to send email for a domain, allowing receivers to reject spoofed mail.
+
+DKIM (DomainKeys Identified Mail) — A mechanism that cryptographically signs outgoing email, allowing receivers to verify authenticity and detect tampering.
+
+DMARC (Domain-Based Message Authentication, Reporting and Conformance) — A DNS-based policy that specifies what receiving servers should do when SPF and DKIM checks fail, and requests reporting back to the domain owner.
+
+PGP / GPG (Pretty Good Privacy / GNU Privacy Guard) — Tools for end-to-end encryption of email using public-key cryptography; optional add-ons not built into the email system itself.
+
+SSH (Secure Shell) — A protocol for encrypted remote command-line access and file transfer; the secure modern replacement for Telnet.
+
+FTP (File Transfer Protocol) — An older plaintext protocol for transferring files; largely replaced by SFTP.
+
+SFTP (SSH File Transfer Protocol) — A secure file transfer protocol that runs inside an SSH connection; the modern standard for remote file transfer.
+
+DoH (DNS over HTTPS) — DNS queries wrapped in HTTPS to prevent ISPs and network observers from reading which domains you look up.
+
+NTP (Network Time Protocol) — A protocol for synchronizing computer clocks across networks; essential for certificates, authentication, and log correlation.
+
+SNMP (Simple Network Management Protocol) — A protocol for remotely monitoring and managing network devices; versions 1 and 2c lack proper security.
+
+Telnet — An unencrypted remote terminal protocol largely replaced by SSH; still found on legacy embedded devices.
+
+Store-and-forward — A messaging model where messages are stored at intermediate servers before being relayed to the next hop; the foundation of email delivery.
+
+Recap.
+
+Email is a store-and-forward system built on three cooperating protocols: SMTP pushes messages from server to server, IMAP lets your client read and synchronize mail that stays on the server, and POP3 is an older alternative that downloads and removes mail. Finding the right destination server relies on DNS MX records. The original SMTP design included no authentication whatsoever, which is why email forgery is trivially easy and why spam and phishing exist at such scale. Three bolt-on systems — SPF, which checks IP addresses against a DNS allowlist; DKIM, which adds cryptographic signatures; and DMARC, which specifies policy and requests reporting — work together to make spoofing harder. Even with these measures, email content is readable by the servers handling it; only tools like PGP offer true end-to-end encryption.
+
+Beyond email, the application layer is populated with protocols each designed for a specific job: SSH for secure remote access, FTP and SFTP for file transfer, NTP for time synchronization, DNS over HTTPS for private name lookups, and SNMP for network management. Every one of these protocols was designed in an era of assumed trust, and the security history of each is largely a story of discovering what happens when that trust is violated and patching the gaps one by one.

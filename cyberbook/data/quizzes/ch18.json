@@ -1,0 +1,144 @@
+{
+  "chapter": "ch18",
+  "questions": [
+    {
+      "id": "ch18-q01",
+      "type": "mcq",
+      "prompt": "Which of the following is NOT one of the three properties TLS provides?",
+      "choices": [
+        "Confidentiality — data is encrypted in transit",
+        "Availability — the server is guaranteed to stay online",
+        "Integrity — data cannot be silently modified in transit",
+        "Authentication — you can verify the server's identity"
+      ],
+      "answer": 1,
+      "explanation": "TLS provides confidentiality, integrity, and authentication. Availability — ensuring services stay up — is a separate concern addressed by redundancy, load balancing, and DDoS mitigation, not by TLS."
+    },
+    {
+      "id": "ch18-q02",
+      "type": "mcq",
+      "prompt": "During the TLS handshake, why do both sides send random numbers (client random and server random)?",
+      "choices": [
+        "To identify themselves uniquely to each other",
+        "To mix freshness into the session key derivation so each session produces different keys",
+        "To satisfy the CA's requirements for certificate validation",
+        "To test the speed of the connection before committing to encryption"
+      ],
+      "answer": 1,
+      "explanation": "The random numbers are inputs into the key-derivation function alongside the Diffie-Hellman shared secret. Their freshness ensures that two connections between the same parties produce different session keys, preventing replay attacks."
+    },
+    {
+      "id": "ch18-q03",
+      "type": "mcq",
+      "prompt": "What is the correct order of events in the TLS 1.3 handshake?",
+      "choices": [
+        "Server Certificate → Client Hello → Server Hello → Key Exchange → Finished",
+        "Client Hello → Server Hello + Certificate + Key Share → Client verifies certificate → Finished messages",
+        "Client Hello → DNS lookup → Server Hello → Finished messages",
+        "TCP SYN → TLS Certificate → Client Hello → Server Hello → Finished"
+      ],
+      "answer": 1,
+      "explanation": "TLS starts after TCP is already established. The browser sends Client Hello; the server responds with Server Hello (including its key share and certificate in TLS 1.3); the browser verifies the certificate; both sides compute the session key and exchange Finished messages."
+    },
+    {
+      "id": "ch18-q04",
+      "type": "mcq",
+      "prompt": "Why do browsers display a warning when a site's certificate is signed by an unknown Certificate Authority?",
+      "choices": [
+        "Because self-signed certificates always indicate a malicious site",
+        "Because the browser cannot verify the server's identity without trusting the signing CA",
+        "Because unknown CAs always use weak encryption algorithms",
+        "Because the certificate is automatically expired if it comes from an unknown CA"
+      ],
+      "answer": 1,
+      "explanation": "The value of a certificate comes entirely from trusting the CA that signed it. If the browser does not recognize the CA in its built-in trust store, it cannot verify whether the server is who it claims to be, so it warns the user. Self-signed certificates may be legitimate in controlled environments, but they provide no third-party verification."
+    },
+    {
+      "id": "ch18-q05",
+      "type": "mcq",
+      "prompt": "Which statement best describes forward secrecy?",
+      "choices": [
+        "Future sessions are encrypted even more strongly than past sessions",
+        "Recorded past sessions cannot be decrypted even if the server's long-term private key is later stolen",
+        "The server sends the session key forward to the client before the handshake begins",
+        "TLS certificates are automatically renewed before they expire"
+      ],
+      "answer": 1,
+      "explanation": "Forward secrecy means that each session derives its keys independently using ephemeral (one-time-use) Diffie-Hellman values. Stealing the server's long-term private key later does not reveal those ephemeral values, so past recordings remain encrypted."
+    },
+    {
+      "id": "ch18-q06",
+      "type": "short",
+      "prompt": "Explain in your own words why TLS uses asymmetric encryption during the handshake but then switches to symmetric encryption for the actual data transfer.",
+      "answer": "Asymmetric encryption solves the key-distribution problem — two strangers can negotiate a shared secret without ever transmitting it in the clear — but it is computationally expensive. Symmetric encryption is much faster but requires both sides to already share a key. TLS uses asymmetric techniques to bootstrap the shared key, then switches to symmetric encryption for efficiency when moving large amounts of data.",
+      "explanation": "A good answer addresses both why asymmetric encryption is used (it enables secure key exchange without a pre-shared secret) and why it is not used for bulk data (it is too slow). The answer should convey that the two modes complement each other."
+    },
+    {
+      "id": "ch18-q07",
+      "type": "short",
+      "prompt": "A friend says, 'If a website has a padlock, it must be safe.' What is wrong with this statement, and what does the padlock actually guarantee?",
+      "answer": "The padlock guarantees only that the connection is encrypted and that the server owns the domain named in its certificate. It says nothing about whether the website's operator is honest or trustworthy. A phishing site can register a convincing domain, obtain a valid certificate from Let's Encrypt, and display the padlock while stealing credentials.",
+      "explanation": "This is one of the most important practical misconceptions about HTTPS. A strong answer distinguishes between connection security (what TLS provides) and site legitimacy (what TLS does not determine)."
+    },
+    {
+      "id": "ch18-q08",
+      "type": "mcq",
+      "prompt": "Which of the following did TLS 1.3 remove compared to TLS 1.2?",
+      "choices": [
+        "The requirement for a Certificate Authority",
+        "Support for weak and non-forward-secret cipher suites",
+        "The use of symmetric encryption for bulk data",
+        "The TCP handshake prerequisite"
+      ],
+      "answer": 1,
+      "explanation": "TLS 1.3 eliminated all cipher suites that lacked forward secrecy or used weak algorithms (like RC4 or 3DES). CAs and symmetric encryption are still used; TLS still requires an established TCP connection."
+    },
+    {
+      "id": "ch18-q09",
+      "type": "short",
+      "prompt": "What is the role of an intermediate Certificate Authority in the certificate chain, and why is this structure used rather than having root CAs sign all certificates directly?",
+      "answer": "Intermediate CAs bridge the root CA and website certificates. Root CAs sign intermediate CA certificates; intermediate CAs sign website certificates. This structure allows root CA private keys to be kept offline and used rarely, greatly reducing the risk of compromise. If an intermediate CA is breached, it can be revoked without compromising the root.",
+      "explanation": "A good answer explains both what intermediate CAs do and the security motivation: keeping root keys offline and limiting blast radius in case of a CA breach."
+    },
+    {
+      "id": "ch18-q10",
+      "type": "lab",
+      "prompt": "Open your browser and navigate to any website that uses HTTPS (such as https://example.com). Click the padlock icon in the address bar and explore the certificate details. Find and record: (1) the name of the Certificate Authority that signed the certificate, (2) the certificate's expiration date, and (3) the cipher suite or TLS version displayed. Repeat with a second site and compare.",
+      "answer": "You should see a certificate issued by a recognized CA (such as DigiCert, Let's Encrypt, or Sectigo), an expiration date within the next 90 days to 2 years, and a TLS version of 1.2 or 1.3. Different sites may use different CAs and cipher suites.",
+      "explanation": "This exercise grounds the abstract handshake concepts in a real, inspectable certificate. Seeing the CA name, expiration, and TLS version makes the chain-of-trust model tangible. This is safe, read-only observation on your own browser."
+    },
+    {
+      "id": "ch18-q11",
+      "type": "mcq",
+      "prompt": "What is the SNI (Server Name Indication) and what privacy implication does it have?",
+      "choices": [
+        "A field inside the encrypted TLS record that routes traffic to the correct backend server",
+        "A plaintext field sent before encryption begins that reveals the domain name being visited",
+        "A hash of the server's certificate used to detect tampering",
+        "The field in a certificate that lists all domain names the certificate is valid for"
+      ],
+      "answer": 1,
+      "explanation": "SNI is sent in the Client Hello before the TLS session is encrypted, because the server needs to know which certificate to present. This means network observers — ISPs, corporate proxies, anyone on-path — can see which domain you are connecting to, even though they cannot see the content of your HTTPS traffic."
+    },
+    {
+      "id": "ch18-q12",
+      "type": "short",
+      "prompt": "Explain what Certificate Transparency is and what specific threat it addresses.",
+      "answer": "Certificate Transparency requires every trusted CA to publish all certificates it issues to public, append-only audit logs. Website owners can monitor these logs to be alerted if any CA issues an unexpected or fraudulent certificate for their domain. The threat it addresses is a compromised or malicious CA secretly issuing certificates that would let an attacker impersonate a legitimate site.",
+      "explanation": "A strong answer names the threat (rogue certificate issuance), the mechanism (public append-only logs), and the beneficiary (website owners who monitor for unauthorized certificates)."
+    },
+    {
+      "id": "ch18-q13",
+      "type": "mcq",
+      "prompt": "HTTPS is best described as:",
+      "choices": [
+        "A separate protocol built from scratch that replaces HTTP for secure sites",
+        "HTTP running inside a TLS encrypted tunnel, on port 443",
+        "An encrypted version of DNS used to protect web addresses",
+        "A browser feature that blocks unsafe websites"
+      ],
+      "answer": 1,
+      "explanation": "HTTPS is not a different protocol — it is ordinary HTTP layered on top of TLS. The TLS layer handles encryption transparently; the HTTP layer above it is unchanged. The standard port is 443, compared to 80 for plain HTTP."
+    }
+  ]
+}

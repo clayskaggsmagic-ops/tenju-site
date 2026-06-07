@@ -1,0 +1,101 @@
+{
+  "chapter": "ch29",
+  "cards": [
+    {
+      "id": "ch29-c01",
+      "front": "What is a buffer overflow and what causes it?",
+      "back": "A buffer overflow occurs when a program writes more data into a fixed-size memory region (the buffer) than it has space for. The excess data spills into adjacent memory, potentially overwriting important values like return addresses. It is caused by failing to check the size of input against the size of the destination buffer.",
+      "tags": ["buffer-overflow", "memory-corruption"]
+    },
+    {
+      "id": "ch29-c02",
+      "front": "What is a stack frame and what critical value does it contain adjacent to local variables?",
+      "back": "A stack frame is the block of memory pushed onto the stack for each function call. It holds the function's local variables and parameters. Critically, it also holds the return address — the memory location where execution should resume when the function finishes. Overflowing a local buffer can overwrite this return address.",
+      "tags": ["stack", "stack-frame", "return-address"]
+    },
+    {
+      "id": "ch29-c03",
+      "front": "What is the difference between a stack overflow and a heap overflow?",
+      "back": "A stack overflow targets the call stack, where function frames and return addresses live — overflowing a buffer can overwrite the return address and redirect execution. A heap overflow targets dynamically allocated memory, where the adjacent data is typically allocator metadata rather than a return address; corrupting that metadata can lead to exploitation through different mechanisms during subsequent allocations or frees.",
+      "tags": ["stack", "heap", "buffer-overflow"]
+    },
+    {
+      "id": "ch29-c04",
+      "front": "What is a use-after-free vulnerability?",
+      "back": "Use-after-free occurs when a program frees a block of heap memory but continues to hold and use a pointer to that freed region. If an attacker can cause new data to be allocated at the same address, they control what the program reads or writes through the stale pointer, potentially redirecting execution.",
+      "tags": ["use-after-free", "heap", "memory-corruption"]
+    },
+    {
+      "id": "ch29-c05",
+      "front": "What is Return-Oriented Programming (ROP) and why was it developed?",
+      "back": "ROP is an exploitation technique that chains together short sequences of existing, legitimate machine instructions (gadgets) that already reside in executable memory, each ending with a return instruction. It was developed to bypass NX/DEP protections — since attackers can no longer inject and run new code, they repurpose code that is already there.",
+      "tags": ["ROP", "exploitation-techniques", "DEP-bypass"]
+    },
+    {
+      "id": "ch29-c06",
+      "front": "What is ASLR and what specific attack capability does it impair?",
+      "back": "ASLR — Address Space Layout Randomization — randomizes the base addresses of the stack, heap, and loaded libraries each time a program starts. It impairs exploitation by preventing attackers from hardcoding the addresses they need to redirect execution. Attackers must find a separate information disclosure vulnerability to learn actual runtime addresses.",
+      "tags": ["ASLR", "mitigations"]
+    },
+    {
+      "id": "ch29-c07",
+      "front": "What is a stack canary, and what attack does it detect?",
+      "back": "A stack canary is a random value placed between a buffer and the return address on a function's stack frame. Before returning, the function checks that the canary still matches its original value. If a buffer overflow overwrote the canary on its way to the return address, the mismatch is detected and the program terminates instead of jumping to attacker-controlled code.",
+      "tags": ["stack-canary", "mitigations"]
+    },
+    {
+      "id": "ch29-c08",
+      "front": "What is NX / DEP and what kind of attack does it prevent?",
+      "back": "NX (No-eXecute) is a CPU and OS feature that marks data regions of memory as non-executable. DEP (Data Execution Prevention) is Windows' implementation. Together they prevent the classic shellcode injection technique: even if an attacker fills a buffer with machine instructions, the CPU will refuse to execute them — triggering a fault instead.",
+      "tags": ["NX", "DEP", "mitigations"]
+    },
+    {
+      "id": "ch29-c09",
+      "front": "What is a format string vulnerability?",
+      "back": "A format string vulnerability occurs when user-controlled input is passed directly as the format string to a function like C's printf. By including format specifiers like %n in their input, an attacker can cause the function to read values from the stack or write values to arbitrary memory addresses, potentially enabling code execution.",
+      "tags": ["format-string", "memory-corruption"]
+    },
+    {
+      "id": "ch29-c10",
+      "front": "What is PIE (Position-Independent Executable) and why does it matter for ASLR?",
+      "back": "A PIE — Position-Independent Executable — is compiled so it can be loaded at any address in memory. Without PIE, a program's code segment loads at a fixed, predictable address regardless of ASLR, giving attackers reliable gadget addresses to use in ROP chains. With PIE enabled, ASLR can also randomize the code segment.",
+      "tags": ["PIE", "ASLR", "mitigations"]
+    },
+    {
+      "id": "ch29-c11",
+      "front": "What makes Rust memory-safe without using a garbage collector?",
+      "back": "Rust uses a compile-time ownership and borrowing system. The language statically enforces rules that prevent accessing freed memory (no use-after-free), having multiple mutable references simultaneously (no data races), and out-of-bounds accesses without explicit checks. Code that violates these rules simply does not compile, achieving memory safety at the speed of C.",
+      "tags": ["rust", "memory-safe-languages"]
+    },
+    {
+      "id": "ch29-c12",
+      "front": "What is fuzzing and how does it help find memory corruption bugs?",
+      "back": "Fuzzing is automated testing that feeds large quantities of random or semi-random inputs to a program and monitors for crashes, hangs, or memory errors. Memory corruption bugs often cause crashes when triggered by unexpected input. Fuzzers like AFL and libFuzzer can test millions of inputs per second, discovering bugs that developers and manual testers would never find.",
+      "tags": ["fuzzing", "vulnerability-discovery"]
+    },
+    {
+      "id": "ch29-c13",
+      "front": "Why does ASLR provide weaker protection on 32-bit systems than on 64-bit systems?",
+      "back": "On 32-bit systems, the entire address space is only about four gigabytes, limiting the number of possible base addresses that ASLR can choose from. An attacker may be able to brute-force the correct address in a reasonable number of attempts. On 64-bit systems, the address space is astronomically larger, making brute-force attempts completely infeasible.",
+      "tags": ["ASLR", "32-bit-vs-64-bit"]
+    },
+    {
+      "id": "ch29-c14",
+      "front": "What is heap grooming (or heap feng shui) in the context of exploitation?",
+      "back": "Heap grooming is the attacker technique of making a series of strategic allocations and frees before triggering a heap overflow, in order to arrange the heap layout so that the target object is predictably adjacent to the overflowed buffer. By controlling the heap layout, the attacker makes the exploit reliable rather than dependent on chance.",
+      "tags": ["heap", "exploitation-techniques"]
+    },
+    {
+      "id": "ch29-c15",
+      "front": "What specific policy position has CISA (the US Cybersecurity and Infrastructure Security Agency) taken on memory-safe languages?",
+      "back": "CISA has formally recommended that new software be written in memory-safe languages wherever possible and that organizations develop plans to migrate existing C and C++ codebases over time. The position is that switching away from languages that allow memory corruption is preferable to enumerating and patching individual memory safety vulnerabilities indefinitely.",
+      "tags": ["policy", "memory-safe-languages", "CISA"]
+    },
+    {
+      "id": "ch29-c16",
+      "front": "Why did the Morris Worm of 1988 become a landmark event in the history of buffer overflows?",
+      "back": "The Morris Worm was the first self-replicating program to spread across the internet at scale, and a buffer overflow in the Unix fingerd daemon was one of the mechanisms it used to spread. It demonstrated that memory corruption bugs were not just theoretical — they could be weaponized to compromise large numbers of systems automatically, making the vulnerability class suddenly visible to the broader computing world.",
+      "tags": ["history", "buffer-overflow", "morris-worm"]
+    }
+  ]
+}

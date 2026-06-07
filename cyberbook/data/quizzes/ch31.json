@@ -1,0 +1,151 @@
+{
+  "chapter": "ch31",
+  "questions": [
+    {
+      "id": "ch31-q01",
+      "type": "mcq",
+      "prompt": "Which CPU privilege level does the operating system kernel run at?",
+      "choices": [
+        "Ring three (user mode)",
+        "Ring one (driver mode)",
+        "Ring zero (kernel mode)",
+        "Ring two (hypervisor mode)"
+      ],
+      "answer": 2,
+      "explanation": "The kernel runs at ring zero, the most privileged CPU mode, which allows it to execute any instruction and access any hardware. Ordinary programs run at ring three. Rings one and two exist on x86 but are rarely used by modern operating systems."
+    },
+    {
+      "id": "ch31-q02",
+      "type": "mcq",
+      "prompt": "A web server needs to serve HTML files but does not need to access user home directories or install software. According to the principle of least privilege, the web server should run as:",
+      "choices": [
+        "The root account, so it never gets permission errors",
+        "A dedicated service account with only the permissions the web server needs",
+        "The account of whatever administrator deployed it",
+        "A guest account shared by all services"
+      ],
+      "answer": 1,
+      "explanation": "Least privilege means a service should have only the permissions it actually needs. A dedicated service account limits the blast radius if the web server is exploited. Running as root is exactly what least privilege is designed to avoid."
+    },
+    {
+      "id": "ch31-q03",
+      "type": "mcq",
+      "prompt": "What happens when a process tries to access a virtual memory address that is not mapped in its page table?",
+      "choices": [
+        "The kernel maps the address to a new physical page automatically",
+        "The CPU raises a fault (segmentation fault / access violation) and the kernel terminates the process",
+        "The process reads zeros from that address without error",
+        "The process borrows memory from the next process in the list"
+      ],
+      "answer": 1,
+      "explanation": "The CPU checks every memory access against the process's page table. An unmapped or forbidden address causes a hardware fault; the kernel catches it and kills the offending process rather than allowing illegal access. This enforces process isolation."
+    },
+    {
+      "id": "ch31-q04",
+      "type": "mcq",
+      "prompt": "What is the primary security risk of the setuid permission bit?",
+      "choices": [
+        "It allows files to be read by any user on the system",
+        "It disables auditing for the program that has it",
+        "A bug in a setuid program can be exploited to gain the file owner's (often root's) privileges",
+        "It prevents the kernel from sandboxing the program"
+      ],
+      "answer": 2,
+      "explanation": "A setuid program runs with the file owner's privileges. If that owner is root and the program has a vulnerability, an attacker can exploit the bug to execute code as root — a classic privilege escalation path."
+    },
+    {
+      "id": "ch31-q05",
+      "type": "mcq",
+      "prompt": "How does seccomp improve the security of a running process?",
+      "choices": [
+        "It encrypts the process's memory so other processes cannot read it",
+        "It limits the set of system calls the process is allowed to make",
+        "It runs the process in a separate virtual machine",
+        "It scans the process's code for known malware signatures"
+      ],
+      "answer": 1,
+      "explanation": "seccomp (secure computing mode) lets a process declare upfront which system calls are allowed. All others are blocked. This means that even if an attacker exploits a bug in the process, they cannot use system calls that were not pre-approved, drastically limiting what they can do."
+    },
+    {
+      "id": "ch31-q06",
+      "type": "mcq",
+      "prompt": "Which of the following best describes the difference between containers and virtual machines?",
+      "choices": [
+        "Containers use a separate kernel for each application; VMs share the host kernel",
+        "Containers share the host kernel via namespaces; VMs simulate entire hardware and run separate kernels",
+        "Containers provide stronger isolation than VMs because they are newer technology",
+        "Virtual machines can only run on Linux; containers can run on any OS"
+      ],
+      "answer": 1,
+      "explanation": "Containers use Linux namespaces and cgroups and share the host kernel, making them lighter but less isolated. VMs simulate full hardware and run their own OS kernels, providing stronger isolation at the cost of higher resource usage."
+    },
+    {
+      "id": "ch31-q07",
+      "type": "short",
+      "prompt": "Explain in your own words why running services as dedicated, minimal service accounts reduces damage when a service is compromised.",
+      "answer": "A dedicated service account has only the permissions the service needs. If an attacker exploits the service and gains control of its process, they inherit only those limited permissions — they cannot read other users' files, install software system-wide, or perform administrative actions. The damage is contained to what the service account could do.",
+      "explanation": "A good answer covers: (1) the attacker inherits the service's permissions, (2) a minimal account has little permission, so (3) potential damage is bounded. The contrast with running as root — where the attacker would gain unrestricted access — strengthens the explanation."
+    },
+    {
+      "id": "ch31-q08",
+      "type": "short",
+      "prompt": "What is a rootkit, and why is it particularly dangerous compared to ordinary malware?",
+      "answer": "A rootkit is malware that achieves kernel-mode execution. Because the kernel controls all OS security mechanisms, kernel-mode code can hide files and processes from the OS, disable security tools, read any process's memory, and intercept system calls. Ordinary malware running in user mode is visible to the OS and constrained by normal permissions; a rootkit can manipulate the OS itself so it hides from view.",
+      "explanation": "A strong answer distinguishes user-mode malware (bounded by OS controls) from kernel-mode malware (controls the OS itself). Mentioning hiding capabilities and why integrity monitoring or Secure Boot is needed to detect rootkits earns full marks."
+    },
+    {
+      "id": "ch31-q09",
+      "type": "short",
+      "prompt": "Why should audit logs be shipped to a separate, hardened server rather than stored only on the machine being monitored?",
+      "answer": "An attacker who gains access to a system will often try to delete local logs to cover their tracks. If logs are forwarded in real time to a separate logging server the attacker does not control, deleting local logs does not erase the remote copies. This preserves the evidence needed for incident response and forensic investigation.",
+      "explanation": "The key insight is that logs stored only locally can be tampered with by the attacker. Real-time forwarding to a separate system the attacker cannot reach preserves log integrity. Mentions of SIEM, log aggregation, or Chapter 47 context are good additions."
+    },
+    {
+      "id": "ch31-q10",
+      "type": "mcq",
+      "prompt": "Mandatory access control systems like SELinux operate:",
+      "choices": [
+        "As a replacement for standard Unix file permissions",
+        "As an additional, independent enforcement layer using security labels, regardless of file ownership",
+        "Only in the application layer, without kernel involvement",
+        "Exclusively for network traffic, not file system access"
+      ],
+      "answer": 1,
+      "explanation": "MAC systems like SELinux add a second layer of access control that is independent of standard Unix permissions. Even if a file's standard permissions would allow access, SELinux can still deny it based on the security labels of the requesting process and the target resource."
+    },
+    {
+      "id": "ch31-q11",
+      "type": "mcq",
+      "prompt": "Secure Boot protects against which of the following threats?",
+      "choices": [
+        "Attackers who have physically opened the case and replaced the hard drive",
+        "Malware that replaces the bootloader to load before the OS and hide from it",
+        "Brute-force password attacks against the login screen",
+        "Network-based denial-of-service attacks"
+      ],
+      "answer": 1,
+      "explanation": "Secure Boot verifies the cryptographic signatures of the bootloader and kernel before executing them, preventing an attacker from swapping in a malicious bootloader (a bootkit) that could hide from OS-level security tools. It does not protect against physical hardware replacement, password attacks, or network attacks."
+    },
+    {
+      "id": "ch31-q12",
+      "type": "lab",
+      "prompt": "On a Linux machine you own, run the command 'ls -l /usr/bin/passwd' and look at the permissions column. Note the 's' in the owner-execute position. Now look up what that 's' means and write a one-paragraph explanation of why this particular file needs the setuid bit and what the security implication is. (Do not modify the file — read only.)",
+      "answer": "The 's' in the owner-execute position indicates the setuid bit is set. The passwd program is owned by root and runs with root's permissions when any user executes it, because it needs to write to /etc/shadow (a root-owned file) to update the user's password hash. The security implication is that any vulnerability in the passwd program could be exploited by an ordinary user to gain root privileges — which is why passwd is a tiny, carefully audited program that does only one thing.",
+      "explanation": "This lab teaches students to read Unix permission bits in real output, to see a real-world setuid program, and to connect the abstract concept to a concrete necessity. The 's' replaces the 'x' in the owner-execute column when setuid is active."
+    },
+    {
+      "id": "ch31-q13",
+      "type": "lab",
+      "prompt": "On a Linux or macOS machine you own, run 'id' in a terminal. Then run 'sudo id' (entering your password when prompted). Write down what each command returns and explain the security significance of what changed between the two outputs.",
+      "answer": "Running 'id' shows your regular user account (uid=1000, for example) and your groups. Running 'sudo id' shows uid=0 (root). The sudo command temporarily elevated your privileges to root for that single command. The security significance: even though you are the owner of the machine, your daily session runs without root privileges, and sudo provides a controlled, logged path to elevation only when explicitly needed.",
+      "explanation": "This lab demonstrates the principle of least privilege in action: a normal user session with elevation only when necessary. Students should notice that sudo logs the action (visible in /var/log/auth.log or journalctl) — connecting to the audit logging discussion in the chapter."
+    },
+    {
+      "id": "ch31-q14",
+      "type": "short",
+      "prompt": "A company runs a containerized application in Docker. A security consultant warns that running the container in 'privileged mode' defeats most of the isolation. Explain why in plain terms.",
+      "answer": "Privileged mode gives the container near-full access to the host's hardware and namespaces — effectively the same as running the process directly on the host without any container boundaries. An attacker who compromises the containerized application can then interact with the host's devices, file systems, and other containers. The isolation containers provide depends on namespaces being restricted; privileged mode removes those restrictions.",
+      "explanation": "The key point is that container isolation comes from namespace restrictions. Privileged mode disables those restrictions, meaning a container escape (compromising the container and then the host) becomes trivial. Good answers mention that the whole point of containerization for security is lost."
+    }
+  ]
+}

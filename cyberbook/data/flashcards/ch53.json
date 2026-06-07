@@ -1,0 +1,107 @@
+{
+  "chapter": "ch53",
+  "cards": [
+    {
+      "id": "ch53-c01",
+      "front": "What does the CFAA prohibit, and why does it matter to security professionals?",
+      "back": "The Computer Fraud and Abuse Act prohibits accessing computer systems without authorization or in excess of authorized access. It matters because security testing, scanning, or assessments on systems you don't own — without explicit written authorization — can constitute a federal crime regardless of intent.",
+      "tags": ["cfaa", "law", "authorization"]
+    },
+    {
+      "id": "ch53-c02",
+      "front": "What is GDPR, and what is its most significant reach beyond the EU?",
+      "back": "GDPR is the EU's data protection regulation. Its most significant reach is extraterritorial: any organization anywhere in the world that processes personal data of EU residents must comply, regardless of where the organization is based.",
+      "tags": ["gdpr", "privacy", "law"]
+    },
+    {
+      "id": "ch53-c03",
+      "front": "What are the four key rights GDPR gives to data subjects?",
+      "back": "The right to access their data, the right to correct it, the right to have it deleted (the 'right to be forgotten'), and the right to data portability (receiving their data in a machine-readable format).",
+      "tags": ["gdpr", "data-rights"]
+    },
+    {
+      "id": "ch53-c04",
+      "front": "What is HIPAA's Security Rule, and who must comply?",
+      "back": "HIPAA's Security Rule requires administrative, physical, and technical safeguards for electronic protected health information (ePHI). It applies to covered entities (hospitals, insurers, providers) AND their business associates — any organization that handles ePHI on their behalf.",
+      "tags": ["hipaa", "healthcare", "compliance"]
+    },
+    {
+      "id": "ch53-c05",
+      "front": "What is PCI DSS, and what is the consequence of non-compliance?",
+      "back": "PCI DSS is a security standard imposed by payment card networks on any organization handling cardholder data. Non-compliance can result in fines and, in severe cases, loss of the ability to accept credit cards — potentially an existential consequence for a business.",
+      "tags": ["pci-dss", "payments", "compliance"]
+    },
+    {
+      "id": "ch53-c06",
+      "front": "What is responsible disclosure?",
+      "back": "The ethical practice of reporting a discovered vulnerability to the affected organization privately, giving them a reasonable time (often 90 days) to patch it before publishing details publicly. This balances pressure to fix issues with avoiding handing exploit details to attackers before a patch exists.",
+      "tags": ["responsible-disclosure", "ethics", "vulnerability-research"]
+    },
+    {
+      "id": "ch53-c07",
+      "front": "What does GRC stand for, and what does each component address?",
+      "back": "Governance — structures and policies for how security decisions are made and who is accountable. Risk — identifying, assessing, and treating threats to the organization. Compliance — demonstrating adherence to laws, regulations, contracts, and standards.",
+      "tags": ["grc", "governance", "risk", "compliance"]
+    },
+    {
+      "id": "ch53-c08",
+      "front": "What are the four options for treating an identified risk?",
+      "back": "Mitigate (implement controls to reduce likelihood or impact), Transfer (buy insurance or shift responsibility contractually), Accept (formally document the risk as within risk tolerance), Avoid (stop the activity that creates the risk).",
+      "tags": ["risk-treatment", "risk-management"]
+    },
+    {
+      "id": "ch53-c09",
+      "front": "What is a risk register?",
+      "back": "A living document that lists identified organizational risks, each with an assessed likelihood and impact, a treatment decision, an assigned owner, and the status of mitigating controls. Reviewed regularly by the CISO and executive leadership.",
+      "tags": ["risk-register", "risk-management"]
+    },
+    {
+      "id": "ch53-c10",
+      "front": "What is risk appetite?",
+      "back": "A formal organizational statement defining how much risk the organization is willing to accept in pursuit of its objectives. Risks below the appetite threshold may be accepted; those above must be treated. A bank may have very low risk appetite; a startup may have higher tolerance.",
+      "tags": ["risk-appetite", "risk-management"]
+    },
+    {
+      "id": "ch53-c11",
+      "front": "What are the five (now six) functions of the NIST Cybersecurity Framework?",
+      "back": "Identify, Protect, Detect, Respond, Recover — and Govern, added in the 2024 update. Together they organize all security activities from asset inventory and risk assessment through controls, detection, incident response, and recovery.",
+      "tags": ["nist-csf", "framework"]
+    },
+    {
+      "id": "ch53-c12",
+      "front": "What is the difference between SOC 2 Type I and SOC 2 Type II?",
+      "back": "SOC 2 Type I assesses whether controls are designed appropriately at a point in time. Type II assesses whether controls operated effectively over a period of time (typically 6-12 months). Type II is more rigorous and more meaningful as evidence of ongoing security.",
+      "tags": ["soc2", "audit", "compliance"]
+    },
+    {
+      "id": "ch53-c13",
+      "front": "What is ISO 27001?",
+      "back": "An international standard for Information Security Management Systems (ISMS). Organizations can be certified against it by accredited bodies after implementing formal risk assessment, selecting and applying controls, documenting policies, and conducting internal audits.",
+      "tags": ["iso27001", "isms", "certification"]
+    },
+    {
+      "id": "ch53-c14",
+      "front": "What is the difference between being compliant and being secure?",
+      "back": "Compliant means meeting documented requirements that auditors check. Secure means genuinely managing risk effectively. You can be compliant but insecure (checking boxes without real controls) or secure but non-compliant (having good controls not documented as auditors require). The goal is to be both, using compliance as a floor, not a ceiling.",
+      "tags": ["compliance", "security", "grc"]
+    },
+    {
+      "id": "ch53-c15",
+      "front": "What is MTTD and MTTR, and why are they useful security metrics?",
+      "back": "Mean Time to Detect (MTTD) measures how quickly an incident is identified after it begins. Mean Time to Respond (MTTR) measures how quickly it is contained and resolved. They are useful because they measure program effectiveness in terms executives understand, track improvement over time, and benchmark against industry averages.",
+      "tags": ["metrics", "mttd", "mttr"]
+    },
+    {
+      "id": "ch53-c16",
+      "front": "What does GDPR require organizations to do within 72 hours of discovering a data breach?",
+      "back": "Notify the relevant data protection supervisory authority of the breach. If the breach is likely to result in harm to individuals, those individuals must also be notified without undue delay.",
+      "tags": ["gdpr", "breach-notification", "law"]
+    },
+    {
+      "id": "ch53-c17",
+      "front": "What are the CIS Controls?",
+      "back": "A prioritized list of specific, concrete security actions published by the Center for Internet Security. Unlike high-level frameworks, the CIS Controls tell you exactly what to do (e.g., 'maintain a hardware inventory', 'manage administrative privileges') in priority order, making them practical for resource-constrained organizations.",
+      "tags": ["cis-controls", "framework"]
+    }
+  ]
+}

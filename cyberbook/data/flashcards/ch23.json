@@ -1,0 +1,113 @@
+{
+  "chapter": "ch23",
+  "cards": [
+    {
+      "id": "ch23-c01",
+      "front": "What is the core idea of public key (asymmetric) cryptography?",
+      "back": "You have two mathematically linked keys: a public key shared openly, and a private key kept secret. What one key encrypts, only the paired key can decrypt. From the public key alone, it is computationally infeasible to derive the private key.",
+      "tags": ["public-key", "fundamentals"]
+    },
+    {
+      "id": "ch23-c02",
+      "front": "What problem does Diffie-Hellman key exchange solve?",
+      "back": "It allows two parties who have never met to establish a shared secret over a completely public channel — where anyone can observe every message — without ever transmitting the secret itself. This solves the key distribution problem for symmetric encryption.",
+      "tags": ["diffie-hellman", "key-exchange"]
+    },
+    {
+      "id": "ch23-c03",
+      "front": "Describe the paint-mixing analogy for Diffie-Hellman in one or two sentences.",
+      "back": "Alice and Bob each mix their private color with a publicly shared color and exchange the results. When each mixes their private color into the other's result, both arrive at the same final mixed color — which Eve, who only saw the intermediate mixtures, cannot reconstruct because paint-unmixing is practically impossible.",
+      "tags": ["diffie-hellman", "analogy"]
+    },
+    {
+      "id": "ch23-c04",
+      "front": "What is perfect forward secrecy (PFS)?",
+      "back": "The property that compromising a server's long-term keys does not allow decryption of past recorded sessions. Achieved by using ephemeral (single-use, then discarded) Diffie-Hellman keys for each connection. ECDHE in TLS 1.3 provides PFS.",
+      "tags": ["pfs", "tls", "diffie-hellman"]
+    },
+    {
+      "id": "ch23-c05",
+      "front": "What mathematical hard problem underlies RSA?",
+      "back": "The integer factoring problem: given a large number that is the product of two large primes, finding those two primes is computationally infeasible. The RSA public key contains the product; knowing the primes is what the private key requires.",
+      "tags": ["rsa", "public-key"]
+    },
+    {
+      "id": "ch23-c06",
+      "front": "Why do RSA keys need to be so much longer than AES keys for similar security?",
+      "back": "RSA security is based on factoring, which is attacked by more efficient algorithms than brute force. A 2048-bit RSA key provides roughly the security of a 112-bit AES key. AES-128 is already more efficient in key length than RSA-2048 for equivalent security.",
+      "tags": ["rsa", "key-length", "aes"]
+    },
+    {
+      "id": "ch23-c07",
+      "front": "What advantage does Elliptic Curve Cryptography (ECC) have over RSA?",
+      "back": "ECC provides equivalent security to RSA with much shorter keys — a 256-bit ECC key matches roughly a 3072-bit RSA key. Shorter keys mean faster operations, smaller certificates, and better performance on mobile and embedded devices.",
+      "tags": ["ecc", "public-key"]
+    },
+    {
+      "id": "ch23-c08",
+      "front": "How does a digital signature prove authenticity?",
+      "back": "The sender hashes the message with SHA-256, then encrypts the hash with their private key. Anyone with the sender's public key can decrypt the signature to recover the hash, then compare it to their own hash of the message. If they match, only the private key holder could have produced the signature.",
+      "tags": ["digital-signatures", "authentication"]
+    },
+    {
+      "id": "ch23-c09",
+      "front": "How does a digital signature differ from a MAC?",
+      "back": "A MAC requires a shared secret key — only the two parties who share it can verify it. A digital signature uses asymmetric keys: the private key signs, and anyone with the public key can verify. Signatures are publicly verifiable; MACs are private to the parties sharing the key.",
+      "tags": ["digital-signatures", "mac", "comparison"]
+    },
+    {
+      "id": "ch23-c10",
+      "front": "What is an X.509 certificate, and what does it contain?",
+      "back": "An X.509 certificate is a standardized digital document that binds a public key to an identity (like a domain name). It contains the subject identity, the public key, validity dates, the name of the issuing Certificate Authority, and the CA's digital signature over the whole document.",
+      "tags": ["certificates", "x509", "pki"]
+    },
+    {
+      "id": "ch23-c11",
+      "front": "What is a Certificate Authority (CA) and what does it do?",
+      "back": "A CA is a trusted organization that verifies identities and issues digital certificates, vouching that a given public key belongs to a specific identity. Browsers and operating systems include a built-in list of trusted root CAs whose certificates are inherently trusted.",
+      "tags": ["ca", "pki"]
+    },
+    {
+      "id": "ch23-c12",
+      "front": "What is a chain of trust in PKI?",
+      "back": "A hierarchy of certificates: a root CA signs intermediate CA certificates; intermediate CAs sign end-entity (website) certificates. When a browser receives a certificate, it walks up the chain until it reaches a root CA in its trusted list, verifying each signature along the way.",
+      "tags": ["chain-of-trust", "pki"]
+    },
+    {
+      "id": "ch23-c13",
+      "front": "What is Certificate Transparency (CT) and why does it exist?",
+      "back": "CT is a system of public, append-only logs where every CA must post each certificate it issues. This allows domain owners and security researchers to monitor for fraudulent certificates. Modern browsers reject certificates that do not appear in CT logs.",
+      "tags": ["ct", "certificate-transparency", "pki"]
+    },
+    {
+      "id": "ch23-c14",
+      "front": "What does OCSP stapling accomplish?",
+      "back": "Instead of the browser contacting the CA's OCSP server to check if a certificate is revoked (which adds latency and leaks which sites you visit), the web server fetches a fresh, signed OCSP response itself and includes it in the TLS handshake. The browser gets timely revocation status without contacting the CA.",
+      "tags": ["ocsp", "revocation", "pki"]
+    },
+    {
+      "id": "ch23-c15",
+      "front": "What does Domain Validation (DV) actually prove about a website?",
+      "back": "DV only proves that the certificate holder controls the domain. It does NOT verify who or what organization is behind the domain. A phishing site can get a valid DV certificate, and browsers will show a padlock. The padlock means 'encrypted connection to this domain,' not 'this site is trustworthy.'",
+      "tags": ["dv", "certificates", "misconceptions"]
+    },
+    {
+      "id": "ch23-c16",
+      "front": "What is certificate pinning and what is its main operational drawback?",
+      "back": "Pinning hardcodes an expected certificate or public key into an application, so it only accepts that specific credential for a server — rejecting even valid CA-signed alternatives. The drawback: if the server rotates its certificate (which happens regularly), the app breaks for all users until it is updated.",
+      "tags": ["certificate-pinning", "pki"]
+    },
+    {
+      "id": "ch23-c17",
+      "front": "What is the web of trust (as used in PGP), and how does it differ from hierarchical PKI?",
+      "back": "In the web of trust, individuals directly sign each other's public keys rather than relying on central authorities. Trust is transitive through the graph of signatures. It is decentralized but hard to scale — there is no central point to attack, but also no central authority to bootstrap trust for strangers.",
+      "tags": ["web-of-trust", "pgp", "pki"]
+    },
+    {
+      "id": "ch23-c18",
+      "front": "What happens in a TLS handshake at a high level, drawing on the cryptographic concepts from Chapters 22 and 23?",
+      "back": "The browser and server perform ECDHE to establish a shared secret (public key cryptography). The server sends a certificate, which the browser verifies against a trusted CA (PKI). Symmetric keys are derived from the shared secret. All subsequent traffic is encrypted with AES-GCM or ChaCha20-Poly1305 (symmetric encryption) and integrity-protected with an authentication tag (from Chapter 22).",
+      "tags": ["tls", "integration", "public-key", "symmetric-encryption"]
+    }
+  ]
+}

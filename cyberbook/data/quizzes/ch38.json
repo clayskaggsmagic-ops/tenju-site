@@ -1,0 +1,151 @@
+{
+  "chapter": "ch38",
+  "questions": [
+    {
+      "id": "ch38-q01",
+      "type": "mcq",
+      "prompt": "An attacker has obtained a copy of a company's database containing bcrypt-hashed passwords. Compared to the same database using MD5, how does their cracking speed change?",
+      "choices": [
+        "It is faster, because bcrypt produces shorter hashes that are easier to compare",
+        "It is roughly the same speed, because all hashes are equally fast to compute",
+        "It is dramatically slower, because bcrypt is designed to require significant computation per attempt, reducing GPU throughput from billions to thousands of attempts per second",
+        "Cracking bcrypt is impossible even with unlimited time"
+      ],
+      "answer": 2,
+      "explanation": "Bcrypt is intentionally slow due to its iterated key setup. This reduces attacker throughput by many orders of magnitude compared to MD5, which can be computed billions of times per second on a GPU. Bcrypt does not make cracking impossible — weak passwords can still be cracked — but it makes comprehensive cracking of strong passwords impractical."
+    },
+    {
+      "id": "ch38-q02",
+      "type": "mcq",
+      "prompt": "Two users on the same website both choose the password 'sunshine'. With proper salting, their stored hashes will be:",
+      "choices": [
+        "Identical, because the same password always produces the same hash",
+        "Different, because each user's unique random salt is combined with the password before hashing",
+        "Encrypted rather than hashed, so they appear different for security reasons",
+        "Stored as plaintext but encoded in Base64 for transmission safety"
+      ],
+      "answer": 1,
+      "explanation": "With salting, each user gets a unique random salt generated when their account is created. The salt is concatenated with the password before hashing. Because the salts differ, the combined inputs differ, and the resulting hashes differ — even for identical passwords. This ensures that cracking one user's hash gives the attacker no information about other users with the same password."
+    },
+    {
+      "id": "ch38-q03",
+      "type": "mcq",
+      "prompt": "What distinguishes password spraying from a standard brute-force attack against a login form?",
+      "choices": [
+        "Spraying uses a GPU to speed up hash computation; brute force does not",
+        "Spraying tries many passwords against one account; brute force tries one password against many accounts",
+        "Spraying tries one (or a few) common passwords against many accounts, avoiding per-account lockout; brute force tries many passwords against one account, risking lockout",
+        "Spraying is used only against offline hash databases; brute force is used against live login forms"
+      ],
+      "answer": 2,
+      "explanation": "Password spraying inverts the typical brute-force relationship: instead of exhausting one account's password space, the attacker tests a single common password across a large number of accounts. Each account sees only one failed attempt, so per-account lockout is not triggered. The attack relies on the statistical fact that some fraction of any large user base always uses the most common passwords."
+    },
+    {
+      "id": "ch38-q04",
+      "type": "mcq",
+      "prompt": "A security team notices that in the past hour, the authentication log shows exactly one failed login attempt per user account across 3,000 different employee accounts, all using the password 'Company2024!'. Which attack is this?",
+      "choices": [
+        "Credential stuffing",
+        "Kerberoasting",
+        "Password spraying",
+        "Pass-the-hash"
+      ],
+      "answer": 2,
+      "explanation": "This is a textbook password spray: a single common password tried against thousands of accounts. Only one failed attempt per account keeps the attack below individual lockout thresholds. Credential stuffing would use unique passwords for each account (from breach data), not the same one. Kerberoasting is an offline Active Directory attack. Pass-the-hash uses extracted hash values, not guessed passwords."
+    },
+    {
+      "id": "ch38-q05",
+      "type": "mcq",
+      "prompt": "Why does multi-factor authentication defeat credential stuffing but NOT necessarily defeat adversary-in-the-middle (AiTM) phishing?",
+      "choices": [
+        "MFA tokens expire too quickly for AiTM attacks to take advantage of them",
+        "AiTM phishing proxies the real site in real time, capturing both the password and the MFA code before they expire and using them immediately on the real site",
+        "Credential stuffing attacks always bypass MFA through SIM swapping, while AiTM phishing cannot",
+        "AiTM phishing only works against biometric authentication, not password-based MFA"
+      ],
+      "answer": 1,
+      "explanation": "In AiTM phishing, the attacker's proxy sits between the victim and the real site. When the victim enters their password and MFA code, the proxy forwards them to the real site in real time before the codes expire. The attacker gets an authenticated session cookie. Standard credential stuffing just tests username/password pairs and cannot complete MFA authentication at all. Hardware FIDO2 keys resist AiTM because the cryptographic response is bound to the site's origin."
+    },
+    {
+      "id": "ch38-q06",
+      "type": "short",
+      "prompt": "Explain in your own words why 'P@ssw0rd!' is considered a weak password despite containing uppercase letters, lowercase letters, a number, and a symbol.",
+      "answer": "Complexity rules (requiring uppercase, lowercase, numbers, and symbols) were designed to expand the search space, but attackers have adapted. Modern rule-based cracking tools already know every common leet-speak substitution: 'a' becomes '@', 'o' becomes '0', etc. 'P@ssw0rd!' is just a transformation of the word 'password' that any rule engine applies automatically to every dictionary entry. The real-world search space for rule-transformed common words is tiny. Length and true randomness — like a password manager's output — create genuinely large search spaces that rule engines cannot enumerate.",
+      "explanation": "A good answer must explain why complexity theater fails: attackers model human complexity patterns. The answer should mention rule-based attacks and contrast with genuinely random long passwords."
+    },
+    {
+      "id": "ch38-q07",
+      "type": "short",
+      "prompt": "What is Kerberoasting, and what organizational practice best defends against it?",
+      "answer": "Kerberoasting exploits a feature of Active Directory's Kerberos authentication: any domain user can request a service ticket for any service account, and that ticket is encrypted with the service account's password hash. An attacker with low-privilege domain access collects these tickets and cracks them offline. The best defense is ensuring service accounts use long, randomly generated passwords (120+ characters) or using Group Managed Service Accounts (gMSAs) where the domain controller manages password rotation automatically — making the passwords impossible to crack within any reasonable time.",
+      "explanation": "Good answers should identify the technical mechanism (service ticket encrypted with the account hash), the required access level (low-privilege domain user), and the defense (long random passwords or gMSAs)."
+    },
+    {
+      "id": "ch38-q08",
+      "type": "mcq",
+      "prompt": "What makes Argon2 particularly resistant to GPU-based password cracking compared to bcrypt?",
+      "choices": [
+        "Argon2 uses a classified algorithm that has not been implemented in GPU cracking tools",
+        "Argon2 is designed to require large amounts of memory per hash computation, and GPUs have limited memory per compute unit, constraining parallelism",
+        "Argon2 hashes are 512 bytes long, making comparison too slow for GPU pipelines",
+        "Argon2 automatically rotates the hash algorithm every 30 seconds"
+      ],
+      "answer": 1,
+      "explanation": "GPUs can run millions of parallel threads but each thread has access to only a small amount of fast memory. Argon2's memory-hard design requires a configurable amount of RAM per hash attempt. This architectural mismatch means GPUs cannot parallelize Argon2 as effectively as simpler hash functions, cutting attacker throughput further than bcrypt alone achieves."
+    },
+    {
+      "id": "ch38-q09",
+      "type": "lab",
+      "prompt": "Check your own email address at https://haveibeenpwned.com. Note whether your email appears in any known breaches. If it does, look at the listed breach names and dates. Then go to your current password manager (or think about how many different passwords you use across sites): are you reusing any password that appeared in a listed breach on other active accounts?",
+      "answer": "You should observe whether your email appears in any known breach databases. If it does, the site lists the names and dates of breaches it appeared in. The important finding is whether you reused the compromised password on other accounts — if so, those accounts should be considered at risk and passwords changed immediately. Enable MFA on any account where the option exists.",
+      "explanation": "This lab requires no special tools and uses a legitimate, widely trusted public service. It gives the reader firsthand experience with breach data and makes the threat of credential stuffing personally concrete. No system is touched; the reader is only looking up their own email address."
+    },
+    {
+      "id": "ch38-q10",
+      "type": "mcq",
+      "prompt": "A system stores passwords using MD5 without salts. An attacker obtains the hash 'e10adc3949ba59abbe56e057f20f883e'. Which attack method gives them the fastest answer?",
+      "choices": [
+        "Brute-force attack starting from one-character strings",
+        "Rainbow table lookup, returning the plaintext almost instantly",
+        "Kerberoasting, using the hash to request a service ticket",
+        "ARP spoofing to intercept the next time the user authenticates"
+      ],
+      "answer": 1,
+      "explanation": "Without salts, precomputed rainbow tables that map MD5 hashes to plaintext are directly applicable. The attacker simply looks up the hash in the table and retrieves '123456' (the actual preimage of that MD5 hash) in milliseconds. Brute force would also work but is slower. Kerberoasting is an Active Directory protocol attack unrelated to hash cracking. ARP spoofing is a network attack (covered in Chapter 39), not a password cracking technique."
+    },
+    {
+      "id": "ch38-q11",
+      "type": "short",
+      "prompt": "Describe the pass-the-hash attack and explain why simply changing a user's password does not always stop an active pass-the-hash attack.",
+      "answer": "Pass-the-hash extracts the NTLM password hash from Windows memory (via tools like Mimikatz) and presents it directly to authenticate to other systems, bypassing the need to crack the underlying password. Changing the password creates a new hash, which invalidates the stolen hash for future authentication attempts. However, if the attacker has already used the hash to pivot to other systems and establish persistence on those systems (new sessions, backdoors, service accounts), the password change on the original account does not revoke those already-established footholds. Complete remediation requires revoking sessions, removing persistence mechanisms, and potentially changing passwords for any account the attacker accessed.",
+      "explanation": "Good answers should distinguish between using the hash for initial access versus already-established persistence. The key insight is that credential theft leads to lateral movement, and stopping credential reuse does not undo lateral movement that already happened."
+    },
+    {
+      "id": "ch38-q12",
+      "type": "lab",
+      "prompt": "On a Linux system you control, use the 'openssl' command-line tool to generate a bcrypt hash of the word 'password' and then of 'password1'. Run each command twice. Do the same password produce the same hash? Does 'password' produce a hash that looks similar to 'password1'? What does this tell you about hash function behavior? (Command form: openssl passwd -6 <word> uses SHA-512 with salt; for bcrypt-style behavior observe how the output differs each run.)",
+      "answer": "Running 'openssl passwd -6 password' twice produces different outputs each run because openssl automatically generates a fresh random salt each time. The two passwords ('password' and 'password1') produce completely dissimilar-looking hashes with no visible relationship, even though the inputs differ by only one character. This demonstrates: (1) salting makes identical passwords produce different stored hashes; (2) hash functions are not predictable from input similarity — a one-character change produces a completely different output (the avalanche effect).",
+      "explanation": "This lab is safe, runs entirely on the user's own machine, and requires no special installation (openssl is present by default on most Linux systems and macOS). It gives concrete, observable evidence of how salting and hash function properties work."
+    },
+    {
+      "id": "ch38-q13",
+      "type": "mcq",
+      "prompt": "Which of the following password policies best protects users against offline dictionary cracking of a stolen hash database?",
+      "choices": [
+        "Require passwords to be changed every 90 days",
+        "Require at least one uppercase letter, one number, and one symbol",
+        "Require a minimum length of 16 characters and allow passphrases; store with Argon2 and per-user salts",
+        "Prohibit passwords that contain dictionary words"
+      ],
+      "answer": 2,
+      "explanation": "Offline cracking is defeated primarily by search space size and hash algorithm cost. Argon2 with salts makes each attempt expensive and prevents precomputation. A 16-character minimum creates a search space that brute force cannot cover in any practical time. Frequent rotation does nothing against offline cracking (the attacker already has the hash). Complexity rules are easily modeled by rule engines. Dictionary word prohibition alone does not help if users just concatenate forbidden words or add numbers."
+    },
+    {
+      "id": "ch38-q14",
+      "type": "short",
+      "prompt": "You are advising a small company that currently uses only username and password for their employee email system. The CEO asks whether adding SMS-based two-factor authentication is 'good enough.' What do you tell them, and what would you recommend instead?",
+      "answer": "SMS-based MFA is significantly better than no MFA — it defeats credential stuffing and most automated attacks. However, SMS has known weaknesses: SIM swapping (tricking a mobile carrier into transferring the victim's phone number to an attacker-controlled SIM) can intercept SMS codes. Sophisticated phishing attacks can also prompt real-time code entry on a fake site. For a small company, the practical recommendation is to deploy app-based TOTP (like Google Authenticator or Authy) as a minimum, which is free and eliminates SIM swap risk. For higher-value accounts (executives, IT administrators), hardware security keys using FIDO2 provide the strongest protection and are resistant to both SIM swapping and real-time phishing proxies.",
+      "explanation": "Good answers acknowledge that SMS MFA is better than nothing while clearly explaining its weaknesses, and provide a practical tiered recommendation (TOTP for general use, hardware keys for privileged accounts) appropriate for a small company's resources."
+    }
+  ]
+}

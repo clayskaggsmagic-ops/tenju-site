@@ -1,0 +1,153 @@
+{
+  "chapter": "ch14",
+  "questions": [
+    {
+      "id": "ch14-q01",
+      "type": "mcq",
+      "prompt": "What is the correct sequence of steps in a TCP three-way handshake?",
+      "choices": [
+        "SYN → ACK → SYN-ACK",
+        "SYN → SYN-ACK → ACK",
+        "SYN-ACK → SYN → ACK",
+        "ACK → SYN → SYN-ACK"
+      ],
+      "answer": 1,
+      "explanation": "The client sends SYN (synchronize), the server replies with SYN-ACK (synchronize + acknowledge), and the client completes the handshake with ACK (acknowledge). This sequence synchronizes sequence numbers on both sides and confirms both parties are ready."
+    },
+    {
+      "id": "ch14-q02",
+      "type": "mcq",
+      "prompt": "A web server is running HTTPS. On which port is it most likely listening?",
+      "choices": ["22", "80", "443", "3306"],
+      "answer": 2,
+      "explanation": "HTTPS (HTTP over TLS) uses well-known port four forty-three. Port eighty is plain HTTP (unencrypted). Port twenty-two is SSH. Port three thousand three hundred six is MySQL. These well-known port numbers are IANA-assigned so that clients everywhere know where to connect."
+    },
+    {
+      "id": "ch14-q03",
+      "type": "mcq",
+      "prompt": "Which of the following best describes why UDP is often used for live video streaming instead of TCP?",
+      "choices": [
+        "UDP is more secure than TCP",
+        "UDP automatically reorders out-of-order packets",
+        "UDP avoids retransmission delays, so a lost frame causes a brief glitch rather than stalling the stream",
+        "UDP has a larger maximum packet size than TCP"
+      ],
+      "answer": 2,
+      "explanation": "In live video, retransmitting a lost frame would arrive too late to be useful — the stream has moved on. UDP skips retransmission entirely, allowing the application to handle loss by briefly glitching or interpolating, which is far less disruptive than stalling. UDP is not more secure; it has no special ordering; and it does not have a larger max packet size than TCP."
+    },
+    {
+      "id": "ch14-q04",
+      "type": "mcq",
+      "prompt": "What uniquely identifies a single TCP connection?",
+      "choices": [
+        "The destination IP address and destination port alone",
+        "The source IP address and source port alone",
+        "The source IP, source port, destination IP, and destination port together",
+        "The sequence number and acknowledgment number"
+      ],
+      "answer": 2,
+      "explanation": "A TCP connection is uniquely identified by the four-tuple: source IP, source port, destination IP, and destination port. Two different connections can share the same destination IP and port (e.g., two browsers connecting to the same web server) as long as at least one other element differs (typically the source port)."
+    },
+    {
+      "id": "ch14-q05",
+      "type": "short",
+      "prompt": "Explain TCP flow control in your own words. What problem does it solve, and how does it work?",
+      "answer": "Flow control solves the problem of a fast sender overwhelming a slow receiver's buffer. The receiver includes a receive window value in every ACK, telling the sender how many bytes of unacknowledged data it can currently accept. The sender never keeps more data in flight than the window allows. If the receiver's buffer fills up, it shrinks the window — possibly to zero — forcing the sender to pause until the application reads from the buffer and frees space.",
+      "explanation": "A complete answer identifies the problem (buffer overflow at receiver), the mechanism (window size field in ACKs), and the dynamic nature (window grows and shrinks with available buffer space). Do not confuse with congestion control, which manages network capacity rather than receiver capacity."
+    },
+    {
+      "id": "ch14-q06",
+      "type": "mcq",
+      "prompt": "What is the purpose of the RST (reset) flag in a TCP segment?",
+      "choices": [
+        "To request that the other side resend the last packet",
+        "To abruptly abort a connection without waiting for normal FIN handshaking",
+        "To reset the sequence number to zero",
+        "To signal the start of a new TCP connection"
+      ],
+      "answer": 1,
+      "explanation": "RST (reset) abruptly terminates a connection. Unlike FIN, which gracefully closes one direction and waits for acknowledgment, RST kills the connection immediately, discarding any unacknowledged data. It is also used by a host to reject a connection attempt to a closed port. RST injection is the basis of several network attacks."
+    },
+    {
+      "id": "ch14-q07",
+      "type": "lab",
+      "prompt": "On your own computer, open a terminal and run 'netstat -an' (on Windows, macOS, or Linux). Look at the output. Find lines that say ESTABLISHED — these are active TCP connections. Find lines that say LISTEN — these are server sockets waiting for connections. Note the local and foreign address columns, which show IP address and port in the format address:port. Can you find any well-known port numbers (like 443 for HTTPS or 53 for DNS) in the foreign address column of ESTABLISHED connections?",
+      "answer": "You should see several ESTABLISHED TCP connections to port four forty-three (HTTPS) if your browser is open, showing that each open tab or background service has its own TCP connection with a unique source port. LISTEN entries show services on your machine accepting connections — you might see your web server, database, or SSH daemon if running. On macOS/Linux you can also try 'ss -tn' for a cleaner view.",
+      "explanation": "This lab makes the four-tuple, well-known ports, and connection state visible and real. It reinforces that many simultaneous TCP connections share one IP address via different port numbers, and shows that sockets in LISTEN state are services waiting for clients. Read-only, safe, no special software required."
+    },
+    {
+      "id": "ch14-q08",
+      "type": "mcq",
+      "prompt": "How many bytes is the UDP header?",
+      "choices": ["4 bytes", "8 bytes", "20 bytes", "40 bytes"],
+      "answer": 1,
+      "explanation": "The UDP header has exactly four fields — source port, destination port, length, and checksum — each sixteen bits (two bytes), totaling eight bytes. TCP's minimum header is twenty bytes. UDP's tiny header is one of the reasons it has lower overhead for small, frequent messages."
+    },
+    {
+      "id": "ch14-q09",
+      "type": "short",
+      "prompt": "A colleague argues that you should always use TCP because it guarantees delivery. You disagree. Give two concrete examples where UDP is the better choice and explain why.",
+      "answer": "Example one: DNS lookups. A DNS query is one small packet sent and one small packet received. A TCP handshake would require three round trips before the actual query, tripling the latency for a trivial exchange. If the UDP response is lost, the application simply retries the whole query. Example two: a live video call. TCP would retransmit lost frames, but by the time they arrive they are stale and useless — displaying them would cause a worse experience than briefly glitching and moving on. UDP lets the application ignore lost frames and continue with the latest data.",
+      "explanation": "A good answer gives two different examples with different reasons for preferring UDP. DNS illustrates overhead avoidance for small request-response patterns; live video illustrates time-sensitivity. Other valid examples include online gaming, DHCP, and SNMP."
+    },
+    {
+      "id": "ch14-q10",
+      "type": "mcq",
+      "prompt": "What is the SYN flood attack and what does it exploit?",
+      "choices": [
+        "It exploits the TCP three-way handshake by sending many SYN packets without completing the handshake, exhausting the server's half-open connection table",
+        "It floods the server with large amounts of data to exceed its MTU",
+        "It exploits UDP's lack of acknowledgments to loop packets endlessly",
+        "It sends fake FIN packets to terminate legitimate connections"
+      ],
+      "answer": 0,
+      "explanation": "A SYN flood sends many SYN packets but never completes the handshake with the final ACK. The server allocates state for each half-open connection while waiting for the ACK. With enough SYN packets, this state table fills up and the server cannot accept legitimate connections. SYN cookies are the primary defense."
+    },
+    {
+      "id": "ch14-q11",
+      "type": "mcq",
+      "prompt": "What does TCP slow start describe?",
+      "choices": [
+        "The delay caused by the three-way handshake before data can be sent",
+        "The initial phase of congestion control where TCP grows its sending window rapidly to find available bandwidth",
+        "The gradual increase in connection speed as more ACKs arrive",
+        "The state where a server is slow to respond because it is processing data"
+      ],
+      "answer": 1,
+      "explanation": "Slow start is the initial phase of TCP congestion control. Despite the name, the window grows exponentially fast (doubles with each round trip) until either packet loss is detected or a threshold is reached. The name 'slow start' refers to starting from a small window rather than full capacity — it is 'slow' compared to using the full bandwidth immediately."
+    },
+    {
+      "id": "ch14-q12",
+      "type": "short",
+      "prompt": "Explain what a socket is and why applications use them instead of writing directly to IP.",
+      "answer": "A socket is an OS-provided programming interface that lets applications send and receive network data by reading and writing as if to a file. Applications use sockets instead of writing directly to IP because sockets hide the enormous complexity of TCP (connection management, sequencing, retransmission, flow control) or UDP from the application. The programmer simply creates a socket, connects it to an address and port, and reads or writes data. The OS handles all the protocol mechanics, meaning every application does not need to reimplement TCP from scratch.",
+      "explanation": "A good answer explains what a socket is (OS abstraction), how applications interact with it (read/write), and why it exists (hides protocol complexity). Mentioning that sockets also work for UDP (no connection needed, just send datagrams) is a bonus."
+    },
+    {
+      "id": "ch14-q13",
+      "type": "mcq",
+      "prompt": "QUIC is a modern protocol used by HTTP/3. Which statement about QUIC is accurate?",
+      "choices": [
+        "QUIC runs directly on top of TCP and adds encryption",
+        "QUIC runs on top of UDP and adds reliability, flow control, and built-in TLS encryption",
+        "QUIC is a replacement for IP that removes the need for TCP and UDP",
+        "QUIC is used only for DNS queries"
+      ],
+      "answer": 1,
+      "explanation": "QUIC runs over UDP but adds its own reliability, flow control, congestion control, and integrates TLS 1.3 encryption directly, allowing encrypted connections in fewer round trips than TCP+TLS. It is the transport protocol for HTTP/3. It does not run on TCP, does not replace IP, and is not limited to DNS."
+    },
+    {
+      "id": "ch14-q14",
+      "type": "mcq",
+      "prompt": "A TCP receiver's buffer is almost full because the application is slow reading data. What does TCP do to prevent the sender from overflowing the buffer?",
+      "choices": [
+        "It sends a FIN to close the connection",
+        "It sends a RST to abort the connection",
+        "It reduces the advertised receive window size in outgoing ACKs, slowing the sender",
+        "It drops the incoming packets and asks the sender to retransmit later"
+      ],
+      "answer": 2,
+      "explanation": "TCP flow control works by the receiver advertising its available buffer space (the receive window) in every ACK. If the buffer is nearly full, the receiver shrinks the window, forcing the sender to reduce how much data it has in flight. The sender is not disconnected or told to retry — it simply slows down and waits for the window to grow again."
+    }
+  ]
+}

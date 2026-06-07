@@ -1,0 +1,113 @@
+{
+  "chapter": "ch07",
+  "cards": [
+    {
+      "id": "ch07-c01",
+      "front": "What is a bit, and what two values can it hold?",
+      "back": "A bit is the smallest unit of information in a computer. It can hold exactly one of two values: zero or one (off or on).",
+      "tags": ["binary", "fundamentals"]
+    },
+    {
+      "id": "ch07-c02",
+      "front": "How many distinct values can a single byte represent, and why?",
+      "back": "A byte is eight bits, and eight bits give two-to-the-eighth combinations, which equals two hundred fifty-six distinct values (zero through two hundred fifty-five).",
+      "tags": ["binary", "byte"]
+    },
+    {
+      "id": "ch07-c03",
+      "front": "What is the decimal value of the binary number 1010?",
+      "back": "Reading right to left: zero ones, one two, zero fours, one eight. Eight plus two equals ten. The binary number 1010 equals decimal ten.",
+      "tags": ["binary", "conversion"]
+    },
+    {
+      "id": "ch07-c04",
+      "front": "Why is hexadecimal so useful when working with binary data?",
+      "back": "One hexadecimal digit represents exactly four binary digits (a nibble), so one byte is always exactly two hex digits. This compresses long binary strings into a much more readable form without any information loss.",
+      "tags": ["hexadecimal", "binary"]
+    },
+    {
+      "id": "ch07-c05",
+      "front": "What decimal values do the hexadecimal digits A through F represent?",
+      "back": "A equals ten, B equals eleven, C equals twelve, D equals thirteen, E equals fourteen, F equals fifteen.",
+      "tags": ["hexadecimal"]
+    },
+    {
+      "id": "ch07-c06",
+      "front": "What is the hexadecimal representation of the byte 11111111 in binary?",
+      "back": "Split into two nibbles: 1111 and 1111. Each equals fifteen, which is F in hex. So 11111111 binary is FF in hexadecimal, equal to decimal two hundred fifty-five.",
+      "tags": ["hexadecimal", "binary", "conversion"]
+    },
+    {
+      "id": "ch07-c07",
+      "front": "What is ASCII, and approximately how many characters does it define?",
+      "back": "ASCII, the American Standard Code for Information Interchange, is a standard table mapping numbers zero through one hundred twenty-seven to English letters, digits, punctuation, and control characters — one hundred twenty-eight characters total.",
+      "tags": ["ascii", "encoding"]
+    },
+    {
+      "id": "ch07-c08",
+      "front": "What is the ASCII code for capital A, and what is significant about its relationship to lowercase a?",
+      "back": "Capital A is decimal sixty-five (0x41). Lowercase a is decimal ninety-seven (0x61). They differ by exactly thirty-two, which in binary is a single bit. Toggling that one bit switches between uppercase and lowercase for any letter.",
+      "tags": ["ascii", "encoding"]
+    },
+    {
+      "id": "ch07-c09",
+      "front": "What is a Unicode code point?",
+      "back": "A code point is the unique number Unicode assigns to each character in its standard. It is written with the prefix U+ followed by hexadecimal digits — for example, U+0041 for capital A.",
+      "tags": ["unicode", "encoding"]
+    },
+    {
+      "id": "ch07-c10",
+      "front": "How many code points has Unicode defined, roughly?",
+      "back": "Unicode defines more than one hundred forty thousand code points, covering every character in every writing system that has ever existed, plus symbols and emoji.",
+      "tags": ["unicode"]
+    },
+    {
+      "id": "ch07-c11",
+      "front": "How does UTF-8 decide how many bytes to use for a given character?",
+      "back": "UTF-8 examines the leading bits of the first byte. A byte starting with 0 is a single-byte ASCII character. Starting bits of 110 means two bytes, 1110 means three bytes, and 11110 means four bytes. Characters with higher code points use more bytes.",
+      "tags": ["utf-8", "encoding"]
+    },
+    {
+      "id": "ch07-c12",
+      "front": "Why is UTF-8 backward compatible with ASCII?",
+      "back": "The first one hundred twenty-eight Unicode code points are identical to ASCII, and UTF-8 encodes them as single bytes that are bit-for-bit identical to their ASCII representation. A file containing only ASCII characters is valid UTF-8.",
+      "tags": ["utf-8", "ascii", "encoding"]
+    },
+    {
+      "id": "ch07-c13",
+      "front": "What is the difference between a signed and an unsigned byte?",
+      "back": "An unsigned byte treats all eight bits as part of the value, giving a range of zero to two hundred fifty-five. A signed byte reserves the most significant bit for sign, giving a range of negative one hundred twenty-eight to positive one hundred twenty-seven.",
+      "tags": ["signed", "unsigned", "integers"]
+    },
+    {
+      "id": "ch07-c14",
+      "front": "What is big-endian byte order, and which systems use it?",
+      "back": "Big-endian stores the most significant byte at the lowest memory address — the same direction you read numbers on paper. Most network protocols use big-endian, which is why it's also called network byte order.",
+      "tags": ["endianness", "networking"]
+    },
+    {
+      "id": "ch07-c15",
+      "front": "What is little-endian byte order, and which common hardware uses it?",
+      "back": "Little-endian stores the least significant byte at the lowest memory address. The x86 and x64 processor families — which power most laptops and desktops — use little-endian.",
+      "tags": ["endianness", "hardware"]
+    },
+    {
+      "id": "ch07-c16",
+      "front": "What is a control character in ASCII, and give two examples?",
+      "back": "Control characters are ASCII codes zero through thirty-one that represent actions rather than visible symbols. For example, code ten is the newline character (move to the next line) and code nine is the tab character.",
+      "tags": ["ascii", "control-characters"]
+    },
+    {
+      "id": "ch07-c17",
+      "front": "Why did ASCII prove insufficient for global computing?",
+      "back": "ASCII only covers one hundred twenty-eight characters, essentially English plus common punctuation. It has no room for accented Latin characters, Cyrillic, Arabic, Chinese, Japanese, or any other script — creating incompatibility across languages and regions.",
+      "tags": ["ascii", "unicode", "encoding"]
+    },
+    {
+      "id": "ch07-c18",
+      "front": "What is a nibble?",
+      "back": "A nibble is four bits — half a byte — and it maps exactly to one hexadecimal digit. The playful name comes from the fact that it is half a byte (bite).",
+      "tags": ["binary", "hexadecimal", "nibble"]
+    }
+  ]
+}

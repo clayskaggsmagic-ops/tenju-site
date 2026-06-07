@@ -1,0 +1,101 @@
+{
+  "chapter": "ch21",
+  "cards": [
+    {
+      "id": "ch21-c01",
+      "front": "What does CIA stand for in the security CIA triad?",
+      "back": "Confidentiality, Integrity, and Availability. These are the three fundamental properties every security system is designed to protect.",
+      "tags": ["cia-triad", "fundamentals"]
+    },
+    {
+      "id": "ch21-c02",
+      "front": "What does Confidentiality mean in security?",
+      "back": "Information is accessible only to those who are authorized to see it. It is about restricting who can read data, not whether the data is accurate.",
+      "tags": ["cia-triad", "confidentiality"]
+    },
+    {
+      "id": "ch21-c03",
+      "front": "What does Integrity mean in security?",
+      "back": "Information has not been modified in an unauthorized or undetected way. You can trust that what you are reading is what the sender actually sent and what storage actually stored.",
+      "tags": ["cia-triad", "integrity"]
+    },
+    {
+      "id": "ch21-c04",
+      "front": "What does Availability mean in security?",
+      "back": "Authorized users can access systems and data when they need to. A system that is perfectly confidential and accurate but unreachable fails its users just as surely as one that has been breached.",
+      "tags": ["cia-triad", "availability"]
+    },
+    {
+      "id": "ch21-c05",
+      "front": "What is the difference between a threat and a vulnerability?",
+      "back": "A threat is a potential cause of harm (an attacker, a storm, a hardware failure). A vulnerability is a weakness in your system that a threat could exploit. Threats are outside; vulnerabilities are inside.",
+      "tags": ["threat", "vulnerability", "fundamentals"]
+    },
+    {
+      "id": "ch21-c06",
+      "front": "How is risk defined in security?",
+      "back": "Risk = Likelihood × Impact. It is the potential for harm, combining how likely a threat is to exploit a vulnerability with how damaging the outcome would be.",
+      "tags": ["risk", "fundamentals"]
+    },
+    {
+      "id": "ch21-c07",
+      "front": "What are the four ways to respond to a risk?",
+      "back": "Accept it (tolerate it), Mitigate it (reduce likelihood or impact with a control), Transfer it (insurance, outsourcing), or Avoid it (stop doing the thing that creates the risk).",
+      "tags": ["risk-management", "fundamentals"]
+    },
+    {
+      "id": "ch21-c08",
+      "front": "What is a security control?",
+      "back": "A safeguard or countermeasure that reduces risk. Controls can be technical (firewalls, encryption), administrative (policies, training), or physical (locks, badge readers).",
+      "tags": ["controls", "fundamentals"]
+    },
+    {
+      "id": "ch21-c09",
+      "front": "What is 'trust' in a security context?",
+      "back": "The set of assumptions — often implicit — that a system or person makes about another party's identity, intent, and capability. Security failures often come from misplaced or unexamined trust.",
+      "tags": ["trust", "fundamentals"]
+    },
+    {
+      "id": "ch21-c10",
+      "front": "What is zero trust, in plain terms?",
+      "back": "An architecture that removes the assumption that being inside a network boundary makes you trustworthy. Every access request is verified individually, every time, based on identity, device health, and context.",
+      "tags": ["zero-trust", "architecture"]
+    },
+    {
+      "id": "ch21-c11",
+      "front": "What is threat modeling?",
+      "back": "The systematic process of identifying what you are protecting, what could go wrong, how likely and impactful each threat is, and what controls to put in place. It is structured security thinking made visible.",
+      "tags": ["threat-modeling", "fundamentals"]
+    },
+    {
+      "id": "ch21-c12",
+      "front": "What does the STRIDE acronym stand for?",
+      "back": "Spoofing, Tampering, Repudiation, Information Disclosure, Denial of Service, and Elevation of Privilege. It is a framework for categorizing threats against a system.",
+      "tags": ["stride", "threat-modeling"]
+    },
+    {
+      "id": "ch21-c13",
+      "front": "What is a Denial-of-Service (DoS) attack?",
+      "back": "An attack that makes a system unavailable to legitimate users by overwhelming it with requests or otherwise disrupting its operation. It is an attack on the Availability property of the CIA triad.",
+      "tags": ["dos", "availability", "attacks"]
+    },
+    {
+      "id": "ch21-c14",
+      "front": "Why can the three CIA properties conflict with each other?",
+      "back": "Extremely tight confidentiality controls can make a system hard to access (hurting availability). High availability may require storing more copies of data (hurting confidentiality). Security is about deliberate tradeoffs, not maximizing all three simultaneously.",
+      "tags": ["cia-triad", "tradeoffs"]
+    },
+    {
+      "id": "ch21-c15",
+      "front": "What is a root of trust?",
+      "back": "The entity or artifact at the very top of a trust hierarchy whose trustworthiness is assumed rather than derived from anyone else's endorsement. In web PKI, root certificate authorities are roots of trust.",
+      "tags": ["trust", "pki"]
+    },
+    {
+      "id": "ch21-c16",
+      "front": "Why is 'security is a process, not a product' an important principle?",
+      "back": "A product implies a finished state. Security requires ongoing maintenance: threats evolve, vulnerabilities are discovered in old software, and configurations become outdated. No single tool or purchase makes a system permanently secure.",
+      "tags": ["process", "fundamentals"]
+    }
+  ]
+}

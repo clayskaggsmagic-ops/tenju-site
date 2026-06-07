@@ -1,0 +1,113 @@
+{
+  "chapter": "ch46",
+  "cards": [
+    {
+      "id": "ch46-c01",
+      "front": "What is an endpoint in security terms?",
+      "back": "An endpoint is any individual device that connects to a network and runs applications — a laptop, desktop, server, smartphone, or embedded device. It is the place where data is processed, where applications run, and where most attacks ultimately land.",
+      "tags": ["endpoint", "fundamentals"]
+    },
+    {
+      "id": "ch46-c02",
+      "front": "What is the main limitation of traditional signature-based antivirus?",
+      "back": "Signature-based antivirus can only detect malware it has already seen. Novel malware, polymorphic malware (which mutates its own code), and fileless malware (which runs only in memory) evade signatures because they do not match any known pattern. Zero-day exploits also evade AV for the same reason.",
+      "tags": ["antivirus", "signatures", "limitations"]
+    },
+    {
+      "id": "ch46-c03",
+      "front": "What is polymorphic malware?",
+      "back": "Polymorphic malware automatically mutates its own code with each infection — changing its byte patterns — while preserving its function. This defeats signature-based AV because no two copies are identical and existing signatures do not match the mutated version.",
+      "tags": ["malware", "polymorphic", "evasion"]
+    },
+    {
+      "id": "ch46-c04",
+      "front": "How does next-generation antivirus (NGAV) differ from traditional AV?",
+      "back": "NGAV adds behavioral detection and machine learning to signature scanning. Instead of only asking 'does this file match a known bad signature?', NGAV also asks 'does this program behave like malware?' — watching for actions like injecting into other processes, disabling security tools, or encrypting large numbers of files.",
+      "tags": ["NGAV", "behavioral-detection"]
+    },
+    {
+      "id": "ch46-c05",
+      "front": "What is EDR (Endpoint Detection and Response)?",
+      "back": "EDR continuously records detailed telemetry from an endpoint — every process start/stop, file change, network connection, and registry modification — and analyzes this stream to detect threats in real time and support forensic investigation after an incident. Some EDR platforms can also take response actions like isolating the endpoint.",
+      "tags": ["EDR", "monitoring", "detection"]
+    },
+    {
+      "id": "ch46-c06",
+      "front": "Why is patch management described as the most impactful security action most organizations can take?",
+      "back": "The majority of successful real-world attacks exploit known vulnerabilities for which patches already exist. Applying patches closes these footholds before attackers can exploit them. The WannaCry ransomware example illustrates this: it exploited a Windows vulnerability patched two months earlier — organizations that had patched were largely unaffected.",
+      "tags": ["patching", "patch-management", "fundamentals"]
+    },
+    {
+      "id": "ch46-c07",
+      "front": "What is CVSS and how is it used in patch management?",
+      "back": "CVSS (Common Vulnerability Scoring System) is a numerical scale from 0 to 10 that rates vulnerability severity based on ease of exploitation and potential impact. Organizations use CVSS scores to prioritize patching: critical scores (9-10) require patching within days; lower scores can wait for routine patch cycles.",
+      "tags": ["CVSS", "patching", "vulnerabilities"]
+    },
+    {
+      "id": "ch46-c08",
+      "front": "What does 'system hardening' mean?",
+      "back": "System hardening means reducing an endpoint's attack surface by removing all unnecessary software and services, correcting overly permissive configurations, applying security baselines, and ensuring that what remains is configured as securely as possible. The goal is a minimal-footprint system with fewer things to exploit.",
+      "tags": ["hardening", "fundamentals"]
+    },
+    {
+      "id": "ch46-c09",
+      "front": "What are stale accounts and why are they a security risk?",
+      "back": "Stale accounts are user accounts that are no longer actively used — belonging to former employees or decommissioned services. They are a risk because they are typically not monitored: an attacker using a stale account may go undetected for a long time, since nobody expects activity from an account that is 'unused'.",
+      "tags": ["accounts", "hardening", "least-privilege"]
+    },
+    {
+      "id": "ch46-c10",
+      "front": "What are CIS Benchmarks?",
+      "back": "CIS Benchmarks are detailed, expert-reviewed hardening guides published by the Center for Internet Security. They specify exact configuration settings for specific operating systems and applications, explaining what each setting does and why it improves security. They are widely used as a starting point for system hardening.",
+      "tags": ["CIS", "hardening", "baselines"]
+    },
+    {
+      "id": "ch46-c11",
+      "front": "What is configuration drift?",
+      "back": "Configuration drift is the gradual departure of a system's actual configuration from its intended secure baseline. It occurs when administrators make troubleshooting changes, software updates reset settings, or new software is installed that modifies system configuration. Regular auditing or automated configuration management tools detect and correct drift.",
+      "tags": ["configuration-drift", "hardening"]
+    },
+    {
+      "id": "ch46-c12",
+      "front": "What is application control (application whitelisting)?",
+      "back": "Application control restricts which applications are allowed to run on a system to an approved list. Anything not on the whitelist — including malware — is blocked from executing. This inverts the AV model: instead of blocking known bad programs, it only allows known good ones.",
+      "tags": ["application-control", "whitelisting"]
+    },
+    {
+      "id": "ch46-c13",
+      "front": "What is SELinux and what security problem does it solve?",
+      "back": "SELinux (Security-Enhanced Linux) is a kernel-level mandatory access control system that enforces detailed policies defining exactly what each program is allowed to do — which files it can read/write, which network connections it can make, which system calls it can invoke. Even if an application is compromised, SELinux policy limits what the attacker can do with that access.",
+      "tags": ["SELinux", "mandatory-access-control", "Linux"]
+    },
+    {
+      "id": "ch46-c14",
+      "front": "What is file integrity monitoring (FIM)?",
+      "back": "FIM tools store cryptographic hashes of critical system files and alert when any file's hash changes unexpectedly. This detects malware that modifies OS binaries or configuration files, backdoors that replace legitimate programs, and unauthorized changes to web application files.",
+      "tags": ["FIM", "integrity", "monitoring"]
+    },
+    {
+      "id": "ch46-c15",
+      "front": "What is ASLR and how does it defend against memory exploitation?",
+      "back": "ASLR (Address Space Layout Randomization) randomizes the memory addresses where programs and their data are loaded each time they run. An exploit that requires jumping to a specific memory address fails because the layout is different every time, making reliable exploitation much harder.",
+      "tags": ["ASLR", "memory-security", "exploitation"]
+    },
+    {
+      "id": "ch46-c16",
+      "front": "What is DEP (Data Execution Prevention) and what attack does it prevent?",
+      "back": "DEP (also called NX for No-Execute) marks memory regions as either writable or executable but not both. This prevents the classic buffer overflow technique of injecting shellcode into a data buffer and then executing it — even if code is written into a data region, the CPU refuses to execute it.",
+      "tags": ["DEP", "NX", "memory-security", "buffer-overflow"]
+    },
+    {
+      "id": "ch46-c17",
+      "front": "What is service minimization and why does it matter?",
+      "back": "Service minimization is the hardening practice of disabling all OS services not required for the system's function. Each running service listens on a port and processes network input — it is potential attack surface. Disabling unnecessary services closes those ports, removes that code from the attack surface, and reduces the number of things an attacker can probe.",
+      "tags": ["service-minimization", "hardening", "attack-surface"]
+    },
+    {
+      "id": "ch46-c18",
+      "front": "What is fileless malware and why is it hard to detect with traditional antivirus?",
+      "back": "Fileless malware runs entirely in memory — it injects code into legitimate processes or uses built-in OS tools like PowerShell — without writing a traditional executable file to disk. Since traditional AV primarily scans files on disk, fileless malware produces nothing for it to scan. EDR and behavioral detection, which monitor process behavior in memory, are needed to catch it.",
+      "tags": ["fileless-malware", "evasion", "detection"]
+    }
+  ]
+}

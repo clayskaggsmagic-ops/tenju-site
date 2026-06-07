@@ -1,0 +1,113 @@
+{
+  "chapter": "ch15",
+  "cards": [
+    {
+      "id": "ch15-c01",
+      "front": "What problem does DNS solve, and why was the old HOSTS.TXT approach inadequate?",
+      "back": "DNS translates human-readable domain names into IP addresses so users don't have to memorize numbers. HOSTS.TXT was a single, centrally-maintained file that had to be manually distributed to every machine; as the internet grew to thousands of machines, keeping it updated and conflict-free became impossible.",
+      "tags": ["dns", "history"]
+    },
+    {
+      "id": "ch15-c02",
+      "front": "What are the three parts of a domain name like 'www.wikipedia.org', read right to left?",
+      "back": "Reading right to left: 'org' is the top-level domain (TLD), 'wikipedia' is the second-level domain (registered and owned by an organization), and 'www' is a subdomain (created freely by the domain owner). The implicit rightmost dot represents the DNS root.",
+      "tags": ["dns", "hierarchy", "naming"]
+    },
+    {
+      "id": "ch15-c03",
+      "front": "What do root name servers do in a DNS lookup?",
+      "back": "Root name servers sit at the top of the DNS hierarchy. They do not know the final IP address for a domain, but they know which servers are authoritative for each top-level domain. They respond by pointing the resolver toward the correct TLD name servers.",
+      "tags": ["dns", "root", "hierarchy"]
+    },
+    {
+      "id": "ch15-c04",
+      "front": "What is a DNS recursive resolver, and why does your computer use one?",
+      "back": "A recursive resolver (also called a recursive nameserver) is a server that performs the iterative walk through root, TLD, and authoritative servers on your behalf. Your computer sends one query and waits for the final answer; the resolver does all the multi-step legwork, caching results to serve future queries faster.",
+      "tags": ["dns", "resolver", "recursion"]
+    },
+    {
+      "id": "ch15-c05",
+      "front": "What is the correct order of servers queried in a full, uncached DNS resolution for 'www.wikipedia.org'?",
+      "back": "Your computer → recursive resolver (cache miss) → root name server (returns TLD server addresses) → 'org' TLD name server (returns authoritative NS for wikipedia.org) → wikipedia.org authoritative name server (returns the A record / IP address) → resolver returns answer to your computer.",
+      "tags": ["dns", "resolution", "hierarchy"]
+    },
+    {
+      "id": "ch15-c06",
+      "front": "What is a DNS A record?",
+      "back": "An A record maps a domain name to an IPv4 address. It is the most fundamental DNS record type and is what your browser ultimately needs to make a connection to a website.",
+      "tags": ["dns", "records", "a-record"]
+    },
+    {
+      "id": "ch15-c07",
+      "front": "How does a CNAME record differ from an A record?",
+      "back": "An A record maps a name directly to an IP address. A CNAME (Canonical Name) record maps one name to another name, creating an alias. The resolver then continues resolving the target name. For example, 'shop.example.com' might be a CNAME pointing to 'storefront.shopifyplatform.com'.",
+      "tags": ["dns", "records", "cname"]
+    },
+    {
+      "id": "ch15-c08",
+      "front": "What is an MX record and when is it used?",
+      "back": "An MX (Mail Exchanger) record specifies which mail servers accept email for a domain. When someone sends email to 'user@example.com', the sending mail server looks up the MX records for 'example.com' to find where to deliver the message. MX records include a priority number for failover ordering.",
+      "tags": ["dns", "records", "mx", "email"]
+    },
+    {
+      "id": "ch15-c09",
+      "front": "What is TTL in DNS and what trade-off does it represent?",
+      "back": "TTL (Time to Live) is the number of seconds a DNS record may be cached before it must be refreshed. Short TTLs mean changes propagate quickly but generate more DNS queries. Long TTLs mean fewer queries but changes take longer to reach all users.",
+      "tags": ["dns", "ttl", "caching"]
+    },
+    {
+      "id": "ch15-c10",
+      "front": "Why do engineers lower DNS TTLs before a server migration?",
+      "back": "Before changing IP addresses, engineers lower the TTL (e.g., to 60 seconds) so old cached records expire quickly after the change. After the migration, they raise the TTL back. Without this step, users could be directed to the old IP for as long as the original TTL period — potentially 24 hours.",
+      "tags": ["dns", "ttl", "operations"]
+    },
+    {
+      "id": "ch15-c11",
+      "front": "What is DNS cache poisoning and how does it harm users?",
+      "back": "Cache poisoning is an attack where false DNS records are injected into a resolver's cache. A poisoned cache can cause users to be redirected to attacker-controlled servers instead of legitimate ones — perfect for phishing, credential theft, or traffic interception — without the victim seeing any warning.",
+      "tags": ["dns", "security", "cache-poisoning"]
+    },
+    {
+      "id": "ch15-c12",
+      "front": "What is DNSSEC and what attack does it defend against?",
+      "back": "DNSSEC (DNS Security Extensions) adds cryptographic digital signatures to DNS records. A resolver can verify the signature to confirm a record is authentic and unmodified. It defends primarily against cache poisoning and record tampering by creating a verifiable chain of trust from the root servers down to individual records.",
+      "tags": ["dns", "security", "dnssec"]
+    },
+    {
+      "id": "ch15-c13",
+      "front": "What is DNS tunneling?",
+      "back": "DNS tunneling encodes data inside DNS query names or responses to exfiltrate information or communicate covertly. Because DNS is rarely blocked even by strict firewalls, attackers can use it to bypass controls. Network monitoring tools that flag unusually long queries or high query volumes to unusual domains can detect it.",
+      "tags": ["dns", "security", "tunneling", "exfiltration"]
+    },
+    {
+      "id": "ch15-c14",
+      "front": "What is domain hijacking and how can a registrar account protect against it?",
+      "back": "Domain hijacking is when an attacker gains control of a domain by compromising the registrar account, then changes the NS records to point to attacker-controlled name servers. Defenses include strong authentication (hardware security keys) on the registrar account, registrar lock features, and monitoring NS records for unexpected changes.",
+      "tags": ["dns", "security", "hijacking", "registrar"]
+    },
+    {
+      "id": "ch15-c15",
+      "front": "Why does standard DNS have a privacy problem, and what technologies address it?",
+      "back": "Traditional DNS queries travel as unencrypted plain text over UDP, allowing ISPs, Wi-Fi operators, or network observers to see exactly which domain names you look up. DNS over HTTPS (DoH) and DNS over TLS (DoT) encrypt DNS queries, hiding them from intermediate observers.",
+      "tags": ["dns", "privacy", "doh", "dot"]
+    },
+    {
+      "id": "ch15-c16",
+      "front": "What is a PTR record and what is it used for?",
+      "back": "A PTR (Pointer) record maps an IP address back to a domain name — the reverse of an A record. Reverse DNS (rDNS) lookups using PTR records are used in logging, email server verification (some mail servers reject email from IPs with no matching PTR), and network diagnostics.",
+      "tags": ["dns", "records", "ptr", "reverse-dns"]
+    },
+    {
+      "id": "ch15-c17",
+      "front": "What are TXT records typically used for today?",
+      "back": "TXT records hold arbitrary text and are used for: proving domain ownership to third-party services, publishing SPF/DKIM/DMARC email authentication policies that help prevent email spoofing, and various other machine-readable verification tasks.",
+      "tags": ["dns", "records", "txt", "email-security"]
+    },
+    {
+      "id": "ch15-c18",
+      "front": "What is the WHOIS database and why does registrar security matter for it?",
+      "back": "WHOIS is a public database that records contact information for domain name registrations. Because whoever controls the registrar account can change NS records, a compromised registrar account lets an attacker redirect an entire domain's traffic — website and email — to attacker infrastructure.",
+      "tags": ["dns", "registrar", "whois", "security"]
+    }
+  ]
+}

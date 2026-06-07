@@ -1,0 +1,144 @@
+{
+  "chapter": "ch02",
+  "questions": [
+    {
+      "id": "ch02-q01",
+      "type": "mcq",
+      "prompt": "How many distinct values can four bits represent?",
+      "choices": [
+        "4",
+        "8",
+        "16",
+        "32"
+      ],
+      "answer": 2,
+      "explanation": "Each additional bit doubles the number of possible patterns. One bit = 2 values. Two bits = 4. Three bits = 8. Four bits = 16 (two to the power of four). Eight bits (one byte) = 256. Understanding this exponential relationship is fundamental to understanding byte sizes, key lengths in cryptography, and memory addressing."
+    },
+    {
+      "id": "ch02-q02",
+      "type": "mcq",
+      "prompt": "The CPU's Program Counter holds which of the following?",
+      "choices": [
+        "The result of the most recent arithmetic operation",
+        "The memory address of the next instruction to be executed",
+        "The current user's access level",
+        "A count of how many instructions have run since startup"
+      ],
+      "answer": 1,
+      "explanation": "The Program Counter (PC) is a special CPU register that always holds the memory address of the next instruction to fetch and execute. It advances automatically after each fetch. Its security significance is that corrupting it — or corrupting a return address that will be loaded into it — allows an attacker to redirect program execution. Option A describes a status flag or accumulator register. Options C and D describe things that don't exist as CPU registers."
+    },
+    {
+      "id": "ch02-q03",
+      "type": "mcq",
+      "prompt": "Which of the following correctly orders storage types from fastest to slowest?",
+      "choices": [
+        "RAM → CPU registers → L1 cache → SSD",
+        "CPU registers → L1 cache → RAM → SSD",
+        "SSD → RAM → L1 cache → CPU registers",
+        "L1 cache → CPU registers → RAM → SSD"
+      ],
+      "answer": 1,
+      "explanation": "The correct order from fastest to slowest is: CPU registers (inside the CPU, nearly zero latency) → L1 cache (inside the CPU chip, ~1-4 nanoseconds) → RAM (~60-100 nanoseconds) → SSD (microseconds to milliseconds). This hierarchy exists because faster storage is more expensive per bit to manufacture, so computers use small amounts of fast storage close to the CPU and large amounts of slower storage farther away."
+    },
+    {
+      "id": "ch02-q04",
+      "type": "mcq",
+      "prompt": "What makes RAM 'volatile'?",
+      "choices": [
+        "It can only be read, not written",
+        "It loses its contents when power is removed",
+        "It degrades over time with repeated writes",
+        "It can only store data temporarily before writing to disk"
+      ],
+      "answer": 1,
+      "explanation": "Volatile memory is any memory that loses its contents without power. RAM is the primary example — turn the computer off and all RAM contents are gone. This is why running programs must be loaded from persistent storage each time you start them. Option C describes NAND flash wear (an SSD property). Options A and D do not accurately describe RAM behavior."
+    },
+    {
+      "id": "ch02-q05",
+      "type": "mcq",
+      "prompt": "The Rowhammer attack is possible because of which physical property of DRAM?",
+      "choices": [
+        "Transistors in DRAM wear out after repeated writes",
+        "DRAM uses capacitors that leak charge, which can be induced to affect neighboring memory rows",
+        "DRAM is too slow to refresh fast enough to prevent errors",
+        "DRAM cells are too small to hold their charge at high temperatures"
+      ],
+      "answer": 1,
+      "explanation": "DRAM stores each bit as a charge in a capacitor. Capacitors leak over time, which is why DRAM must be constantly refreshed. Rowhammer exploits the fact that repeatedly reading from one row of memory can cause charge leakage that flips bits in physically adjacent rows — memory the attacker should not be able to modify. This is a pure hardware-level vulnerability; no software bug is required on the victim's side."
+    },
+    {
+      "id": "ch02-q06",
+      "type": "mcq",
+      "prompt": "A 64-bit processor uses 64-bit memory addresses. What does this primarily determine?",
+      "choices": [
+        "How quickly the CPU can execute arithmetic",
+        "The maximum amount of RAM the CPU can directly address",
+        "The maximum speed of persistent storage",
+        "The number of cores the processor can have"
+      ],
+      "answer": 1,
+      "explanation": "Address width determines how many unique memory locations a CPU can reference — its addressable memory space. A 64-bit address space is two to the power of 64, or roughly 18 quintillion bytes, far more than any current system uses. The jump from 32-bit to 64-bit addressing (from ~4 GB to essentially unlimited) is why 64-bit operating systems can support much more than 4 GB of RAM. Address width does not directly determine arithmetic speed, storage speed, or core count."
+    },
+    {
+      "id": "ch02-q07",
+      "type": "short",
+      "prompt": "Explain in your own words why a security investigator might choose NOT to immediately pull the power cable on a computer they suspect is infected with malware.",
+      "answer": "Because RAM is volatile — cutting power destroys all RAM contents permanently. A running malware infection may exist only in memory with no on-disk copy (called fileless malware). Additionally, RAM may contain active encryption keys, network connection state, recently entered passwords, or other forensic evidence. Preserving power and using memory acquisition tools to capture a RAM image before shutdown allows investigators to examine this otherwise ephemeral evidence.",
+      "explanation": "Strong answers will specifically mention: (1) the volatility of RAM, (2) that some malware is fileless/memory-resident, and (3) that volatile data like encryption keys or network state is forensically valuable. This question tests whether the student understands that the same property (RAM loses data at power-off) has implications for both normal use and forensic investigation."
+    },
+    {
+      "id": "ch02-q08",
+      "type": "short",
+      "prompt": "Explain the fetch-decode-execute cycle in plain English, as if you were describing it to someone who has never programmed. What happens at each step?",
+      "answer": "Fetch: The CPU looks at a special counter (the Program Counter) that holds the address of the next instruction, reaches into RAM at that address, and pulls the instruction bytes into itself. Decode: The CPU examines those bytes to figure out what operation they represent — 'add these two numbers,' 'jump to this address,' 'store this value in memory,' and so on. Execute: The CPU actually performs the operation — the ALU does math, the memory system reads or writes data. Then the Program Counter advances to the next instruction and the cycle repeats, billions of times per second.",
+      "explanation": "The best answers will correctly describe all three phases, mention the Program Counter's role in fetch, note that the ALU handles arithmetic in execute, and convey the repeating, cyclic nature. Bonus points for noting that the cycle repeats billions of times per second and that modern CPUs pipeline multiple cycles simultaneously."
+    },
+    {
+      "id": "ch02-q09",
+      "type": "short",
+      "prompt": "A byte can represent the values 0 through 255. How would you represent the value 256, and what does this tell you about why data types in programming have fixed-size limits?",
+      "answer": "You cannot represent 256 in a single byte — it requires nine bits (two to the power of eight equals 256, so the value 256 itself falls outside the 0-255 range of eight bits). To store 256, you need at least two bytes. This is exactly why programming languages have fixed-size integer types: an 8-bit integer can hold 0-255; a 16-bit integer can hold 0-65,535; a 32-bit integer can hold 0-4,294,967,295. When a program tries to store a value larger than a variable's type can hold, the result wraps around — an 8-bit counter that goes past 255 rolls back to 0. This integer overflow behavior is the source of many security vulnerabilities.",
+      "explanation": "This connects byte-level understanding directly to a real vulnerability class (integer overflow). Strong answers will correctly calculate the boundary and explain what happens when it is exceeded. The security connection — that overflow wrap-around can cause logic errors exploitable by attackers — is the key insight."
+    },
+    {
+      "id": "ch02-q10",
+      "type": "mcq",
+      "prompt": "Why is UEFI firmware-level malware particularly difficult to detect and remove?",
+      "choices": [
+        "It runs inside the CPU itself, where no software can reach it",
+        "It is encrypted with a key only the hardware manufacturer knows",
+        "It runs before the operating system starts, so OS-level security tools cannot see or remove it",
+        "It hides in the CPU's L3 cache, which is never cleared"
+      ],
+      "answer": 2,
+      "explanation": "UEFI runs before the operating system loads — it is the code that initializes hardware and starts the boot process. Antivirus, endpoint detection tools, and OS-level security software all run after the OS is loaded, which means they start running after UEFI has already had its opportunity to tamper with the system. Firmware malware can modify the boot process, disable security features, or persist through OS reinstallation. Options A, B, and D describe mechanisms that are not accurate."
+    },
+    {
+      "id": "ch02-q11",
+      "type": "lab",
+      "prompt": "On your own computer, open a system information tool to observe your hardware. On Windows, search for 'System Information' or open Task Manager and click the Performance tab. On Mac, click the Apple menu and choose 'About This Mac.' On Linux, open a terminal and run the command 'lscpu' for CPU info and 'free -h' for memory info. Note: (1) How many CPU cores does your computer have? (2) How much RAM do you have? (3) What is your CPU's clock speed in GHz? Reflect: now that you know what GHz means — billions of cycles per second — does your machine feel fast or slow in a new way?",
+      "answer": "You should find your CPU core count (typically 4-16 on modern consumer machines), RAM size (typically 8-32 GB on modern machines), and clock speed (typically 2.5-5.0 GHz). A 3 GHz processor completes 3 billion instruction cycles per second. Even a 'slow' modern laptop performs billions of operations per second — making the speed of a memory access (100 nanoseconds) feel like an eternity from the CPU's perspective.",
+      "explanation": "This lab grounds abstract concepts in the reader's actual hardware. Connecting the GHz number to 'billions of fetch-decode-execute cycles per second' makes the instruction cycle real. The observation that RAM latency (~100ns) at CPU speeds (~1ns per cycle) represents ~100 cycles of waiting helps the reader understand why CPU caches exist and why memory performance matters."
+    },
+    {
+      "id": "ch02-q12",
+      "type": "mcq",
+      "prompt": "What is a race condition in the context of computer security?",
+      "choices": [
+        "A competition between two programs to use the CPU first",
+        "A vulnerability where an attacker exploits the timing gap between a security check and the use of the checked resource",
+        "An attack that causes the CPU clock to run faster than intended",
+        "A bug where two programs try to write to the same file simultaneously, corrupting it"
+      ],
+      "answer": 1,
+      "explanation": "A race condition security vulnerability occurs when there is a gap between when a condition is checked (e.g., 'does this user have permission?') and when the result is used (e.g., 'open this file'). An attacker who can substitute a different resource during that gap — after the check but before the use — can bypass the security check. This specific pattern is called TOCTOU (Time Of Check to Time Of Use). Option D describes a correctness bug but is not the security-specific definition. Options A and C don't accurately describe race conditions."
+    },
+    {
+      "id": "ch02-q13",
+      "type": "short",
+      "prompt": "What is the difference between the stack and the heap in a program's memory layout? (Hint: these terms will matter a great deal in Chapter 5 and Chapter 29.)",
+      "answer": "The stack is a region of memory managed automatically by the CPU and operating system, used for function calls and local variables. It works in a last-in, first-out manner — when a function is called, a 'stack frame' is pushed onto the stack holding local variables and the return address; when the function returns, the frame is popped off. The heap is a larger region of memory that programs manage manually (or through a garbage collector), used for data whose size or lifetime is not known at compile time. Both are in RAM. Security relevance: stack-based buffer overflows can overwrite return addresses; heap-based overflows can corrupt heap management structures.",
+      "explanation": "Strong answers will correctly identify both regions, explain their different management models (automatic/compiler-managed vs. explicit/dynamic), and note the security significance. Students do not need to know all the details yet — Chapter 5 and 29 will fill those in — but they should be able to articulate the basic difference."
+    }
+  ]
+}

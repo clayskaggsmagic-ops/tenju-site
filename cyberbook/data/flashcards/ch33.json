@@ -1,0 +1,113 @@
+{
+  "chapter": "ch33",
+  "cards": [
+    {
+      "id": "ch33-c01",
+      "front": "What is social engineering, and why is it effective even against technically sophisticated targets?",
+      "back": "Social engineering is the manipulation of human psychology to get people to take actions or reveal information that benefits an attacker. It is effective against sophisticated targets because it exploits cognitive tendencies — helpfulness, deference to authority, response to urgency — that make us functional social beings, not weaknesses unique to unsophisticated people.",
+      "tags": ["social-engineering", "psychology"]
+    },
+    {
+      "id": "ch33-c02",
+      "front": "Name the six Cialdini principles of persuasion exploited by social engineers.",
+      "back": "Authority (we comply with perceived authority figures), Urgency (time pressure bypasses deliberation), Fear (threat response activates fast action), Scarcity (limited availability creates pressure to act), Liking (we comply more with people we feel connected to), and Reciprocity (we feel obligated to return favors).",
+      "tags": ["psychology", "persuasion", "cialdini"]
+    },
+    {
+      "id": "ch33-c03",
+      "front": "What is phishing, and what makes it different from spear phishing?",
+      "back": "Phishing is mass fraudulent messaging — identical emails sent to many recipients hoping some take the bait. Spear phishing is targeted, crafted for a specific person using researched personal and organizational details to dramatically increase believability. Spear phishing has much higher success rates.",
+      "tags": ["phishing", "spear-phishing", "taxonomy"]
+    },
+    {
+      "id": "ch33-c04",
+      "front": "What is credential harvesting and how does it work in a phishing attack?",
+      "back": "Credential harvesting uses a fake website that mimics a legitimate one. A phishing email links to this site instead of the real one. When the victim enters their username and password, those credentials go directly to the attacker. The victim may even be redirected to the real site afterward, seeing no error.",
+      "tags": ["credential-harvesting", "phishing", "lookalike-sites"]
+    },
+    {
+      "id": "ch33-c05",
+      "front": "What is vishing, and why is caller ID spoofing particularly dangerous in combination with it?",
+      "back": "Vishing is voice phishing — social engineering by phone call. Caller ID spoofing lets attackers make the call appear to come from a legitimate number (like your real bank's fraud line). Seeing a familiar, trusted number significantly lowers the victim's defenses, making the impersonation more convincing.",
+      "tags": ["vishing", "caller-id-spoofing", "phone"]
+    },
+    {
+      "id": "ch33-c06",
+      "front": "What is Business Email Compromise (BEC) and why is it so financially damaging?",
+      "back": "BEC attacks impersonate executives via email — either through a compromised real account or a lookalike domain — to trick employees with financial authority into processing fraudulent wire transfers. It consistently ranks as the highest-dollar-value cybercrime because it targets large transfers, exploits authority and urgency, and bypasses technical controls entirely.",
+      "tags": ["bec", "wire-fraud", "executive-impersonation"]
+    },
+    {
+      "id": "ch33-c07",
+      "front": "What is pretexting?",
+      "back": "Pretexting is creating a fabricated but believable scenario (the pretext) to gain a target's trust. The attacker presents themselves as someone the target has reason to cooperate with — a vendor, a help desk caller, a new employee — and uses that fabricated identity to extract information or access.",
+      "tags": ["pretexting", "impersonation", "social-engineering"]
+    },
+    {
+      "id": "ch33-c08",
+      "front": "What is baiting, and what are examples of physical and digital baiting?",
+      "back": "Baiting exploits curiosity or greed. Physical baiting: leaving labeled USB drives (e.g., 'Q4 Salary Info') in a parking lot for employees to find and plug in. Digital baiting: offering free downloads of paid software on fake sites. Either way, the victim's own curiosity delivers the malware.",
+      "tags": ["baiting", "usb-drop", "social-engineering"]
+    },
+    {
+      "id": "ch33-c09",
+      "front": "What is tailgating (piggybacking) and what social dynamic makes it work?",
+      "back": "Tailgating is following an authorized person through a secured door before it closes, without presenting your own credential. It works because holding a door for someone behind you is a normal social courtesy. The attacker exploits the victim's reluctance to appear rude or confrontational by challenging an apparently professional-looking stranger.",
+      "tags": ["tailgating", "physical-security", "social-engineering"]
+    },
+    {
+      "id": "ch33-c10",
+      "front": "What is typosquatting and how is it used in phishing?",
+      "back": "Typosquatting is registering domain names that are slight misspellings or visual lookalikes of legitimate domains (e.g., 'paypa1.com' or 'arnazon.com'). Phishing emails link to these domains, and victims who glance at the URL may not notice the subtle difference, believing they are on the legitimate site.",
+      "tags": ["typosquatting", "phishing", "domains"]
+    },
+    {
+      "id": "ch33-c11",
+      "front": "What is out-of-band verification, and when should you use it?",
+      "back": "Out-of-band verification means confirming a request through a communication channel separate from the one the request arrived on. If a wire transfer request comes by email, you verify it by calling the requester on a known phone number — not a number in the email. Use it any time a request involves credentials, money, or bypassing normal procedures.",
+      "tags": ["out-of-band", "verification", "defense"]
+    },
+    {
+      "id": "ch33-c12",
+      "front": "How do DMARC, DKIM, and SPF help defend against email-based social engineering?",
+      "back": "These email authentication standards make it much harder for attackers to send emails that falsely claim to come from a legitimate domain. SPF specifies which servers may send email for a domain. DKIM adds a cryptographic signature to messages. DMARC tells receiving servers what to do if either check fails. Together they reduce domain spoofing in phishing attacks.",
+      "tags": ["dmarc", "dkim", "spf", "email-authentication"]
+    },
+    {
+      "id": "ch33-c13",
+      "front": "Why is multi-factor authentication (MFA) effective as a backstop even when phishing succeeds?",
+      "back": "MFA requires a second factor beyond a password. If a phishing attack captures a victim's username and password, the attacker still cannot log in without the second factor (a phone-based code, a hardware token, etc.). Credential theft alone is no longer sufficient for account compromise.",
+      "tags": ["mfa", "defense", "phishing"]
+    },
+    {
+      "id": "ch33-c14",
+      "front": "What is OSINT (Open-Source INTelligence) and how do social engineers use it?",
+      "back": "OSINT is information gathered from publicly available sources — LinkedIn, social media, company websites, press releases. Social engineers use OSINT to research targets before an attack, building detailed profiles that let them craft convincing pretexts, spear phishing emails, and vishing calls that reference real names, projects, and relationships.",
+      "tags": ["osint", "reconnaissance", "spear-phishing"]
+    },
+    {
+      "id": "ch33-c15",
+      "front": "What are the warning signs that you are experiencing a social engineering attempt?",
+      "back": "Key signals: intense pressure to act immediately; a request arriving through an unexpected channel; a request to bypass normal procedures; something feeling 'off' even if you cannot name it; the request involves credentials, money, or access. Any one of these should trigger a pause and out-of-band verification.",
+      "tags": ["recognition", "defense", "warning-signs"]
+    },
+    {
+      "id": "ch33-c16",
+      "front": "What are phishing simulations, and why are they a valuable training tool?",
+      "back": "Phishing simulations are controlled, authorized exercises where an organization sends realistic fake phishing emails to its own employees without warning. Employees who click receive immediate educational content rather than punishment. Over repeated simulations, click rates fall and employees gain practical recognition experience that abstract lectures cannot provide.",
+      "tags": ["phishing-simulation", "training", "defense"]
+    },
+    {
+      "id": "ch33-c17",
+      "front": "How are deepfakes and AI changing the threat landscape for social engineering?",
+      "back": "AI-generated synthetic audio and video (deepfakes) can convincingly impersonate real people in phone calls and video conferences, removing the reliability of voice recognition as a verification tool. AI also enables high-quality, grammatically perfect phishing content at low cost, eliminating writing quality as a detection signal. Both the scale and realism of social engineering attacks are increasing.",
+      "tags": ["deepfakes", "ai", "emerging-threats"]
+    },
+    {
+      "id": "ch33-c18",
+      "front": "Why must an organization's culture actively support employees questioning unusual requests?",
+      "back": "Social engineering exploits social pressure — the reluctance to challenge authority or cause inconvenience. If the organizational culture punishes employees who slow down or question urgent requests, that culture amplifies the attacker's leverage. A culture that explicitly rewards verification behavior makes verification the socially acceptable response, neutralizing the social pressure attackers rely on.",
+      "tags": ["culture", "defense", "organization"]
+    }
+  ]
+}

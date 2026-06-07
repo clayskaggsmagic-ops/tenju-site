@@ -1,0 +1,101 @@
+{
+  "chapter": "ch45",
+  "cards": [
+    {
+      "id": "ch45-c01",
+      "front": "What is a firewall and what does it do?",
+      "back": "A firewall is a device or software component on a network boundary that decides which traffic is allowed to pass based on a set of rules. It can allow, drop, or log packets based on criteria like source/destination IP address, port number, protocol, and — in advanced firewalls — packet contents.",
+      "tags": ["firewall", "fundamentals"]
+    },
+    {
+      "id": "ch45-c02",
+      "front": "What is the difference between a stateless and a stateful firewall?",
+      "back": "A stateless firewall judges each packet in isolation based on static header fields. A stateful firewall tracks the state of connections — which conversations have been initiated — and uses that context to allow legitimate return traffic while blocking unsolicited inbound packets.",
+      "tags": ["firewall", "stateful", "stateless"]
+    },
+    {
+      "id": "ch45-c03",
+      "front": "What does 'implicit deny' (default deny) mean in a firewall?",
+      "back": "Implicit deny means the firewall drops any traffic that does not match an explicit allow rule. The last rule in every ruleset effectively says 'block everything else.' This implements the fail-safe defaults principle: the network is closed unless explicitly opened.",
+      "tags": ["firewall", "implicit-deny", "principles"]
+    },
+    {
+      "id": "ch45-c04",
+      "front": "What is deep packet inspection (DPI)?",
+      "back": "Deep packet inspection means the firewall examines the actual payload (contents) of packets, not just header fields. This allows detection of application-layer attacks, malware traffic disguised on common ports, and command-and-control communication hidden inside legitimate-looking protocols.",
+      "tags": ["DPI", "firewall", "NGFW"]
+    },
+    {
+      "id": "ch45-c05",
+      "front": "What capabilities distinguish a next-generation firewall (NGFW) from a traditional stateful firewall?",
+      "back": "NGFWs add: deep packet inspection to see inside traffic; application awareness to identify which app is generating traffic (not just which port); user identity tracking; integrated IPS for blocking known attacks; SSL/TLS inspection; and threat intelligence feeds. Traditional stateful firewalls only see IP, port, and connection state.",
+      "tags": ["NGFW", "firewall"]
+    },
+    {
+      "id": "ch45-c06",
+      "front": "What is an IDS, and how does it differ from an IPS?",
+      "back": "An IDS (intrusion detection system) watches traffic and generates alerts when it detects attacks — but it does not block traffic. An IPS (intrusion prevention system) can take active action, dropping packets or resetting connections when it detects an attack. IDS is a camera; IPS is a camera with a door lock.",
+      "tags": ["IDS", "IPS", "detection"]
+    },
+    {
+      "id": "ch45-c07",
+      "front": "What is signature-based intrusion detection and what is its main weakness?",
+      "back": "Signature-based detection matches traffic against a database of known attack patterns. It is precise for known attacks but blind to novel ones — a brand-new exploit with no signature passes through undetected. This is why zero-day attacks are so dangerous: they have no signature yet.",
+      "tags": ["signatures", "IDS", "zero-day"]
+    },
+    {
+      "id": "ch45-c08",
+      "front": "What is anomaly-based intrusion detection and what is its main weakness?",
+      "back": "Anomaly-based detection establishes a baseline of normal network behavior and alerts when traffic deviates significantly. It can catch novel attacks that lack signatures. Its weakness is false positives — legitimate changes in behavior (new cloud service, software update, new employees) can trigger alerts, causing alert fatigue.",
+      "tags": ["anomaly-detection", "IDS", "false-positives"]
+    },
+    {
+      "id": "ch45-c09",
+      "front": "What is a VLAN and why is it used for network segmentation?",
+      "back": "A VLAN (Virtual Local Area Network) is a logical division of a physical switch network, grouping ports into isolated broadcast domains. VLANs let you segment a network without installing separate physical switches. Traffic between VLANs must pass through a router or firewall where rules can restrict what is allowed.",
+      "tags": ["VLAN", "segmentation"]
+    },
+    {
+      "id": "ch45-c10",
+      "front": "How does a DMZ limit the impact of a compromised public-facing server?",
+      "back": "The DMZ places public-facing servers in a zone separated from the internal network by a firewall. Firewall rules only allow the DMZ server to communicate internally on the specific ports and protocols needed for its function. A compromised DMZ server cannot directly reach internal systems — it is contained in its zone.",
+      "tags": ["DMZ", "segmentation", "architecture"]
+    },
+    {
+      "id": "ch45-c11",
+      "front": "What is a web application firewall (WAF)?",
+      "back": "A WAF is a specialized firewall that sits in front of a web application and applies rules targeting web-specific attacks: SQL injection patterns, cross-site scripting payloads, oversized inputs, and other OWASP Top 10 vulnerabilities. It provides an application-layer defense that complements network-layer firewalls.",
+      "tags": ["WAF", "web-security"]
+    },
+    {
+      "id": "ch45-c12",
+      "front": "What is ingress filtering and what attack does it defend against?",
+      "back": "Ingress filtering drops inbound packets whose source IP address claims to be from the internal network — something impossible for legitimate external traffic. It defends against IP spoofing attacks, where an attacker forges the source address on packets to make them appear to originate from a trusted source.",
+      "tags": ["ingress-filtering", "spoofing", "IP"]
+    },
+    {
+      "id": "ch45-c13",
+      "front": "What is egress filtering and why does it matter for command-and-control defense?",
+      "back": "Egress filtering controls what destinations and protocols traffic from inside the network can reach externally. Because malware needs to reach its command-and-control server to receive instructions and exfiltrate data, egress filtering that blocks traffic to unknown or suspicious destinations can break the C2 channel, crippling the malware.",
+      "tags": ["egress-filtering", "C2", "exfiltration"]
+    },
+    {
+      "id": "ch45-c14",
+      "front": "What is micro-segmentation?",
+      "back": "Micro-segmentation applies security policies at the level of individual workloads — virtual machines, containers, or processes — rather than at the coarse zone level of traditional VLANs. Even workloads on the same physical server are isolated from each other. It is a key component of zero trust architectures.",
+      "tags": ["micro-segmentation", "zero-trust"]
+    },
+    {
+      "id": "ch45-c15",
+      "front": "Why is SSL inspection controversial despite being useful?",
+      "back": "SSL inspection requires the firewall to act as a deliberate man-in-the-middle: decrypting traffic, inspecting it, and re-encrypting it. This breaks end-to-end encryption and gives the organization visibility into all encrypted traffic, including personal communications. It requires careful governance, employee disclosure, and trust-store changes on all managed devices.",
+      "tags": ["SSL-inspection", "TLS", "privacy"]
+    },
+    {
+      "id": "ch45-c16",
+      "front": "In a firewall ruleset, why does rule order matter?",
+      "back": "Firewall rules are evaluated top-to-bottom and the first matching rule determines the outcome. A broad 'allow' rule placed above a specific 'deny' rule means the deny never fires — all traffic matching the broad allow rule passes before the deny rule is even reached. Rules must be ordered from most specific to most general.",
+      "tags": ["firewall", "rules", "order"]
+    }
+  ]
+}

@@ -1,0 +1,113 @@
+{
+  "chapter": "ch40",
+  "cards": [
+    {
+      "id": "ch40-c01",
+      "front": "What is SQL injection and why is it dangerous?",
+      "back": "SQL injection occurs when user-supplied input is interpreted as SQL commands by the database, because the application builds queries by concatenating raw input. Attackers can read, modify, or delete data they shouldn't access, or even execute operating system commands in some configurations.",
+      "tags": ["sqli", "injection", "database"]
+    },
+    {
+      "id": "ch40-c02",
+      "front": "What is a parameterized query and why does it prevent SQL injection?",
+      "back": "A parameterized query (also called a prepared statement) compiles the SQL query structure first, then delivers user input separately as data. Because parsing is complete before data arrives, user input can never become part of the SQL grammar — it's treated purely as a value.",
+      "tags": ["sqli", "defense", "parameterized-query"]
+    },
+    {
+      "id": "ch40-c03",
+      "front": "What is the difference between reflected XSS and stored XSS?",
+      "back": "Reflected XSS embeds malicious JavaScript in a URL; the script is reflected immediately in the server's response and runs only for whoever clicks the link. Stored XSS saves the malicious script in the database; it runs for every user who loads the infected page, requiring no further attacker interaction.",
+      "tags": ["xss", "reflected", "stored"]
+    },
+    {
+      "id": "ch40-c04",
+      "front": "Why is stored XSS considered more dangerous than reflected XSS?",
+      "back": "Stored XSS doesn't require tricking individual victims into clicking a crafted link — the payload is already in the database and executes automatically for every visitor. One successful injection can affect all future users of the page.",
+      "tags": ["xss", "stored"]
+    },
+    {
+      "id": "ch40-c05",
+      "front": "What is a Content Security Policy (CSP) and how does it defend against XSS?",
+      "back": "A CSP is an HTTP response header that tells the browser which script sources are trusted. A strict CSP set to allow only same-origin scripts will cause the browser to refuse to execute injected scripts from other origins, even if an encoding mistake exists in the page.",
+      "tags": ["xss", "csp", "defense"]
+    },
+    {
+      "id": "ch40-c06",
+      "front": "What is DOM-based XSS and why is it harder to detect in server logs?",
+      "back": "DOM-based XSS occurs entirely in the browser: client-side JavaScript reads unsanitized data from the URL (e.g., the fragment after the hash) and writes it into the page. The server never sees the malicious data, so server-side logs show nothing unusual.",
+      "tags": ["xss", "dom"]
+    },
+    {
+      "id": "ch40-c07",
+      "front": "What is cross-site request forgery (CSRF) and what assumption does it exploit?",
+      "back": "CSRF tricks a victim's browser into making an unauthorized request to a site where the victim is logged in. It exploits the fact that browsers automatically attach cookies to every request for a domain, so the forged request arrives at the server with valid session credentials.",
+      "tags": ["csrf"]
+    },
+    {
+      "id": "ch40-c08",
+      "front": "How does an anti-CSRF token prevent forged requests?",
+      "back": "The server embeds a random, unpredictable token in every form. When submitted, the server verifies the token matches what it issued. An attacker on a different origin cannot read the victim's page (due to the browser's Same-Origin Policy), so they can't know the token and can't forge a valid request.",
+      "tags": ["csrf", "defense", "token"]
+    },
+    {
+      "id": "ch40-c09",
+      "front": "What does the SameSite cookie attribute do?",
+      "back": "SameSite instructs the browser not to include the cookie when a request originates from a different site. Set to Strict or Lax, it prevents session cookies from being sent in cross-origin requests triggered by attacker-controlled pages, blocking most CSRF attacks.",
+      "tags": ["csrf", "defense", "cookies"]
+    },
+    {
+      "id": "ch40-c10",
+      "front": "What is broken access control and how does it differ from an authentication failure?",
+      "back": "Authentication confirms who you are; authorization determines what you're allowed to do. Broken access control is an authorization failure: the application correctly identifies who is logged in but fails to verify whether that user has permission to access the specific resource they requested.",
+      "tags": ["access-control", "authorization"]
+    },
+    {
+      "id": "ch40-c11",
+      "front": "What is an Insecure Direct Object Reference (IDOR)?",
+      "back": "An IDOR occurs when a user-supplied identifier (like a numeric record ID in a URL) is used to retrieve data without verifying that the requesting user is authorized to access that record. An attacker simply changes the number to access other users' data.",
+      "tags": ["idor", "access-control"]
+    },
+    {
+      "id": "ch40-c12",
+      "front": "What is the difference between horizontal and vertical broken access control?",
+      "back": "Horizontal broken access control means a user can access another user's data at the same privilege level (e.g., viewing someone else's invoice). Vertical broken access control means a lower-privileged user can access higher-privileged functionality (e.g., a regular user reaching admin endpoints).",
+      "tags": ["access-control", "horizontal", "vertical"]
+    },
+    {
+      "id": "ch40-c13",
+      "front": "What is Server-Side Request Forgery (SSRF)?",
+      "back": "SSRF tricks a web server into making HTTP requests to a destination the attacker specifies. It's dangerous because the server may have access to internal networks, cloud metadata services, or other privileged endpoints that the attacker's browser cannot reach directly.",
+      "tags": ["ssrf"]
+    },
+    {
+      "id": "ch40-c14",
+      "front": "What is XML External Entity (XXE) injection?",
+      "back": "XXE exploits XML parsers that allow external entity expansion. An attacker crafts an XML document that references a file on the server; when the parser expands the entity, it reads the file and may include its contents in the response, leaking sensitive data.",
+      "tags": ["xxe", "injection"]
+    },
+    {
+      "id": "ch40-c15",
+      "front": "What is directory traversal and what is the key defense?",
+      "back": "Directory traversal uses path sequences (dot-dot-slash) in user-supplied filenames to escape the intended directory and read arbitrary files on the server. The key defense is canonicalizing the path server-side and verifying it stays within the allowed base directory before opening any file.",
+      "tags": ["traversal", "defense"]
+    },
+    {
+      "id": "ch40-c16",
+      "front": "What is output encoding and why is it the primary defense against XSS?",
+      "back": "Output encoding converts special HTML characters (like < and >) in user-supplied data into their display-only equivalents before inserting them into HTML. The browser renders them as visible text rather than interpreting them as markup or script, preventing injection.",
+      "tags": ["xss", "defense", "output-encoding"]
+    },
+    {
+      "id": "ch40-c17",
+      "front": "What MITRE ATT&CK technique covers exploiting public-facing web applications for initial access?",
+      "back": "T1190 — Exploit Public-Facing Application — covers attacks like SQL injection and SSRF that exploit vulnerabilities in internet-facing web services to gain initial foothold on a target.",
+      "tags": ["mitre", "attck", "initial-access"]
+    },
+    {
+      "id": "ch40-c18",
+      "front": "What are OWASP Juice Shop and DVWA, and why are they the right place to practice web attacks?",
+      "back": "OWASP Juice Shop and DVWA (Damn Vulnerable Web Application) are intentionally vulnerable applications built specifically for security training. Running them locally means you are practicing against software you own, making the practice legal, safe, and consequence-free.",
+      "tags": ["practice", "juice-shop", "dvwa"]
+    }
+  ]
+}

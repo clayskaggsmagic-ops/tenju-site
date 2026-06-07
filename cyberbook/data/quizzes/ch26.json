@@ -1,0 +1,137 @@
+{
+  "chapter": "ch26",
+  "questions": [
+    {
+      "id": "ch26-q01",
+      "type": "mcq",
+      "prompt": "Why does encrypting a connection with TLS not guarantee you are talking to the right server?",
+      "choices": [
+        "TLS encryption can be broken by a sufficiently powerful computer",
+        "You can have a fully encrypted connection to an attacker who claims to be your bank; encryption alone does not verify identity",
+        "TLS only encrypts data at rest, not data in transit",
+        "TLS certificates expire too quickly to be useful"
+      ],
+      "answer": 1,
+      "explanation": "TLS provides a private channel, but if the server's identity has not been verified, that private channel could be to an attacker. Certificate validation — checking that the server's public key belongs to the domain it claims — is the identity piece. Without it, you have strong encryption to the wrong party. Options A, C, and D misstate how TLS works."
+    },
+    {
+      "id": "ch26-q02",
+      "type": "mcq",
+      "prompt": "A user visits 'first-national-bank-secure-login.com' and sees a padlock in their browser. What can they safely conclude?",
+      "choices": [
+        "The site is the legitimate First National Bank website",
+        "The site is secure and has passed extended validation",
+        "The connection to this domain is encrypted, but this tells us nothing about whether the site is legitimate",
+        "The site's certificate was issued by a government authority"
+      ],
+      "answer": 2,
+      "explanation": "A padlock (in a modern browser) indicates that TLS is active and a valid certificate was presented for the domain. It does not indicate that the domain is trustworthy or that it is the real bank. A criminal who registered this domain and got a free DV certificate will show a padlock too. Users should check the full domain carefully, not just for the padlock."
+    },
+    {
+      "id": "ch26-q03",
+      "type": "mcq",
+      "prompt": "Why do Certificate Authorities use intermediate CAs rather than signing all end-entity certificates directly with the root CA key?",
+      "choices": [
+        "Intermediate CAs are faster at signing certificates",
+        "Intermediate CAs allow the CA to charge different prices for different certificate types",
+        "The root key is kept offline for security; if an intermediate is compromised, it can be revoked without replacing the root",
+        "Root CAs are not permitted to sign certificates under international law"
+      ],
+      "answer": 2,
+      "explanation": "Root CA private keys are among the most sensitive keys in the PKI ecosystem. By keeping them offline and using them as rarely as possible — only to sign intermediate CA certificates — the risk of compromise is reduced. If an intermediate CA is breached, it can be revoked by the root CA. Replacing a root CA would require removing it from every browser and OS trust store, a catastrophic and complex operation."
+    },
+    {
+      "id": "ch26-q04",
+      "type": "short",
+      "prompt": "Explain in your own words what certificate revocation means, and describe one reason why it is a hard problem in practice.",
+      "answer": "Certificate revocation is the process of marking a certificate as no longer valid before its expiration date, because the private key was stolen, the certificate was issued to the wrong entity, or the organization no longer exists. It is hard in practice because the most common mechanisms (CRL and OCSP) both tend to 'fail open' — if the browser cannot reach the revocation server, it usually proceeds as if the certificate is valid. Additionally, CRLs can be very large and slow to fetch, and OCSP reveals browsing history to the CA. There is no perfect, widely deployed solution that is simultaneously real-time, private, and available.",
+      "explanation": "A strong answer defines revocation, gives a concrete reason it is needed, and explains the fail-open problem or the privacy/performance trade-off. Mentioning OCSP stapling as a partial improvement is a bonus."
+    },
+    {
+      "id": "ch26-q05",
+      "type": "mcq",
+      "prompt": "What does Certificate Transparency accomplish that traditional revocation mechanisms do not?",
+      "choices": [
+        "It prevents CAs from issuing fraudulent certificates",
+        "It makes every issued certificate publicly visible in auditable logs, enabling domain owners to detect mis-issued certificates quickly",
+        "It replaces OCSP with a faster protocol",
+        "It allows browsers to verify certificates without needing a trust store"
+      ],
+      "answer": 1,
+      "explanation": "Certificate Transparency does not prevent fraudulent certificates from being issued — it makes them visible. All publicly trusted certificates must be logged in public append-only CT logs. Domain owners can monitor these logs and detect unauthorized certificates in near-real time. This accountability creates strong incentives for CAs to behave correctly. CT does not replace OCSP or eliminate the need for a trust store."
+    },
+    {
+      "id": "ch26-q06",
+      "type": "mcq",
+      "prompt": "In the web of trust model (PGP), if Alice has signed Bob's public key and Bob has signed Carol's public key, how does Alice trust Carol?",
+      "choices": [
+        "Alice automatically fully trusts Carol with the same strength as direct trust",
+        "Alice trusts Carol transitively through Bob — with some confidence, but typically less than direct trust",
+        "Alice cannot trust Carol at all without a CA signature",
+        "Carol's key is trusted globally once it has two signatures"
+      ],
+      "answer": 1,
+      "explanation": "The web of trust propagates transitively but with diminishing confidence at each step. Alice directly trusts Bob because she signed his key after in-person verification. Bob vouches for Carol. Alice can extend some trust to Carol through Bob's vouching, but the certainty is lower than if Alice had verified Carol directly. There is no automatic full-trust promotion and no CA required."
+    },
+    {
+      "id": "ch26-q07",
+      "type": "short",
+      "prompt": "A company's TLS certificate for their main website uses only Domain Validation (DV). Their security team proposes upgrading to Extended Validation (EV). What additional assurance does EV provide, and what is its main limitation for users?",
+      "answer": "EV provides the additional assurance that the CA has verified the organization's legal and physical existence — not just domain control. It proves who the organization is, not only that they control the domain. The main limitation is that most modern browsers no longer display EV differently from DV in an easily visible way; the green bar that used to appear in older browsers has been removed. Research showed users did not reliably notice or understand it, so the practical security benefit to typical users is limited.",
+      "explanation": "A good answer distinguishes what EV adds (organizational identity verification) from DV (domain control only), and addresses the practical usability limitation — that browsers have de-emphasized EV visual indicators."
+    },
+    {
+      "id": "ch26-q08",
+      "type": "mcq",
+      "prompt": "What attack does DNSSEC defend against that TLS certificate validation does not?",
+      "choices": [
+        "An attacker impersonating a website by using a fraudulently obtained certificate",
+        "An attacker poisoning a DNS cache to return a false IP address for a legitimate domain name",
+        "An attacker eavesdropping on an encrypted connection",
+        "An attacker stealing a server's private TLS key"
+      ],
+      "answer": 1,
+      "explanation": "DNSSEC adds cryptographic signatures to DNS responses, protecting against DNS cache poisoning — where an attacker injects false IP address mappings into a resolver's cache, redirecting users before TLS even begins. TLS certificate validation protects against impersonation at the connection layer (verifying the server's identity via its certificate) but does not protect the DNS lookup itself. They are complementary defenses at different layers."
+    },
+    {
+      "id": "ch26-q09",
+      "type": "mcq",
+      "prompt": "What is certificate pinning, and what is its main operational risk?",
+      "choices": [
+        "Pinning means the CA pins the certificate to a specific IP address; the risk is IP address changes",
+        "Pinning hardcodes a specific certificate or public key in an application; the risk is that when the legitimate certificate is renewed, the app may break if not updated simultaneously",
+        "Pinning uses a PIN number to encrypt the certificate; the risk is PIN theft",
+        "Pinning extends certificate validity indefinitely; the risk is that revoked certificates remain trusted"
+      ],
+      "answer": 1,
+      "explanation": "Certificate pinning hardcodes the expected certificate or public key hash in the app's code. If the server certificate is renewed (which must happen periodically as certificates expire), the app will reject the new certificate and stop working unless the app is also updated. Getting this wrong has caused major outages for well-known mobile apps and services."
+    },
+    {
+      "id": "ch26-q10",
+      "type": "lab",
+      "prompt": "Hands-on: Open your browser and visit any HTTPS website. Click the padlock icon in the address bar and look for certificate details (the path varies by browser — look for 'Certificate' or 'Connection is secure' then certificate information). Find the following: (1) The certificate subject (domain name). (2) The issuing CA. (3) The certificate's expiration date. (4) Whether there is an intermediate CA in the chain. What do these fields tell you about the trust chain for this connection?",
+      "answer": "The subject shows which domain the certificate is issued for. The issuer shows which CA signed it. The expiration date shows how long the certificate is valid. The chain view (if visible) shows the intermediate CA and the root CA at the top. Together these fields reveal the complete trust path: your browser trusts the root CA, which vouched for the intermediate CA, which vouched for this specific domain's certificate.",
+      "explanation": "This lab makes the certificate chain concrete. Seeing the real fields in a real browser certificate connects the abstract hierarchy (root CA, intermediate CA, end-entity certificate) to a familiar user interface element."
+    },
+    {
+      "id": "ch26-q11",
+      "type": "short",
+      "prompt": "Why was the DigiNotar incident in 2011 significant, and what systemic problem did it expose about the CA model?",
+      "answer": "DigiNotar, a Dutch CA, was breached and attackers used it to issue fraudulent certificates for over 500 domains including Google. Users whose DNS was intercepted — particularly in Iran — were subjected to man-in-the-middle attacks on supposedly secure connections. DigiNotar was immediately removed from all browser trust stores and went bankrupt. The systemic problem it exposed is that any of the ~200 trusted root CAs can issue a valid certificate for any domain on the internet. One compromised or malicious CA undermines trust for the entire web. This incident was a major driver for Certificate Transparency.",
+      "explanation": "A complete answer names the breach, the mechanism of harm (fraudulent certificates enabling MITM), the consequence (removal from trust stores), and the systemic lesson (any CA can vouch for any domain, making every CA a single point of failure for global web trust)."
+    },
+    {
+      "id": "ch26-q12",
+      "type": "mcq",
+      "prompt": "What is OCSP stapling, and what two problems does it solve compared to standard OCSP?",
+      "choices": [
+        "Stapling extends certificate validity and solves the problem of frequent renewals",
+        "The server fetches and caches a signed OCSP response and sends it in the TLS handshake, solving the privacy problem (CA sees your traffic) and the availability problem (separate OCSP request latency)",
+        "Stapling pins the certificate to the OCSP server, solving the problem of OCSP server changes",
+        "Stapling replaces OCSP with a local database of revoked certificates"
+      ],
+      "answer": 1,
+      "explanation": "In standard OCSP, the browser queries the CA's OCSP server for each certificate, revealing which sites you visit and adding latency. OCSP stapling moves this: the web server periodically fetches a signed OCSP response from the CA, caches it, and 'staples' it to the TLS handshake. The browser gets a fresh validity proof without making a separate request and without the CA seeing the user's browsing."
+    }
+  ]
+}

@@ -1,0 +1,185 @@
+Chapter 15. The Domain Name System: The Internet's Phone Book.
+
+Every time you visit a website you type a friendly name — google.com, wikipedia.org, your bank — but the internet routes traffic by number, not by name. DNS, the Domain Name System, is the vast, invisible infrastructure that translates names into the IP addresses computers actually understand. This chapter walks you through that translation step by step: how DNS is organized into a hierarchy of servers spread all over the world, how a single query ripples through that hierarchy in milliseconds, what the different kinds of DNS records mean, why caching makes the whole thing fast, and why DNS is one of the most security-critical systems on the internet.
+
+The Problem That DNS Solves.
+
+You have already met IP addresses in Chapter 12. An IP address — imagine four numbers separated by dots, each between zero and two hundred fifty-five — is how packets find their destination on the internet. A machine in a data center somewhere in Oregon might live at the address one hundred forty-two, dot, two hundred fifty, dot, sixty-eight, dot, eleven. Routers understand that address. Humans, almost universally, do not. We remember names, not strings of numbers, just as we remember a friend's name rather than their phone number.
+
+This was a solved problem even before the web existed. In the early days of ARPANET — the research network that became the internet — every connected computer maintained a single text file called HOSTS.TXT. That file was a simple list: a name on the left, its address on the right. If you wanted to reach a machine called MIT-AI, you looked up its IP address in the HOSTS.TXT file, and your software connected to that address directly. The file was maintained by a small team at the Stanford Research Institute and downloaded periodically by everyone on the network.
+
+For a few hundred computers, this was workable. By the early 1980s the network had grown to thousands of machines, and the scheme was collapsing under its own weight. The HOSTS.TXT file had to be updated and re-distributed constantly. Every new machine added to the network meant another update. Every name change — or address change — propagated slowly, inconsistently, and only as fast as people remembered to download the new file. The single team managing the file had become a global bottleneck. Worse, there was no system to prevent two different organizations from accidentally claiming the same machine name.
+
+In 1983, Paul Mockapetris published two landmark technical documents — known as RFC 1034 and RFC 1035 — that described the Domain Name System. DNS replaced the static, centrally-managed text file with a distributed, hierarchical, dynamically-updatable database. Today that database holds billions of records and handles hundreds of billions of queries every single day, almost entirely transparently to the people using it.
+
+Names Are Hierarchical.
+
+The first idea in DNS is that names are organized as a hierarchy, read right to left. This is slightly counterintuitive because English reads left to right, but the design makes sense once you see how it maps to the server structure.
+
+Take the name "www.wikipedia.org". Reading from right to left, the pieces mean:
+
+The rightmost piece, "org", is called the top-level domain, or TLD. Top-level domains sit at the very top of the DNS hierarchy. Some TLDs describe a kind of organization: "com" for commercial, "edu" for education, "gov" for United States government, "net" for network infrastructure. Others describe countries: "uk" for the United Kingdom, "de" for Germany, "jp" for Japan. There are now over a thousand TLDs, from ".pizza" to ".bank".
+
+Moving one step left, "wikipedia" is the second-level domain. This is the part an organization registers and owns. The Wikimedia Foundation owns "wikipedia.org". Google owns "google.com". Your bank owns its domain. Registering a domain name — paying a registrar a small annual fee for the right to use a name in a particular TLD — is what gives an organization control over all the DNS records under that name.
+
+Moving one more step left, "www" is a subdomain. Subdomains are entirely under the control of whoever owns the second-level domain. An organization can create as many subdomains as it wants: "mail.wikipedia.org" for email, "upload.wikipedia.org" for uploads, "static.wikipedia.org" for images. The system scales because no central authority needs to approve subdomains — only the second-level domain registration requires a registrar and a fee.
+
+The very top of the hierarchy is called the root. In DNS notation it is represented by a single dot, and the full formal name of "www.wikipedia.org" is actually "www.wikipedia.org." — with a trailing dot for the root. Software usually hides this trailing dot from users, but it is always logically present.
+
+The Three Tiers of DNS Servers.
+
+The hierarchy of names maps directly to a hierarchy of servers. Three tiers do most of the work.
+
+Root name servers are at the very top. There are thirteen logical root name server addresses, labeled A through M, though each of those thirteen is actually a cluster of many physical machines distributed around the world using a technique called anycast — meaning your query is automatically routed to the nearest physical copy. Root servers do not know the IP address of "www.wikipedia.org". What they do know is which servers are responsible for the "org" TLD. When asked about any name, a root server answers: "I don't know the full answer, but here's who manages the top-level domain you're asking about."
+
+TLD name servers are responsible for their top-level domain. The "org" TLD is managed by an organization called the Public Interest Registry. Its servers know which servers are responsible for "wikipedia.org" specifically. They do not know the IP address of "www.wikipedia.org" either, but they can point a query toward the authoritative name servers for "wikipedia.org".
+
+Authoritative name servers are where the actual answers live. Every domain you've ever registered has at least two authoritative name servers — usually provided by your registrar, your web host, or a dedicated DNS provider. These servers hold the actual DNS records for a domain: the IP addresses, the mail server settings, the verification codes — everything. When an authoritative server answers, its answer is final and definitive.
+
+The DNS Resolver: Your Local Helper.
+
+Before your computer even reaches the root servers, it consults a local helper called a DNS resolver, also sometimes called a recursive resolver or just a recursive nameserver. Your computer is configured — either automatically via DHCP, which we will cover in Chapter 16, or manually by you — to send all its DNS queries to this resolver's IP address. Typically your resolver is either provided by your internet service provider or is one of several well-known public resolvers: Google's at the addresses eight, dot, eight, dot, eight, dot, eight and eight, dot, eight, dot, four, dot, four; Cloudflare's at one, dot, one, dot, one, dot, one; or Quad9's at nine, dot, nine, dot, nine, dot, nine.
+
+The resolver does the hard work so your computer doesn't have to. Here is the key distinction: your computer asks the resolver "what is the IP address of www.wikipedia.org?" and the resolver is responsible for finding out, by whatever number of steps it takes. Your computer just waits for the final answer.
+
+Tracing a Full DNS Query: Step by Step.
+
+Let us trace exactly what happens, from the moment you type "www.wikipedia.org" into your browser until your computer has an IP address and can make a connection.
+
+Step one: Check the local cache. Your operating system keeps a small, temporary record of DNS answers it has recently received. If you visited Wikipedia ten minutes ago, the answer may still be stored in this local cache and the lookup is done instantly — no network query needed at all.
+
+Step two: Ask the resolver. If there's no local cache hit, your computer sends a DNS query to its configured resolver. The query says, in essence: "What is the IP address for the name www.wikipedia.org, and I'm asking you to find the full answer for me recursively."
+
+Step three: Resolver checks its own cache. The resolver also maintains a cache. It serves thousands or millions of users. The odds are very good that someone else recently asked about Wikipedia, and the resolver already has the answer sitting in memory. If it does, it returns that answer immediately. This is why DNS feels fast despite the multi-step process — most queries are answered from a cache.
+
+Step four: Resolver queries the root. If neither cache has the answer, the resolver contacts one of the root name servers. The root server responds: "I don't know the full answer, but for the 'org' TLD, go ask these servers" — and it lists the IP addresses of the "org" TLD name servers.
+
+Step five: Resolver queries the TLD server. The resolver asks an "org" TLD server: "Who is authoritative for wikipedia.org?" The TLD server responds: "I don't know the final answer, but the authoritative name servers for wikipedia.org are these" — listing their names and addresses.
+
+Step six: Resolver queries the authoritative server. The resolver contacts one of Wikipedia's authoritative name servers and asks: "What is the IP address for www.wikipedia.org?" This server has the actual answer, and it responds with the IP address — say, one hundred ninety-eight, dot, thirty-five, dot, twenty-six, dot, ninety-six.
+
+Step seven: Resolver returns the answer. The resolver sends this IP address back to your computer, usually including a TTL value — time to live, a number of seconds — that says how long the answer may be cached before it should be discarded and looked up fresh.
+
+Step eight: Your computer caches and connects. Your computer caches the answer for as long as the TTL says, and immediately opens a TCP connection (as we discussed in Chapter 14) to the IP address it just received. From your browser's perspective, the DNS lookup takes somewhere between a few milliseconds and perhaps a few hundred milliseconds for a completely uncached lookup through all the tiers.
+
+This whole chain — root, TLD, authoritative — is called iterative resolution. The resolver does the iterating; your computer just asks once and waits. Notice that a "full" uncached lookup involves at least three separate network round trips, but because caching is so aggressively applied at every level, the full lookup is relatively rare in practice.
+
+DNS Records: The Entries in the Database.
+
+DNS is not just a name-to-address directory. It is a general-purpose database with several types of records, each serving a specific purpose. Every record has four fields: a name, a type, a value, and a TTL.
+
+A records (for "Address") map a domain name to an IPv4 address. This is the most fundamental record type. The record for "www.wikipedia.org" pointing to one hundred ninety-eight, dot, thirty-five, dot, twenty-six, dot, ninety-six is an A record. A single name can have multiple A records pointing to different IP addresses; this is a common technique for distributing load across multiple servers.
+
+AAAA records (four A's, because IPv6 addresses are four times as long as IPv4 addresses) do the same thing as A records, but for IPv6 addresses. An IPv6 address looks very different from an IPv4 address — it is eight groups of four hexadecimal digits separated by colons, like two thousand and one, colon, four eight six, colon, zero, colon, two, colon, zero, colon, zero, colon, two, colon, one — and AAAA records map domain names to these longer addresses.
+
+CNAME records — CNAME stands for Canonical Name — create an alias that points one domain name to another. For example, "shop.example.com" might be a CNAME pointing to "storefront.shopifyplatform.com". When a resolver looks up "shop.example.com" and finds a CNAME, it then automatically continues resolving the target name. This is useful when a company uses a third-party service but wants its own branded domain name as the entry point.
+
+MX records — MX stands for Mail Exchanger — tell email systems where to deliver email for a domain. If someone sends a message to "help@wikipedia.org", the sending mail server looks up the MX records for "wikipedia.org" to find which servers accept mail for that domain. MX records include a priority number so organizations can specify a primary mail server and backup mail servers in preference order.
+
+TXT records — TXT stands for Text — can hold arbitrary text strings. Their original purpose was for human-readable notes, but today TXT records carry machine-readable data for several important purposes: proving domain ownership to Google or other services, publishing email authentication policies (technologies like SPF, DKIM, and DMARC that help prevent email spoofing), and various other verification tasks.
+
+NS records — NS stands for Name Server — identify which servers are authoritative for a domain. These are what TLD servers store: "the authoritative name servers for wikipedia.org are ns0.wikimedia.org and ns1.wikimedia.org," for example. NS records are how the delegation chain from TLD down to your registrar is documented.
+
+PTR records — PTR stands for Pointer — are the reverse of A records. They map an IP address back to a domain name. A PTR lookup says: "given IP address one hundred ninety-eight, dot, thirty-five, dot, twenty-six, dot, ninety-six, what is its hostname?" Reverse DNS, as this is called, is used for logging, email verification, and network diagnostics.
+
+SOA records — SOA stands for Start of Authority — appear at the top of every DNS zone and contain administrative information about that zone: which server is the primary authoritative server, who administers the domain (as an email address), and several timing parameters that control how other DNS servers cache and refresh the zone's data.
+
+Time to Live: Why DNS Changes Are Slow.
+
+Every DNS record has a TTL — time to live — measured in seconds. When a resolver caches a record, it stores it only until the TTL expires. After that, the resolver must go back and fetch a fresh copy.
+
+TTL values are a deliberate trade-off. A short TTL — say sixty seconds — means changes propagate quickly: within a minute of updating a record, everyone will fetch the new value. But it also means more DNS queries, more load on your name servers, and slightly slower lookups because caches are frequently cold. A long TTL — say eighty-six thousand four hundred seconds, which is twenty-four hours — means fewer queries and faster cache hits, but it also means that if you change an IP address, some users will be directed to the old address for up to a day.
+
+This is why when a company migrates to a new server, experienced engineers lower the TTL of the affected DNS records days in advance — ideally to sixty or three hundred seconds — perform the migration, and only raise the TTL back to a longer value afterward. The phrase you will hear is "TTL propagation": the time it takes for old cached records to expire everywhere in the world and be replaced by the new ones. With a twenty-four-hour TTL, that propagation can take a full day. With a one-minute TTL set in advance, it can be nearly instantaneous.
+
+Zones and Zone Files.
+
+The term zone appears frequently in DNS. A DNS zone is the portion of the namespace for which a particular set of name servers is authoritative. The authoritative name servers for "wikipedia.org" hold a zone that covers "wikipedia.org" and all subdomains under it, unless those subdomains have been deliberately delegated to a different set of servers.
+
+Zone data is stored in a zone file — a structured text file that lists every DNS record in the zone. Zone files follow a format defined in the original DNS RFCs and look something like a table: each line describes one record with its name, TTL, record type, and value. Most DNS administrators today use a graphical control panel or API rather than editing zone files directly, but understanding the underlying format helps when you need to diagnose DNS problems.
+
+How Your Computer Finds Its Resolver.
+
+We said that your computer is configured to use a resolver, but where does that configuration come from? Usually from DHCP — the Dynamic Host Configuration Protocol — which we will examine in detail in Chapter 16. When your laptop joins a Wi-Fi network, DHCP automatically hands your machine an IP address, a default gateway for routing, and the IP address of one or more DNS resolvers to use. You can override this manually: on most systems you can open network settings and type a different resolver address. Many people choose to use a public resolver like Cloudflare's one, dot, one, dot, one, dot, one because it may offer faster response times or stronger privacy guarantees than their ISP's default resolver.
+
+DNS and Privacy.
+
+Standard DNS is not private. When your computer sends a query to a resolver, the query travels as plain text over UDP — User Datagram Protocol, which we met in Chapter 14. Anyone on your network path — your ISP, a Wi-Fi operator, a government network tap — can see exactly which domain names you are resolving and therefore infer which websites you are visiting, even if the website itself uses HTTPS encryption.
+
+Several newer technologies address this. DNS over HTTPS, abbreviated DoH, wraps DNS queries inside the same encrypted HTTPS connections used for web traffic. DNS over TLS, abbreviated DoT, wraps queries in a TLS encrypted connection on a dedicated port. Both technologies prevent intermediate observers from seeing your DNS queries. They are increasingly available in browsers and operating systems and are worth understanding both for privacy and for security posture.
+
+DNS as a Security Target.
+
+DNS is so fundamental to how the internet works that it is also a prime target for attackers. If you can manipulate someone's DNS, you can redirect them anywhere you want — send them to a fake bank website instead of the real one, intercept their email, or simply cut them off from the internet entirely.
+
+DNS spoofing, also called cache poisoning, is an attack where a malicious party injects false records into a resolver's cache. If an attacker can convince a resolver that "bank.com" resolves to an IP address controlled by the attacker, every user of that resolver who visits "bank.com" will unknowingly connect to the attacker's server instead of the real bank. The attacker can present a convincing imitation of the bank's login page, steal credentials, and silently forward the traffic to the real bank so the victim never knows anything was wrong.
+
+Cache poisoning was a realistic and relatively easy attack until 2008, when a researcher named Dan Kaminsky discovered and publicized a severe vulnerability in the way resolvers accepted responses. A critical coordinated patch was deployed across the internet in an unusually fast coordinated effort. Modern resolvers add randomness to query IDs and use random source ports, making poisoning much harder — but the fundamental problem is that traditional DNS responses are unsigned and unauthenticated.
+
+DNSSEC — DNS Security Extensions — addresses this fundamental weakness by adding digital signatures to DNS records. An authoritative server signs its zone data with a cryptographic private key. Resolvers that support DNSSEC can verify these signatures and reject unsigned or tampered records. DNSSEC creates a chain of trust from the root servers all the way down to an individual record. Think of it as a notarized signature on every DNS record: you don't have to trust that the answer came from the right server, because you can mathematically verify it. DNSSEC is widely deployed at the root and TLD level but adoption at the individual domain level remains uneven.
+
+DNS hijacking occurs when an attacker redirects DNS queries at the infrastructure level: by compromising a resolver, by compromising a domain's registrar account, or by getting malware onto a user's machine that changes its configured resolver to an attacker-controlled one. From a user's perspective the symptoms are identical to cache poisoning — they get directed somewhere other than where they intended to go — but the mechanism is different.
+
+DNS as a covert channel exploits the fact that DNS traffic is almost never blocked by firewalls, even in heavily restricted environments. An attacker who has compromised a machine inside a corporate network can encode stolen data inside DNS queries — putting bits of a file inside the query names themselves — and extract it by receiving those queries at an attacker-controlled domain. This technique, called DNS tunneling, lets attackers exfiltrate data or establish command-and-control communication without using any blocked port or protocol. Network security systems that monitor DNS for unusually long or numerous queries, or for queries to newly registered or low-reputation domains, can detect and block this.
+
+The Business of Domain Names.
+
+A brief note on the business layer, since security people need to understand it. Domain names are registered through registrars — companies accredited by ICANN, the Internet Corporation for Assigned Names and Numbers, to sell domain name registrations. When you register a domain, the registrar records your contact information in a public database called WHOIS and sets the NS records in the TLD's registry to point to your chosen name servers.
+
+Registrar account security is therefore domain security. If an attacker compromises your registrar account, they can change your name servers to point to their own authoritative servers, redirecting all of your domain's traffic — website, email, everything — to their infrastructure. This is called a domain hijacking attack, and it is devastatingly effective. Sophisticated attackers have used domain hijacking to compromise major organizations. The mitigations include strong authentication on your registrar account (preferably hardware security keys), registrar lock features that require extra steps before transfers or NS changes are allowed, and monitoring your domain's NS records for unexpected changes.
+
+Key Terms.
+
+DNS (Domain Name System): The distributed, hierarchical system that translates human-readable domain names into IP addresses that computers use to route traffic.
+
+Domain name: A human-readable address like "wikipedia.org" that identifies a resource on the internet.
+
+Top-level domain (TLD): The rightmost part of a domain name — "com", "org", "uk" — managed by a registry authority.
+
+Second-level domain: The part of a domain name registered by an organization — "wikipedia" in "wikipedia.org" — controlled by whoever registers it.
+
+Subdomain: Any label to the left of the second-level domain, created and controlled by the domain owner — "www" in "www.wikipedia.org".
+
+Root name servers: The thirteen logical addresses at the top of the DNS hierarchy that know which servers manage each TLD.
+
+TLD name servers: Servers operated by TLD registry authorities that know which name servers are authoritative for each second-level domain.
+
+Authoritative name server: The server that holds the actual DNS records for a domain and gives definitive answers for it.
+
+DNS resolver (recursive resolver): The server your computer contacts with DNS questions; it performs the iterative lookups through the DNS hierarchy on your behalf.
+
+A record: A DNS record mapping a domain name to an IPv4 address.
+
+AAAA record: A DNS record mapping a domain name to an IPv6 address.
+
+CNAME record: A DNS alias record that points one domain name to another.
+
+MX record: A DNS record that specifies which mail servers accept email for a domain.
+
+TXT record: A DNS record holding arbitrary text data, used for ownership verification, email authentication, and other purposes.
+
+NS record: A DNS record identifying the authoritative name servers for a domain.
+
+PTR record: A reverse DNS record mapping an IP address back to a domain name.
+
+TTL (Time to Live): The number of seconds a DNS record may be cached before it must be refreshed.
+
+DNS caching: The practice of storing recently retrieved DNS answers to speed up future lookups.
+
+DNSSEC (DNS Security Extensions): A set of extensions that add cryptographic signatures to DNS records, allowing resolvers to verify their authenticity.
+
+DNS cache poisoning: An attack that injects false records into a resolver's cache to redirect users to malicious servers.
+
+DNS tunneling: A technique that encodes data inside DNS queries to exfiltrate information or communicate covertly through firewalls.
+
+Registrar: A company accredited to sell domain name registrations; controls the NS records a domain delegates from the TLD.
+
+ICANN: The Internet Corporation for Assigned Names and Numbers; the non-profit that coordinates global domain name policy and accredits registrars.
+
+Recap.
+
+DNS is the internet's phone book — a massive, distributed system that translates friendly names like "wikipedia.org" into the IP addresses that routers understand. The system is organized as a hierarchy: the root sits at the top, below it are the top-level domains like "com" and "org", below those are the individual registered domains, and below those are subdomains created by whoever owns the domain. Three tiers of servers mirror that hierarchy — root name servers, TLD name servers, and authoritative name servers — and a recursive resolver does the legwork of walking through those tiers on your computer's behalf.
+
+DNS records come in several types: A and AAAA records give IP addresses, MX records point to mail servers, CNAME records create aliases, TXT records carry verification data, and NS records delegate authority. Every record has a TTL that controls how long it can be cached, and that TTL is the main reason DNS changes take time to propagate.
+
+Because DNS is so central to internet function, it is also a high-value attack target. Cache poisoning, DNS hijacking, and domain theft can redirect users to attacker-controlled servers without the victim ever knowing. DNSSEC adds cryptographic signatures to defend against record tampering, and DNS over HTTPS and DNS over TLS protect the privacy of queries in transit. Understanding DNS at this depth will be essential when we reach the chapters on reconnaissance, monitoring, and network defense later in the book.

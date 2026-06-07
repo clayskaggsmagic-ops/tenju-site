@@ -1,0 +1,137 @@
+{
+  "chapter": "ch16",
+  "questions": [
+    {
+      "id": "ch16-q01",
+      "type": "mcq",
+      "prompt": "Your laptop shows an IP address of 192.168.0.14. What does this tell you?",
+      "choices": [
+        "Your laptop has a public, globally routable IPv4 address assigned by an ISP",
+        "Your laptop is on a private network and cannot be reached directly from the public internet",
+        "Your laptop is running IPv6 with NAT disabled",
+        "Your laptop's DHCP lease has expired"
+      ],
+      "answer": 1,
+      "explanation": "192.168.x.x is a private address range, reserved for use inside private networks. Devices with private addresses cannot be reached directly from the public internet without port forwarding through a NAT router. It does not indicate an expired lease — an expired lease typically results in a 169.254.x.x self-assigned address, not a 192.168 address."
+    },
+    {
+      "id": "ch16-q02",
+      "type": "mcq",
+      "prompt": "Which of the following is the correct order of steps in the DHCP DORA exchange?",
+      "choices": [
+        "Offer, Discover, Acknowledge, Request",
+        "Discover, Offer, Request, Acknowledge",
+        "Request, Discover, Offer, Acknowledge",
+        "Discover, Request, Offer, Acknowledge"
+      ],
+      "answer": 1,
+      "explanation": "DORA stands for Discover (device broadcasts looking for a DHCP server), Offer (server proposes an address), Request (device accepts the offer), Acknowledge (server confirms the assignment). This is the standard four-step DHCP handshake."
+    },
+    {
+      "id": "ch16-q03",
+      "type": "mcq",
+      "prompt": "When your laptop makes an outbound connection to a web server through a NAT router, what source IP address does the web server see in the incoming packets?",
+      "choices": [
+        "Your laptop's private IP address (e.g., 192.168.1.5)",
+        "The router's public IP address assigned by the ISP",
+        "The DNS resolver's IP address",
+        "The web server's own IP address (because NAT is bidirectional)"
+      ],
+      "answer": 1,
+      "explanation": "NAT rewrites the source IP address of outbound packets, replacing the device's private address with the router's public IP. The web server only ever sees the public IP — it has no knowledge of the private address behind the router."
+    },
+    {
+      "id": "ch16-q04",
+      "type": "mcq",
+      "prompt": "You want to host a Minecraft server on a computer inside your home network so that friends on the internet can connect. What must you configure on your router?",
+      "choices": [
+        "A DHCP reservation for the server's address",
+        "A port forwarding rule to direct incoming connections on the game's port to the server's internal IP",
+        "A NAT translation table entry — NAT handles inbound connections automatically",
+        "A UPnP whitelist entry for the game server"
+      ],
+      "answer": 1,
+      "explanation": "NAT blocks all unsolicited inbound connections by default — no table entry exists for traffic the server didn't initiate. Port forwarding creates a standing rule telling the router to forward incoming connections on the game's port (25565 for Minecraft) to the server's internal IP address. A DHCP reservation helps ensure the server keeps a stable IP, which is good practice but not sufficient on its own."
+    },
+    {
+      "id": "ch16-q05",
+      "type": "mcq",
+      "prompt": "Why is UPnP (Universal Plug and Play) considered a security risk on home routers?",
+      "choices": [
+        "It allows devices to request their own IP address without going through DHCP",
+        "It lets any local application automatically create port forwarding rules without user authentication",
+        "It broadcasts the router's admin password to the local network",
+        "It disables the NAT translation table, exposing all devices directly to the internet"
+      ],
+      "answer": 1,
+      "explanation": "UPnP lets local applications request port forwarding rules without authentication — including malware. A compromised device can silently open inbound ports, undermining NAT's default-drop protection. This is why security best practice is to disable UPnP unless specifically needed."
+    },
+    {
+      "id": "ch16-q06",
+      "type": "short",
+      "prompt": "Explain in your own words what a NAT translation table (conntrack table) is and how it enables the router to correctly route response packets back to the right device.",
+      "answer": "The NAT translation table is the router's internal record of every active outbound connection that has been translated. Each entry records the internal device's IP address and port, the external destination's IP address and port, and the public-side port the router assigned to the connection. When a response arrives from the internet, the router matches the packet's destination port to the table entry and rewrites the destination address from its own public IP back to the private IP of the correct internal device before forwarding it. Traffic that arrives on the WAN side with no matching entry is silently dropped.",
+      "explanation": "A strong answer covers: what information each table entry holds, how the router uses the destination port to identify the entry, the address rewriting in both directions, and the default-drop behavior for unmatched inbound traffic."
+    },
+    {
+      "id": "ch16-q07",
+      "type": "mcq",
+      "prompt": "What four values together uniquely identify a single network connection?",
+      "choices": [
+        "Source IP, destination IP, protocol (TCP/UDP), TTL",
+        "Source IP, source port, destination IP, destination port",
+        "Source MAC address, source IP, destination IP, destination port",
+        "Source IP, source port, destination IP, sequence number"
+      ],
+      "answer": 1,
+      "explanation": "The four-tuple (source IP, source port, destination IP, destination port) uniquely identifies every connection — this is the socket pair. NAT uses the source port to tell apart multiple connections going to the same destination from different internal devices. MAC addresses operate at Layer 2 and are not part of this tuple. TTL and sequence numbers are fields within packets but not part of the connection identity."
+    },
+    {
+      "id": "ch16-q08",
+      "type": "mcq",
+      "prompt": "An attacker on your local Wi-Fi network sets up a server that responds to DHCP Discover broadcasts before your real router does. What can they do with this position?",
+      "choices": [
+        "Read your encrypted HTTPS traffic by acting as a certificate authority",
+        "Point new devices to a malicious DNS server or fake default gateway, enabling name hijacking or traffic interception",
+        "Change your router's admin password remotely",
+        "Force your device to use IPv6 instead of IPv4"
+      ],
+      "answer": 1,
+      "explanation": "A rogue DHCP server can deliver malicious configuration: a fake DNS resolver (enabling DNS hijacking of all name lookups) or a fake default gateway (routing all traffic through the attacker's machine — a man-in-the-middle position). This is the rogue DHCP attack. It does not by itself break HTTPS encryption, change the router's admin password, or affect IP version selection."
+    },
+    {
+      "id": "ch16-q09",
+      "type": "lab",
+      "prompt": "On your own computer, look up your current IP address and default gateway. On Windows: open Command Prompt and run 'ipconfig'. On macOS: open Terminal and run 'ifconfig' or 'ip addr'. On Linux: run 'ip addr' and 'ip route'. Find: (1) your device's IP address, (2) your subnet mask, (3) your default gateway. Determine whether your IP is a private address (starts with 10., 172.16–31., or 192.168.). Then, in a web browser, search 'what is my IP' to see your public IP as the internet sees it. Note whether they differ and explain why.",
+      "answer": "Your device IP should be a private address (e.g., 192.168.x.x), while your public IP shown by the browser search will be different — it is your router's WAN-side IP as seen by the internet. They differ because NAT translates between them. Your gateway address is your router's LAN-side IP.",
+      "explanation": "This lab makes NAT tangible: students see the private address their device uses, the gateway that sits between them and the internet, and the public IP that the internet actually sees. The disconnect between the two addresses is the concrete reality of NAT working as designed."
+    },
+    {
+      "id": "ch16-q10",
+      "type": "short",
+      "prompt": "Why is NAT described as an 'accidental firewall' and why is it important not to rely on it exclusively for network security?",
+      "answer": "NAT's protection against unsolicited inbound connections is a side effect of how it works — not an intentional security feature. It does not inspect traffic content, apply application-layer rules, detect malicious patterns, or block outbound threats. Malware on an internal device can freely make outbound connections (which NAT allows), and UPnP can let malware open inbound ports too. A real stateful firewall with logging, proper rule management, and intrusion detection complements NAT but cannot be replaced by it. Relying on NAT alone creates a false sense of security.",
+      "explanation": "A complete answer acknowledges the real protection NAT provides (default-drop for inbound), explains its limitations (no content inspection, allows all outbound, vulnerable to UPnP abuse, malware on internal network), and concludes that proper firewalls and defense-in-depth are still required."
+    },
+    {
+      "id": "ch16-q11",
+      "type": "mcq",
+      "prompt": "Which port number is standardized for HTTPS (encrypted web traffic)?",
+      "choices": [
+        "80",
+        "22",
+        "443",
+        "8080"
+      ],
+      "answer": 2,
+      "explanation": "Port 443 is the well-known port for HTTPS. Port 80 is plain HTTP. Port 22 is SSH. Port 8080 is a common alternative HTTP port used in development or for HTTP proxies, but it is not the standard port for production HTTPS. Well-known ports are managed by IANA."
+    },
+    {
+      "id": "ch16-q12",
+      "type": "lab",
+      "prompt": "Log into your home router's admin interface (typically at http://192.168.1.1 or http://192.168.0.1 in a browser — check the label on your router for the exact address and any default credentials). Once logged in: (1) Find the DHCP server settings and note the address range being handed out. (2) Check whether UPnP is enabled or disabled. (3) Look at the port forwarding or virtual server section and note any rules that exist. Do NOT change any settings — just observe and note what you find.",
+      "answer": "You should find: a DHCP range like 192.168.1.100 to 192.168.1.200; UPnP either enabled (common default) or disabled; and a port forwarding section that may contain rules you set up previously or rules created automatically by UPnP. Any unexpected forwarding rules are worth investigating.",
+      "explanation": "Reading your actual router configuration makes abstract concepts concrete and teaches the skill of checking security settings on real equipment. The explicit instruction not to change settings prevents accidental disruption. This is entirely safe to do on your own router."
+    }
+  ]
+}

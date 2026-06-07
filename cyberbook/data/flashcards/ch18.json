@@ -1,0 +1,101 @@
+{
+  "chapter": "ch18",
+  "cards": [
+    {
+      "id": "ch18-c01",
+      "front": "What three properties does TLS provide for a network connection?",
+      "back": "Confidentiality (data is encrypted so eavesdroppers cannot read it), integrity (data cannot be silently modified in transit), and authentication (you can verify the server is who it claims to be).",
+      "tags": ["tls", "security-properties"]
+    },
+    {
+      "id": "ch18-c02",
+      "front": "What is the difference between SSL and TLS?",
+      "back": "SSL (Secure Sockets Layer) is the original name developed by Netscape in the 1990s. TLS (Transport Layer Security) is the modernized successor. The name SSL stuck in casual speech, so when people say 'SSL certificate' today they almost always mean a TLS certificate.",
+      "tags": ["tls", "ssl", "history"]
+    },
+    {
+      "id": "ch18-c03",
+      "front": "What is the central puzzle Diffie-Hellman key exchange solves?",
+      "back": "It allows two parties who have never met to agree on a shared secret over a completely public channel, without the secret ever crossing that channel in readable form. No eavesdropper who watches the exchange can derive the secret.",
+      "tags": ["diffie-hellman", "key-exchange", "cryptography"]
+    },
+    {
+      "id": "ch18-c04",
+      "front": "Why does TLS use both asymmetric and symmetric encryption, rather than just one type?",
+      "back": "Asymmetric encryption solves the key-distribution problem (two strangers can negotiate securely) but is too slow for bulk data. Symmetric encryption is fast but requires a shared secret first. TLS uses asymmetric techniques in the handshake to establish a shared secret, then switches to fast symmetric encryption for all data.",
+      "tags": ["symmetric", "asymmetric", "tls-handshake"]
+    },
+    {
+      "id": "ch18-c05",
+      "front": "What is a TLS certificate, and why does a certificate need to be signed by a Certificate Authority?",
+      "back": "A certificate is a digital document binding a server's domain name to its public key. Any server could forge such a document, so a trusted Certificate Authority signs it with its private key. The browser can verify the signature using the CA's public key, which it already trusts, confirming the certificate is genuine.",
+      "tags": ["certificate", "ca", "pki"]
+    },
+    {
+      "id": "ch18-c06",
+      "front": "What is a certificate chain (chain of trust)?",
+      "back": "Root CAs rarely sign website certificates directly. Instead, they sign intermediate CAs, which sign the website certificates. The browser follows this chain — root CA trusts intermediate CA, intermediate CA vouches for the website — until it reaches a trusted root in its built-in list.",
+      "tags": ["certificate", "chain-of-trust", "pki"]
+    },
+    {
+      "id": "ch18-c07",
+      "front": "What does the browser check when it receives a server's certificate?",
+      "back": "It verifies the CA's signature using the CA's trusted public key, checks that the domain in the certificate matches the URL being visited, checks that the certificate has not expired, and may check an OCSP service to confirm the certificate has not been revoked.",
+      "tags": ["certificate", "browser", "verification"]
+    },
+    {
+      "id": "ch18-c08",
+      "front": "What is forward secrecy, and why does it matter?",
+      "back": "Forward secrecy means that if an attacker records encrypted traffic today and later steals the server's private key, they still cannot decrypt past sessions. TLS 1.3 achieves this by deriving fresh session keys each time using Diffie-Hellman, so no past session key can be recovered from the long-term private key alone.",
+      "tags": ["forward-secrecy", "tls-1.3", "cryptography"]
+    },
+    {
+      "id": "ch18-c09",
+      "front": "What is the purpose of the 'client random' and 'server random' exchanged during the TLS handshake?",
+      "back": "These fresh random numbers are mixed into the key-derivation process so that even if the same two parties connect repeatedly, the session keys are different every time. This prevents replay attacks and ensures key freshness.",
+      "tags": ["tls-handshake", "random", "session-keys"]
+    },
+    {
+      "id": "ch18-c10",
+      "front": "What is a cipher suite in TLS?",
+      "back": "A cipher suite is a named package of specific algorithms — one for key exchange, one for symmetric encryption, and one for hashing — that both parties agree to use. The client offers a list; the server picks the strongest one both support.",
+      "tags": ["cipher-suite", "tls", "negotiation"]
+    },
+    {
+      "id": "ch18-c11",
+      "front": "What are the two main improvements TLS 1.3 made over TLS 1.2?",
+      "back": "TLS 1.3 reduced the handshake from two round trips to one (making connections faster) and eliminated all weak cipher suites, requiring forward-secrecy key exchange for every connection. It also encrypts more of the handshake, leaking less metadata.",
+      "tags": ["tls-1.3", "tls-1.2", "improvements"]
+    },
+    {
+      "id": "ch18-c12",
+      "front": "What does the padlock icon in a browser NOT guarantee?",
+      "back": "The padlock does not guarantee the website is legitimate or trustworthy. It only means the connection is encrypted and the server owns the domain in the certificate. A convincing phishing site can have a perfectly valid certificate and padlock.",
+      "tags": ["https", "padlock", "limitations", "phishing"]
+    },
+    {
+      "id": "ch18-c13",
+      "front": "What is SNI (Server Name Indication) and why is it significant for privacy?",
+      "back": "SNI is an extension where the browser tells the server which domain it wants before encryption begins, so multi-site servers know which certificate to present. Because it is sent in plaintext, network observers can see which domain you are connecting to even over HTTPS.",
+      "tags": ["sni", "privacy", "metadata"]
+    },
+    {
+      "id": "ch18-c14",
+      "front": "What is Certificate Transparency (CT) and what problem does it address?",
+      "back": "CT requires CAs to log every certificate they issue to public append-only ledgers. This allows website owners to monitor for rogue certificates and lets browsers detect CA misbehavior. It addresses the risk that a compromised or malicious CA could issue fraudulent certificates undetected.",
+      "tags": ["certificate-transparency", "ca", "monitoring"]
+    },
+    {
+      "id": "ch18-c15",
+      "front": "What TCP port is used by HTTPS, and what port is used by HTTP?",
+      "back": "HTTPS uses port 443. HTTP uses port 80. Once a TLS connection is established on port 443, standard HTTP traffic flows inside the encrypted tunnel.",
+      "tags": ["https", "ports", "http"]
+    },
+    {
+      "id": "ch18-c16",
+      "front": "What is the purpose of the 'Finished' message at the end of the TLS handshake?",
+      "back": "Each side sends a hash of all handshake messages, encrypted with the new session key. This proves both parties computed the same session key and that no handshake message was tampered with in transit. If there is any mismatch, the connection fails.",
+      "tags": ["tls-handshake", "finished", "integrity"]
+    }
+  ]
+}

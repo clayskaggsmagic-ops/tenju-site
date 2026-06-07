@@ -1,0 +1,101 @@
+{
+  "chapter": "ch20",
+  "cards": [
+    {
+      "id": "ch20-c01",
+      "front": "What is the 'last mile' in internet infrastructure?",
+      "back": "The last mile is the portion of the network between the internet backbone and the end user's home or office. It is provided by a local ISP using technologies such as cable (coaxial), DSL (copper telephone lines), fiber optic, cellular (4G/5G), or satellite. It is often the slowest and most geographically limited segment of a connection.",
+      "tags": ["last-mile", "isp", "access-network"]
+    },
+    {
+      "id": "ch20-c02",
+      "front": "What distinguishes a Tier 1 ISP from Tier 2 and Tier 3 providers?",
+      "back": "A Tier 1 provider is large enough to exchange traffic with all other Tier 1 networks via free mutual peering, paying transit costs to nobody. Tier 2 providers have significant infrastructure but pay for transit to reach some parts of the internet. Tier 3 providers are local/regional ISPs that purchase transit from larger providers to reach the global internet.",
+      "tags": ["tier-1", "isp", "peering", "transit"]
+    },
+    {
+      "id": "ch20-c03",
+      "front": "What is the difference between peering and transit?",
+      "back": "Peering is a mutual, typically free, direct traffic exchange between two networks at an IXP or private interconnect — both sides benefit equally. Transit is a paid service where one network pays a larger network to carry its traffic to the rest of the internet it cannot directly reach.",
+      "tags": ["peering", "transit", "isp", "business-model"]
+    },
+    {
+      "id": "ch20-c04",
+      "front": "What is an Internet Exchange Point (IXP) and why does it benefit internet performance?",
+      "back": "An IXP is a physical facility where many different networks connect directly to each other and exchange traffic without routing through Tier 1 backbone providers. This reduces latency (shorter paths), saves money (peering is free vs. paying for transit), and improves resilience by creating more direct interconnections between networks.",
+      "tags": ["ixp", "peering", "latency", "performance"]
+    },
+    {
+      "id": "ch20-c05",
+      "front": "What is an Autonomous System (AS) and what is an ASN?",
+      "back": "An Autonomous System is an independently operated network on the internet — a company, ISP, university, or government agency running its own routers under a unified routing policy. Each AS is assigned a unique Autonomous System Number (ASN) by a regional registry. BGP uses ASNs to identify networks when exchanging routing information.",
+      "tags": ["autonomous-system", "asn", "bgp"]
+    },
+    {
+      "id": "ch20-c06",
+      "front": "What does BGP (Border Gateway Protocol) do?",
+      "back": "BGP is the routing protocol that autonomous systems use to announce to each other which IP address prefixes they can reach, and the AS path used to get there. It allows packets to be routed across the global internet through tens of thousands of independently operated networks, each making policy-driven decisions about which routes to accept and re-announce.",
+      "tags": ["bgp", "routing", "autonomous-system"]
+    },
+    {
+      "id": "ch20-c07",
+      "front": "What is a BGP hijack and what makes it possible?",
+      "back": "A BGP hijack occurs when an autonomous system announces IP prefixes it does not actually control, causing other networks to route traffic through the hijacker. It is possible because basic BGP has no cryptographic verification — any connected AS can announce any prefix and other networks may believe and propagate the announcement.",
+      "tags": ["bgp-hijack", "bgp", "security", "routing"]
+    },
+    {
+      "id": "ch20-c08",
+      "front": "Describe the 2008 Pakistan Telecom / YouTube BGP incident.",
+      "back": "Pakistan Telecom, trying to block YouTube domestically, accidentally announced YouTube's IP prefix to the global internet as a more-specific route. BGP prefers more-specific route announcements, so worldwide networks began sending YouTube traffic to Pakistan Telecom, which had no path to YouTube, effectively taking YouTube offline globally for over two hours.",
+      "tags": ["bgp-hijack", "real-world-incident", "route-leak"]
+    },
+    {
+      "id": "ch20-c09",
+      "front": "What is RPKI and what specific BGP security problem does it address?",
+      "back": "RPKI (Resource Public Key Infrastructure) allows network operators to publish cryptographically signed Route Origin Authorizations (ROAs) specifying which AS is permitted to announce a given IP prefix. Routers with RPKI validation can reject route announcements from unauthorized origins. It addresses route origin hijacking — it does not secure the full AS path.",
+      "tags": ["rpki", "roa", "bgp-security"]
+    },
+    {
+      "id": "ch20-c10",
+      "front": "What is anycast routing and what is a common use case for it?",
+      "back": "Anycast assigns the same IP address to servers in multiple geographic locations. BGP announces that address from all of them, so packets are delivered to whichever instance is topologically nearest. It is used by global DNS resolvers (like Cloudflare's 1.1.1.1), CDNs, and root DNS servers to minimize latency worldwide and distribute load.",
+      "tags": ["anycast", "cdn", "dns", "routing"]
+    },
+    {
+      "id": "ch20-c11",
+      "front": "Why do most international internet connections use submarine cables rather than satellites?",
+      "back": "The volume of internet traffic is far too large for satellite bandwidth, which is constrained by the number of satellites and spectrum available. Submarine fiber cables can carry terabits per second per cable and handle bulk international traffic economically. Satellites are used for remote areas where cables are impractical, not as a primary backbone.",
+      "tags": ["submarine-cable", "satellite", "capacity", "bandwidth"]
+    },
+    {
+      "id": "ch20-c12",
+      "front": "What are the most common causes of submarine cable cuts, and what regions are most vulnerable?",
+      "back": "The most common causes are accidents: ships dragging anchors in shallow water, fishing trawler gear, and submarine earthquakes shifting the seabed. Regions most vulnerable are those served by only a few cable routes — parts of Africa, South Asia, island nations, and geographic chokepoints like the Red Sea. A single cut in such areas can significantly degrade national internet connectivity.",
+      "tags": ["submarine-cable", "cable-cut", "vulnerability"]
+    },
+    {
+      "id": "ch20-c13",
+      "front": "What is WDM (Wavelength Division Multiplexing) and how does it increase fiber cable capacity?",
+      "back": "WDM sends multiple data streams simultaneously over a single fiber strand, each on a different wavelength (color) of light. Modern systems can carry dozens to hundreds of independent channels per fiber pair, multiplying total capacity enormously without requiring additional fiber to be installed.",
+      "tags": ["wdm", "fiber-optic", "capacity", "backbone"]
+    },
+    {
+      "id": "ch20-c14",
+      "front": "What is IANA and what is its role in internet governance?",
+      "back": "IANA (Internet Assigned Numbers Authority), operated by ICANN, is responsible for globally coordinating IP address allocations, Autonomous System Numbers, and internet protocol parameters. IANA delegates large IP address blocks to five regional registries (ARIN, RIPE NCC, APNIC, LACNIC, AFRINIC), which then allocate to ISPs and organizations.",
+      "tags": ["iana", "icann", "governance", "ip-addresses"]
+    },
+    {
+      "id": "ch20-c15",
+      "front": "What is a cable landing station and why is it strategically significant?",
+      "back": "A cable landing station is the onshore facility where a submarine cable connects to the terrestrial internet. All traffic on that submarine cable passes through the landing station's equipment, making it a point of potential access or interception. Governments consider cable landing station ownership and access a national security matter.",
+      "tags": ["cable-landing-station", "submarine-cable", "security", "surveillance"]
+    },
+    {
+      "id": "ch20-c16",
+      "front": "What is a BGP route leak (as distinct from a BGP hijack)?",
+      "back": "A route leak is an unintentional BGP announcement that causes traffic to take an unexpected or suboptimal path due to misconfiguration, not malicious intent. The 2018 Verizon incident, where millions of routes were redirected through a small network in Pennsylvania, is a classic example. Route leaks can cause real outages and performance degradation across the internet.",
+      "tags": ["route-leak", "bgp", "misconfiguration", "incident"]
+    }
+  ]
+}

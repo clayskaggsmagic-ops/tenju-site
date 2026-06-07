@@ -1,0 +1,113 @@
+{
+  "chapter": "ch04",
+  "cards": [
+    {
+      "id": "ch04-c01",
+      "front": "What is a file, at its most fundamental level?",
+      "back": "A file is a named, persistent collection of bytes stored on a storage device. It has two components: the content (the actual bytes) and the metadata (information about the file, such as its name, size, owner, and permissions).",
+      "tags": ["files", "fundamentals"]
+    },
+    {
+      "id": "ch04-c02",
+      "front": "What is metadata in the context of files?",
+      "back": "Metadata is data about a file that the operating system stores separately from the file's content. It includes the filename, size, timestamps (created, modified, changed), ownership information, and permission bits.",
+      "tags": ["files", "metadata"]
+    },
+    {
+      "id": "ch04-c03",
+      "front": "What is an inode, and what does it store?",
+      "back": "An inode (index node) is the core data structure in Unix filesystems that stores a file's metadata: type, size, ownership, permission bits, timestamps, and pointers to data blocks. Importantly, the inode does NOT store the filename — that lives in the directory entry.",
+      "tags": ["filesystem", "inode"]
+    },
+    {
+      "id": "ch04-c04",
+      "front": "What is the difference between an absolute path and a relative path?",
+      "back": "An absolute path starts at the root of the filesystem (indicated by a leading `/` on Unix) and fully specifies a location regardless of where you are. A relative path starts from the current working directory and navigates from there — it has no leading slash.",
+      "tags": ["paths", "navigation"]
+    },
+    {
+      "id": "ch04-c05",
+      "front": "What do `.` (single dot) and `..` (double dot) mean in a file path?",
+      "back": "A single dot `.` refers to the current directory. Two dots `..` refer to the parent directory — one level up in the tree. These are used in relative paths to navigate without specifying the full absolute path.",
+      "tags": ["paths", "navigation"]
+    },
+    {
+      "id": "ch04-c06",
+      "front": "In Unix permission strings, what do the letters r, w, and x mean?",
+      "back": "r means read (access the file's contents or list a directory). w means write (modify the file's contents or create/delete files in a directory). x means execute (run the file as a program, or traverse a directory to access items inside).",
+      "tags": ["permissions", "fundamentals"]
+    },
+    {
+      "id": "ch04-c07",
+      "front": "In Unix permissions, what do 'user', 'group', and 'other' refer to?",
+      "back": "User (u) is the account that owns the file. Group (g) is the named set of accounts that share collective access. Other (o) is everyone who is neither the owner nor a member of the owning group. Each category gets its own independent set of read, write, and execute bits.",
+      "tags": ["permissions", "ownership"]
+    },
+    {
+      "id": "ch04-c08",
+      "front": "What does the permission string rw-r--r-- mean in plain English?",
+      "back": "The owner can read and write the file but not execute it. Members of the owning group can only read it. Everyone else can only read it. This is the typical permission for a text file or document.",
+      "tags": ["permissions", "reading-permissions"]
+    },
+    {
+      "id": "ch04-c09",
+      "front": "How do you convert the permission string rwxr-xr-- into octal notation?",
+      "back": "Split into three triplets: rwx = 4+2+1 = 7; r-x = 4+0+1 = 5; r-- = 4+0+0 = 4. The octal representation is 754. Each bit maps to a power of two: r=4, w=2, x=1.",
+      "tags": ["permissions", "octal"]
+    },
+    {
+      "id": "ch04-c10",
+      "front": "What does the octal permission 600 mean, and what kind of file typically uses it?",
+      "back": "600 translates to rw------- — only the owner can read and write; no one else has any access. Private cryptographic keys and sensitive configuration files commonly use this mode because they must be kept secret from all other users.",
+      "tags": ["permissions", "octal", "security"]
+    },
+    {
+      "id": "ch04-c11",
+      "front": "What is the setuid (SUID) bit, and why is it a security concern?",
+      "back": "The SUID bit on an executable causes it to run with the file owner's privileges rather than the caller's. This allows ordinary users to run programs that need elevated access (like passwd). It is a security concern because a vulnerable SUID program can be exploited to gain the owner's (often root's) privileges.",
+      "tags": ["permissions", "suid", "security"]
+    },
+    {
+      "id": "ch04-c12",
+      "front": "What is the sticky bit, and what is a common example of where it is used?",
+      "back": "The sticky bit on a directory prevents users from deleting or renaming files they do not own, even if they have write permission on the directory. The classic example is /tmp — all users can create files there, but they cannot delete each other's files.",
+      "tags": ["permissions", "sticky-bit"]
+    },
+    {
+      "id": "ch04-c13",
+      "front": "What is a symbolic link (symlink)?",
+      "back": "A symbolic link is a file that contains a path pointing to another file or directory. When you access a symlink, the operating system transparently redirects you to the target. Unlike hard links, symlinks can point to directories and can cross filesystem boundaries.",
+      "tags": ["filesystem", "symlinks"]
+    },
+    {
+      "id": "ch04-c14",
+      "front": "What is the principle of least privilege?",
+      "back": "The principle of least privilege states that any user, process, or system component should be given only the minimum permissions necessary to perform its job, and nothing more. This limits the damage that can be done if a user or process is compromised.",
+      "tags": ["security", "principles"]
+    },
+    {
+      "id": "ch04-c15",
+      "front": "What are the conventional purposes of /etc, /bin, /tmp, and /var/log on a Linux system?",
+      "back": "/etc holds system-wide configuration files. /bin (and /usr/bin) hold executable programs available to all users. /tmp is a scratch space for temporary files, typically cleared on reboot. /var/log holds log files that grow and change over time.",
+      "tags": ["filesystem", "linux-directories"]
+    },
+    {
+      "id": "ch04-c16",
+      "front": "How does Windows NTFS handle permissions differently from Unix?",
+      "back": "NTFS uses Access Control Lists (ACLs) — a list of entries where each entry specifies a user or group and a detailed set of specific permissions. This is more granular than Unix's three-by-three grid model but also more complex to reason about.",
+      "tags": ["windows", "acl", "permissions"]
+    },
+    {
+      "id": "ch04-c17",
+      "front": "Why does 'deleting' a file not always remove the data from disk immediately?",
+      "back": "Most filesystems delete a file by removing the directory entry and marking the inode as available, but do not immediately zero out the data blocks. The actual bytes persist on disk until something else is written to those blocks, which is why digital forensics investigators can often recover 'deleted' files.",
+      "tags": ["filesystem", "forensics", "security"]
+    },
+    {
+      "id": "ch04-c18",
+      "front": "What does execute permission mean when applied to a directory, rather than a file?",
+      "back": "On a directory, execute permission means the ability to traverse (enter) the directory and access items inside it. Without execute permission on a directory, you cannot access anything within it, even if the files inside have permissive settings.",
+      "tags": ["permissions", "directories"]
+    }
+  ]
+}

@@ -1,0 +1,113 @@
+{
+  "chapter": "ch37",
+  "cards": [
+    {
+      "id": "ch37-c01",
+      "front": "What is the difference between a vulnerability and an exploit?",
+      "back": "A vulnerability is a weakness in software or configuration. An exploit is the technique or code that takes advantage of that weakness to produce an attacker-chosen outcome. Finding a vulnerability does not automatically mean it can be exploited.",
+      "tags": ["fundamentals", "exploit"]
+    },
+    {
+      "id": "ch37-c02",
+      "front": "What three conditions must be true for a bug to be exploitable?",
+      "back": "The attacker must be able to: (1) trigger the bug reliably from their current position, (2) control some meaningful aspect of what happens after the bug fires, and (3) turn that control into a useful outcome such as code execution or authentication bypass.",
+      "tags": ["exploitability", "fundamentals"]
+    },
+    {
+      "id": "ch37-c03",
+      "front": "What is shellcode?",
+      "back": "Shellcode is a compact sequence of machine instructions injected into a target process during exploitation. Its name comes from the most common goal — spawning a command shell — but payloads can do anything the attacker needs.",
+      "tags": ["shellcode", "payload"]
+    },
+    {
+      "id": "ch37-c04",
+      "front": "What is a reverse shell, and why do attackers prefer it over a bind shell?",
+      "back": "A reverse shell is a network connection initiated from the victim machine outward to the attacker. Attackers prefer it because most firewalls block inbound connections to servers but allow outbound connections, so a reverse shell evades that common restriction.",
+      "tags": ["reverse-shell", "payload", "firewall-evasion"]
+    },
+    {
+      "id": "ch37-c05",
+      "front": "What is Metasploit, and what are its four main module types?",
+      "back": "Metasploit is an open-source exploitation framework. Its four main module types are: Exploits (trigger specific vulnerabilities), Payloads (code executed after exploitation), Auxiliary modules (scanning, brute-forcing, fuzzing), and Post-exploitation modules (privilege escalation, credential harvesting, lateral movement).",
+      "tags": ["metasploit", "tools"]
+    },
+    {
+      "id": "ch37-c06",
+      "front": "What is Meterpreter?",
+      "back": "Meterpreter is Metasploit's advanced in-memory payload. Unlike a simple shell, it runs entirely in memory without writing files to disk, and provides extended capabilities: file transfer, keystroke capture, screenshots, and network pivoting.",
+      "tags": ["metasploit", "meterpreter", "payload"]
+    },
+    {
+      "id": "ch37-c07",
+      "front": "What is a stack canary and what attack does it prevent?",
+      "back": "A stack canary is a sentinel value placed by the compiler between local variables and the saved return address on the stack. Before a function returns, the program checks whether the canary is intact. If it has been overwritten by a buffer overflow, the program terminates, preventing the hijacked return address from executing.",
+      "tags": ["mitigation", "stack-canary", "buffer-overflow"]
+    },
+    {
+      "id": "ch37-c08",
+      "front": "What do DEP and NX protect against, and what technique do attackers use to work around them?",
+      "back": "DEP (Data Execution Prevention) and NX (No-eXecute) mark data memory regions — stack and heap — as non-executable, preventing classical shellcode injection. Attackers work around them using return-oriented programming (ROP), which reuses existing executable code rather than injecting new code.",
+      "tags": ["mitigation", "DEP", "NX", "ROP"]
+    },
+    {
+      "id": "ch37-c09",
+      "front": "What does ASLR do, and what are its weaknesses?",
+      "back": "ASLR (Address Space Layout Randomization) randomizes the load addresses of the stack, heap, and libraries each run, making hard-coded addresses in exploits useless. Weaknesses: 32-bit systems have a small address space enabling brute-force; memory disclosure bugs can leak an address from which the attacker calculates the full layout.",
+      "tags": ["mitigation", "ASLR"]
+    },
+    {
+      "id": "ch37-c10",
+      "front": "What is return-oriented programming (ROP)?",
+      "back": "ROP is an exploitation technique that chains together small sequences of existing executable code — called gadgets — each ending in a 'return' instruction. Because ROP reuses code already in memory rather than injecting new code, it bypasses DEP/NX protections.",
+      "tags": ["ROP", "exploit-technique"]
+    },
+    {
+      "id": "ch37-c11",
+      "front": "What is the difference between a zero-day and an n-day?",
+      "back": "A zero-day is a vulnerability unknown to the vendor, with no patch available. An n-day is a publicly disclosed vulnerability for which a patch exists but many systems remain unpatched. Most successful real-world attacks exploit n-days, not zero-days.",
+      "tags": ["zero-day", "n-day", "patch-management"]
+    },
+    {
+      "id": "ch37-c12",
+      "front": "What is drive-by exploitation?",
+      "back": "Drive-by exploitation is an attack in which visiting a malicious (or compromised) website silently attempts to exploit browser or plugin vulnerabilities. No action beyond loading the page is required from the victim; the exploit runs in the background while the user sees a normal page.",
+      "tags": ["drive-by", "browser", "exploit-kit"]
+    },
+    {
+      "id": "ch37-c13",
+      "front": "What is a CVE number?",
+      "back": "CVE stands for Common Vulnerabilities and Exposures. It is a standardized identifier assigned by MITRE to each publicly known security vulnerability, in the format CVE-YEAR-NUMBER. CVEs allow defenders, vendors, and researchers to refer to the same vulnerability unambiguously.",
+      "tags": ["CVE", "vulnerability-management"]
+    },
+    {
+      "id": "ch37-c14",
+      "front": "What network-level behavior should defenders watch for as a sign of a successful reverse shell?",
+      "back": "Defenders should look for outbound connections from internal servers to unexpected external addresses, especially on unusual ports. A server that has no business initiating outbound TCP connections suddenly doing so is a strong indicator of a reverse shell payload executing.",
+      "tags": ["detection", "reverse-shell", "defense"]
+    },
+    {
+      "id": "ch37-c15",
+      "front": "Why is a web server spawning a shell process considered a strong exploitation indicator?",
+      "back": "Normal web server operation never requires launching an interactive shell like bash or cmd.exe as a child process. When security tools observe this parent-child relationship — web server process spawning a shell — it is almost always evidence that an exploit succeeded and the attacker is executing commands through the compromised server.",
+      "tags": ["detection", "endpoint", "EDR"]
+    },
+    {
+      "id": "ch37-c16",
+      "front": "What is an EDR and why is behavioral detection better than signature detection for exploitation?",
+      "back": "EDR stands for Endpoint Detection and Response. Behavioral detection watches for suspicious process relationships, memory patterns, and system call sequences rather than matching specific exploit strings. This works better because exploits are endlessly varied, but the post-exploitation behavior (shell spawning, memory injection, unusual outbound connections) is consistent across attack families.",
+      "tags": ["EDR", "detection", "defense"]
+    },
+    {
+      "id": "ch37-c17",
+      "front": "How does the principle of least privilege limit the damage of a successful exploit?",
+      "back": "If a compromised process runs as a restricted user with minimal permissions, a successful exploit gives the attacker only those limited privileges. They cannot read the password database, modify system files, or reach other network segments without a separate privilege escalation step — reducing the blast radius even when exploitation succeeds.",
+      "tags": ["least-privilege", "defense", "containment"]
+    },
+    {
+      "id": "ch37-c18",
+      "front": "What is fuzzing in the context of exploit development?",
+      "back": "Fuzzing is the technique of sending large volumes of semi-random or malformed input to a program in order to trigger crashes or unexpected behavior that may indicate a vulnerability. Automated fuzzers generate and monitor thousands of inputs per second, making them effective for finding bugs before attackers do.",
+      "tags": ["fuzzing", "vulnerability-discovery"]
+    }
+  ]
+}

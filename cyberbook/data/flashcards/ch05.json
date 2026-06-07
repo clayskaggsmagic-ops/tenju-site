@@ -1,0 +1,113 @@
+{
+  "chapter": "ch05",
+  "cards": [
+    {
+      "id": "ch05-c01",
+      "front": "What is the difference between a program and a process?",
+      "back": "A program is a static file on disk containing compiled instructions — it does nothing on its own. A process is a running instance of that program: a live entity with its own memory, process ID, user identity, and scheduled time on the CPU.",
+      "tags": ["fundamentals", "process", "program"]
+    },
+    {
+      "id": "ch05-c02",
+      "front": "What is a PID?",
+      "back": "A PID (Process ID) is a unique positive integer the operating system assigns to every running process. It is used to identify, signal, and manage the process. PIDs are eventually recycled after a process ends.",
+      "tags": ["process", "pid"]
+    },
+    {
+      "id": "ch05-c03",
+      "front": "What are the major memory regions in a process's address space?",
+      "back": "From low to high addresses: the text segment (read-only compiled code), the data segment and BSS (global and static variables), the heap (dynamically allocated memory, grows upward), and the stack (function call frames, grows downward).",
+      "tags": ["memory", "layout"]
+    },
+    {
+      "id": "ch05-c04",
+      "front": "What is the heap, and how does a program typically use it?",
+      "back": "The heap is a region of memory that the program manages dynamically at runtime. In C, programs request blocks using malloc() and release them with free(). Higher-level languages use garbage collection to manage heap memory automatically. The heap grows upward toward higher addresses.",
+      "tags": ["memory", "heap"]
+    },
+    {
+      "id": "ch05-c05",
+      "front": "What is a stack frame, and what does it contain?",
+      "back": "A stack frame is a block of memory pushed onto the stack each time a function is called. It contains the function's local variables, its parameters, the saved base pointer, and critically — the return address that tells the CPU where to resume execution when the function returns.",
+      "tags": ["memory", "stack", "stack-frame"]
+    },
+    {
+      "id": "ch05-c06",
+      "front": "Why is the return address stored on the stack important for security?",
+      "back": "The return address lives on the stack right next to local buffer variables. If a function writes more data into a buffer than it can hold (a buffer overflow), the extra bytes can overwrite the return address. An attacker can craft this overflow to replace the return address with an address of their choosing, redirecting execution to malicious code.",
+      "tags": ["memory", "stack", "security", "buffer-overflow"]
+    },
+    {
+      "id": "ch05-c07",
+      "front": "What is virtual memory, and why does each process get its own?",
+      "back": "Virtual memory is an abstraction that gives each process the illusion of its own large, private block of memory. The Memory Management Unit (MMU) in the CPU translates virtual addresses to physical RAM locations. This isolation prevents one process from reading or corrupting another's memory.",
+      "tags": ["memory", "virtual-memory", "isolation"]
+    },
+    {
+      "id": "ch05-c08",
+      "front": "What is the difference between user space and kernel space?",
+      "back": "User space is the memory region where ordinary processes run. Kernel space is the protected region where the OS kernel runs. User-space programs cannot access kernel memory directly — the MMU enforces this boundary. Programs must use system calls to ask the kernel to perform privileged operations on their behalf.",
+      "tags": ["kernel", "user-space", "security"]
+    },
+    {
+      "id": "ch05-c09",
+      "front": "What is a system call (syscall)?",
+      "back": "A system call is a controlled, hardware-mediated mechanism for a user-space process to request a service from the OS kernel — such as reading a file, opening a socket, or allocating more memory. The CPU switches from unprivileged user mode to privileged kernel mode, the kernel handles the request, and then returns control to the user-space program.",
+      "tags": ["kernel", "syscall"]
+    },
+    {
+      "id": "ch05-c10",
+      "front": "What does the OS scheduler do?",
+      "back": "The scheduler decides which process runs on the CPU at any given time. It rapidly switches the CPU's attention between processes in slices of time (typically milliseconds), creating the illusion that many processes run simultaneously. Each switch is called a context switch.",
+      "tags": ["scheduling", "context-switch"]
+    },
+    {
+      "id": "ch05-c11",
+      "front": "What is a context switch?",
+      "back": "A context switch is the act of saving the running process's CPU state (registers, program counter, etc.) and loading the saved state of another process so the CPU can execute that process instead. The outgoing process is paused and the incoming process resumes exactly where it left off.",
+      "tags": ["scheduling", "context-switch"]
+    },
+    {
+      "id": "ch05-c12",
+      "front": "How do threads differ from processes?",
+      "back": "A thread is a lightweight unit of execution within a process. All threads in a process share the same code, heap, and global variables, but each thread has its own stack. Threads are faster to create and communicate more efficiently than processes, but a bug in one thread can corrupt shared memory visible to all threads.",
+      "tags": ["threads", "concurrency"]
+    },
+    {
+      "id": "ch05-c13",
+      "front": "What is a race condition?",
+      "back": "A race condition is a bug where the outcome of a program depends on the unpredictable order in which multiple threads or processes access shared data. An attacker can sometimes deliberately trigger race conditions — for example, in time-of-check to time-of-use (TOCTOU) vulnerabilities — to bypass security checks.",
+      "tags": ["threads", "race-condition", "security"]
+    },
+    {
+      "id": "ch05-c14",
+      "front": "What is a pipe in the context of IPC?",
+      "back": "A pipe is a unidirectional IPC channel: one process writes to one end, and another reads from the other. Pipes are used to connect programs together in shell pipelines (the | character in a terminal). Data flows directly between processes without touching disk.",
+      "tags": ["ipc", "pipe"]
+    },
+    {
+      "id": "ch05-c15",
+      "front": "What are fork() and exec() and how do they work together?",
+      "back": "fork() creates a copy of the current process (the parent); the copy is the child. Both continue from the same point but know their roles from fork()'s return value. The child typically immediately calls exec(), which replaces its memory with a new program from disk. Together, fork-exec is how Unix launches new programs.",
+      "tags": ["process", "fork", "exec"]
+    },
+    {
+      "id": "ch05-c16",
+      "front": "What is a zombie process?",
+      "back": "A zombie process has finished executing but its exit status has not yet been collected by its parent (via the wait() system call). The kernel keeps a minimal record for it. Once the parent collects the exit status, the zombie is fully removed and its PID freed.",
+      "tags": ["process", "lifecycle"]
+    },
+    {
+      "id": "ch05-c17",
+      "front": "What is swap space, and why is it a security consideration?",
+      "back": "Swap space is disk space used to store memory pages evicted from RAM when physical memory is full. Accessing a swapped-out page requires a slow disk read. The security concern is that sensitive data (such as encryption keys) held in RAM can end up written to disk via swap, where it may persist and be recoverable later.",
+      "tags": ["memory", "swap", "security"]
+    },
+    {
+      "id": "ch05-c18",
+      "front": "What is garbage collection?",
+      "back": "Garbage collection is an automatic memory management technique where the language runtime periodically scans the heap, identifies memory blocks no longer reachable by any part of the program, and frees them. Languages like Java, Python, and Go use garbage collection so programmers do not need to call free() manually.",
+      "tags": ["memory", "garbage-collection"]
+    }
+  ]
+}

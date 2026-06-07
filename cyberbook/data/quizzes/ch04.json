@@ -1,0 +1,151 @@
+{
+  "chapter": "ch04",
+  "questions": [
+    {
+      "id": "ch04-q01",
+      "type": "mcq",
+      "prompt": "Which of the following is stored in a Unix inode?",
+      "choices": [
+        "The file's name",
+        "The file's permission bits and ownership information",
+        "The directory the file lives in",
+        "The full absolute path to the file"
+      ],
+      "answer": 1,
+      "explanation": "An inode stores metadata — permission bits, ownership, timestamps, file type, and pointers to data blocks — but NOT the filename. The filename lives in the directory entry that points to the inode. This is why one file can have multiple names (hard links): different directory entries point to the same inode."
+    },
+    {
+      "id": "ch04-q02",
+      "type": "mcq",
+      "prompt": "A file has the permission string rwxr-x---. Which statement is correct?",
+      "choices": [
+        "Everyone on the system can read and execute the file.",
+        "The file's owner can read, write, and execute it; group members can read and execute it; all others have no access.",
+        "The file's owner can only read and execute; no one else has access.",
+        "Group members can write to the file."
+      ],
+      "answer": 1,
+      "explanation": "rwx gives the owner full read, write, and execute. r-x gives group members read and execute but not write. --- gives others no permissions at all. This pattern is common for scripts shared within a team but kept private from the rest of the system."
+    },
+    {
+      "id": "ch04-q03",
+      "type": "mcq",
+      "prompt": "What is the octal permission value for rw-r--r--?",
+      "choices": [
+        "755",
+        "700",
+        "644",
+        "600"
+      ],
+      "answer": 2,
+      "explanation": "rw- = 4+2+0 = 6; r-- = 4+0+0 = 4; r-- = 4. Combined: 644. This is the standard permission for ordinary data files — the owner can read and write, while group members and others can only read."
+    },
+    {
+      "id": "ch04-q04",
+      "type": "mcq",
+      "prompt": "The setuid (SUID) bit on an executable causes the program to run with the privileges of:",
+      "choices": [
+        "The user who launched the program",
+        "The members of the owning group",
+        "The file's owner",
+        "The root user, always"
+      ],
+      "answer": 2,
+      "explanation": "SUID causes the program to run with the file's owner's privileges, not necessarily root's. If root owns the file, then yes, it runs as root — but a SUID file owned by a regular user runs with that user's privileges. The passwd command is a classic example: it is owned by root and SUID, so it briefly runs as root to update the password database."
+    },
+    {
+      "id": "ch04-q05",
+      "type": "mcq",
+      "prompt": "Which path format always works regardless of your current working directory?",
+      "choices": [
+        "A relative path starting with ../",
+        "An absolute path starting with /",
+        "A path using . to refer to the current directory",
+        "A path using a filename with no slashes"
+      ],
+      "answer": 1,
+      "explanation": "An absolute path begins at the filesystem root (/) and fully specifies the location of a file. It works the same way no matter where you currently are. Relative paths — including those starting with ./ or ../ — depend on your current working directory and will resolve differently depending on where you run them."
+    },
+    {
+      "id": "ch04-q06",
+      "type": "short",
+      "prompt": "Explain in your own words why the principle of least privilege is important, using file permissions as an example.",
+      "answer": "The principle of least privilege says every user, process, or program should have only the permissions it needs to do its job. For example, a web server process that only needs to read HTML files from /var/www should not have write access to /etc or execute permission on sensitive admin tools. If the web server is compromised, an attacker can only do what the server's account can do — limiting the blast radius of the breach.",
+      "explanation": "A strong answer ties the principle to a real scenario and explains both the normal case (limited permissions do the job) and the failure case (if compromised, damage is bounded). Students should connect the idea to the specific categories of permission (read, write, execute) and to ownership of files by service accounts."
+    },
+    {
+      "id": "ch04-q07",
+      "type": "short",
+      "prompt": "A directory has permissions rwxrwxrwx and contains a file owned by user 'alice' with permissions rw-------. Can another user 'bob' delete alice's file from the directory? Can he read its contents? Explain why.",
+      "answer": "Bob can delete the file from the directory because delete is a write operation on the directory itself, and the directory has world-writable permissions (rwxrwxrwx). Bob cannot read the file's contents because the file's own permissions (rw-------) give no access to anyone except alice.",
+      "explanation": "This question tests the distinction between permissions on a directory (which control creating, deleting, and renaming entries within it) and permissions on a file itself (which control access to the file's content). The sticky bit exists precisely to prevent this scenario on shared directories like /tmp."
+    },
+    {
+      "id": "ch04-q08",
+      "type": "mcq",
+      "prompt": "What does the sticky bit do when applied to a directory?",
+      "choices": [
+        "It prevents the directory itself from being deleted.",
+        "It allows the directory's contents to persist after a reboot.",
+        "It restricts file deletion and renaming within the directory to only the file's owner or root.",
+        "It forces all new files created in the directory to inherit the SUID bit."
+      ],
+      "answer": 2,
+      "explanation": "The sticky bit on a directory means that even if a user has write permission on the directory, they can only delete or rename files they own. /tmp uses this feature: all users can write files there, but no one can delete another user's temporary files. Options A, B, and D describe behaviors that don't exist."
+    },
+    {
+      "id": "ch04-q09",
+      "type": "mcq",
+      "prompt": "In a Unix directory listing, the entry drwxr-xr-x represents:",
+      "choices": [
+        "A regular file with full permissions for the owner",
+        "A directory where the owner can read, write, and traverse; group and others can read and traverse but not write",
+        "A symbolic link to a directory",
+        "A device file"
+      ],
+      "answer": 1,
+      "explanation": "The leading 'd' indicates this is a directory. rwx for the owner means read, write, and traverse (execute on a directory = enter). r-x for group and others means they can list the directory's contents and enter it, but cannot create, delete, or rename files inside. A symbolic link would start with 'l', a device file with 'b' or 'c'."
+    },
+    {
+      "id": "ch04-q10",
+      "type": "short",
+      "prompt": "Why might a forensic investigator be able to recover a file that a user deleted days ago?",
+      "answer": "When a file is deleted in most filesystems, the operating system removes the directory entry and marks the inode and data blocks as available for reuse, but does not immediately overwrite the data. The actual bytes remain on disk until new data is written to those sectors. If the disk has not been written to heavily since the deletion, a forensic tool can find and reconstruct the orphaned data blocks.",
+      "explanation": "This tests understanding that 'delete' in filesystems is more like 'unlink' — removing the reference, not the data. A good answer should mention the directory entry removal, inode marking, and the persistence of data blocks."
+    },
+    {
+      "id": "ch04-q11",
+      "type": "lab",
+      "prompt": "On your own Linux or macOS machine (or a Linux VM), open a terminal. Run 'ls -l' in your home directory. Find a file and note its full permission string, owner, and group. Then run 'stat' on that file and compare what additional information you see. What timestamps does stat show that ls -l does not?",
+      "answer": "ls -l shows the last modification time. stat shows all three timestamps: mtime (last content modification), atime (last access), and ctime (last metadata change — when the inode was last updated, such as a permission change). stat also shows the inode number, number of hard links, file type, and raw numerical mode.",
+      "explanation": "This lab builds hands-on recognition of the metadata layer. Seeing the inode number directly, and understanding the three distinct timestamps, reinforces that files carry far more information than just their name and content. This distinction matters in forensics and security auditing."
+    },
+    {
+      "id": "ch04-q12",
+      "type": "lab",
+      "prompt": "On your own Linux or macOS system, create a new file in your home directory using 'touch mytest.txt'. Check its default permissions with 'ls -l mytest.txt'. Then use 'chmod 600 mytest.txt' and check again. Finally, use 'chmod 755 mytest.txt' and check once more. Write down what changed and why you might choose each setting.",
+      "answer": "After touch, the file will typically have permissions 644 (rw-r--r--) — readable by everyone, writable only by you. After chmod 600, it becomes rw------- — private to you only, which is appropriate for sensitive files like private keys. After chmod 755, it becomes rwxr-xr-x — executable by everyone, which is appropriate for a script meant to be shared.",
+      "explanation": "Directly manipulating permission bits makes the abstract concrete. Students learn that chmod with octal numbers is a precise tool, and they begin to internalize which modes are appropriate for which use cases — a skill they will draw on throughout the book."
+    },
+    {
+      "id": "ch04-q13",
+      "type": "mcq",
+      "prompt": "Which of the following Linux directories primarily holds system-wide configuration files?",
+      "choices": [
+        "/bin",
+        "/tmp",
+        "/etc",
+        "/home"
+      ],
+      "answer": 2,
+      "explanation": "/etc holds configuration files for the operating system and installed services — things like the password database, network settings, and startup scripts. /bin holds executable programs. /tmp is a temporary scratch space. /home holds user home directories."
+    },
+    {
+      "id": "ch04-q14",
+      "type": "short",
+      "prompt": "What is the difference between a hard link and a symbolic link?",
+      "answer": "A hard link is another directory entry that points directly to the same inode as the original file — both names reference the same data and metadata, and neither is 'more real' than the other. A symbolic link is a separate file that contains a path pointing to a target; if the target is moved or deleted, the symlink breaks. Symbolic links can point to directories and cross filesystem boundaries; hard links cannot.",
+      "explanation": "Understanding this distinction clarifies how filesystems work at the inode level. It also has security implications: symlinks can be manipulated by attackers (symlink attacks) to trick programs into accessing unintended files. Hard links cannot cross filesystem boundaries, which limits their use but also limits some attack surface."
+    }
+  ]
+}

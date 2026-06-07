@@ -1,0 +1,131 @@
+{
+  "chapter": "ch47",
+  "questions": [
+    {
+      "id": "ch47-q01",
+      "type": "mcq",
+      "prompt": "An organization generates 500 million log entries per day. What is the primary reason they deploy a SIEM rather than having analysts read logs manually?",
+      "choices": [
+        "SIEMs encrypt the logs so attackers cannot read them",
+        "Analysts cannot read that volume manually, so a SIEM applies automated correlation and alerting to surface the subset that matters",
+        "SIEMs compress logs to save storage space",
+        "Regulatory compliance requires SIEM deployment"
+      ],
+      "answer": 1,
+      "explanation": "The core value of a SIEM is reducing an unmanageable volume of log data to a manageable set of alerts through automated correlation and rule-based detection. Encryption, compression, and compliance may be side benefits but are not the primary reason."
+    },
+    {
+      "id": "ch47-q02",
+      "type": "mcq",
+      "prompt": "A SOC analyst sees an alert: ten failed logins to account 'a.jones' followed by a success, all from an IP address in a known-malicious threat intelligence feed. The analyst calls A. Jones, who confirms they are on vacation and did not try to log in. What is this alert?",
+      "choices": [
+        "A false positive — the alert fired incorrectly",
+        "A false negative — the system failed to detect an attack",
+        "A true positive — the alert correctly identified real malicious activity",
+        "Alert fatigue — too many alerts have been generated"
+      ],
+      "answer": 2,
+      "explanation": "A true positive is an alert that correctly identifies real malicious activity. Here, the alert fired on what turns out to be a genuine credential attack confirmed by the account owner's denial of the login. Alert fatigue is a condition, not a classification of an individual alert."
+    },
+    {
+      "id": "ch47-q03",
+      "type": "mcq",
+      "prompt": "Which of the following BEST describes why log normalization is necessary in a SIEM?",
+      "choices": [
+        "It compresses logs to reduce storage costs",
+        "It converts logs from many different formats into a consistent schema so they can be searched and correlated across sources",
+        "It encrypts log entries so only authorized analysts can read them",
+        "It deletes duplicate log entries to speed up analysis"
+      ],
+      "answer": 1,
+      "explanation": "Different systems (Windows, firewalls, web servers) produce logs in completely different formats. Normalization maps those diverse formats into a consistent set of field names, making it possible to run a single query across all sources and correlate events from different systems."
+    },
+    {
+      "id": "ch47-q04",
+      "type": "mcq",
+      "prompt": "A company discovers that an attacker operated in their network for four months before detection, and only ninety days of logs have been retained. What is the primary consequence?",
+      "choices": [
+        "The company will not be able to notify affected users",
+        "The company can only reconstruct roughly the final third of the attack, missing the initial compromise and early activity",
+        "The SIEM will stop functioning without sufficient log history",
+        "Alert fatigue will increase because older alerts are reprocessed"
+      ],
+      "answer": 1,
+      "explanation": "Forensic investigations require logs going back to the start of the compromise. If retention is shorter than dwell time, investigators cannot determine how the attacker initially got in or what they did during the unlogged period, significantly limiting the response."
+    },
+    {
+      "id": "ch47-q05",
+      "type": "mcq",
+      "prompt": "What distinguishes UEBA from simple rule-based correlation in a SIEM?",
+      "choices": [
+        "UEBA only works with cloud log sources",
+        "UEBA uses fixed thresholds like 'more than 10 failures in 5 minutes', while rules use machine learning",
+        "UEBA builds behavioral baselines for users and systems and alerts on deviations, catching slow attacks that avoid fixed thresholds",
+        "UEBA is a network protocol for collecting logs from endpoints"
+      ],
+      "answer": 2,
+      "explanation": "UEBA (User and Entity Behavior Analytics) detects anomalies relative to an individual's or system's historical baseline, which allows it to flag slow, low-and-slow attacks that deliberately stay below fixed rule thresholds. Rule-based detection fires on fixed conditions regardless of context."
+    },
+    {
+      "id": "ch47-q06",
+      "type": "short",
+      "prompt": "Explain what dwell time is and describe two specific monitoring practices that reduce it.",
+      "answer": "Dwell time is the period between an attacker's initial access and their detection by defenders. Practices that reduce it include: (1) real-time log aggregation in a SIEM so there is no detection delay from batch log review; (2) behavioral analytics that surface anomalies quickly rather than waiting for a human to notice; (3) threat intelligence integration that flags known-malicious indicators immediately; (4) a properly staffed 24/7 SOC that can act on alerts at any hour.",
+      "explanation": "A good answer defines dwell time accurately and connects monitoring choices to the goal of reducing the detection gap. Any two well-explained practices score full marks."
+    },
+    {
+      "id": "ch47-q07",
+      "type": "short",
+      "prompt": "A defender says 'we checked the local logs and they look clean, so the system was not compromised.' Why might this conclusion be unreliable?",
+      "answer": "A sophisticated attacker with administrative access to a system can delete or modify its local logs — a technique called log tampering or anti-forensics. The attacker leaves behind only the logs they want defenders to see. This is why centralized log collection (shipping logs to a SIEM in real time before an attacker can erase them) is essential. If logs were only stored locally and the attacker had admin access, the local logs are not trustworthy evidence of absence.",
+      "explanation": "This question tests understanding of log integrity and the limits of local log review. Key points: admin-level attackers can manipulate local logs; real-time centralized collection preserves evidence; absence of local log entries is not proof nothing happened."
+    },
+    {
+      "id": "ch47-q08",
+      "type": "short",
+      "prompt": "Describe the three tiers of analysts in a typical SOC and explain what each tier is responsible for.",
+      "answer": "Tier 1 analysts monitor the SIEM dashboard, perform initial triage on incoming alerts, gather basic context, distinguish likely false positives from suspicious events, and escalate the latter. Tier 2 analysts take escalated cases and do deeper forensic investigation — determining the full scope of an incident, what the attacker accessed, and whether they are still present. Tier 3 analysts handle the most complex active intrusions, conduct threat hunting, and may reverse-engineer malware found on compromised systems.",
+      "explanation": "A complete answer explains all three tiers with their distinct responsibilities. Simply listing the tiers without explaining what each does is insufficient."
+    },
+    {
+      "id": "ch47-q09",
+      "type": "mcq",
+      "prompt": "NetFlow data is most useful for detecting which of the following?",
+      "choices": [
+        "The specific malware variant installed on an endpoint",
+        "Unusual volumes of data being transferred from a server to an external IP address, suggesting data exfiltration",
+        "The plaintext contents of unencrypted network sessions",
+        "Failed login attempts on individual workstations"
+      ],
+      "answer": 1,
+      "explanation": "NetFlow records metadata about network conversations — who talked to whom and how much data was transferred — without capturing packet contents. This makes it ideal for detecting exfiltration (unexpectedly large outbound transfers) and communication with unusual destinations. It cannot reveal packet contents or endpoint-level events like login failures."
+    },
+    {
+      "id": "ch47-q10",
+      "type": "mcq",
+      "prompt": "Why is the syslog protocol particularly common for collecting logs from network devices like firewalls and routers?",
+      "choices": [
+        "Syslog encrypts log data in transit automatically",
+        "Syslog is a standardized protocol that network devices have supported for decades, making it a universal lowest-common-denominator collection method",
+        "Syslog compresses logs before transmission to reduce bandwidth",
+        "Syslog is required by PCI-DSS and HIPAA regulations"
+      ],
+      "answer": 1,
+      "explanation": "Syslog (defined in RFC 5424) is a decades-old, widely implemented protocol that virtually every network device supports. Its universality makes it the most practical common collection mechanism, even though it uses UDP (unreliable delivery) and does not encrypt by default."
+    },
+    {
+      "id": "ch47-q11",
+      "type": "lab",
+      "prompt": "On your own Linux machine or a VM running Linux, open a terminal and run 'sudo journalctl -n 50' to display the last fifty system log entries. Look for entries that include the word 'failed' or 'error'. What services generated those entries? Now run 'sudo journalctl -u ssh -n 30' (if SSH is installed) to see recent SSH log entries. Do you see any authentication attempts you did not make?",
+      "answer": "You should see a scrollable list of timestamped log entries. On a machine exposed to the internet with SSH running, it is common to see log entries showing failed login attempts from automated bots scanning for weak passwords. On a local-only VM, you likely see only your own activity. The key observation is that logs are already being generated continuously on your system — you just need to look at them.",
+      "explanation": "This lab builds intuition for what real logs look like and demonstrates that even personal machines generate continuous log data. Seeing real failed login attempts from unknown sources is a concrete illustration of why logging and monitoring matter. This is safe to run on your own machine; journalctl only reads existing logs."
+    },
+    {
+      "id": "ch47-q12",
+      "type": "short",
+      "prompt": "What is alert fatigue and why is it a serious security risk, not just an analyst morale problem?",
+      "answer": "Alert fatigue occurs when analysts receive so many false-positive alerts that they become desensitized and start missing or dismissing real threats buried in the noise. It is a serious security risk because it means real attacks can go uninvestigated despite the detection system firing correctly. High-profile breaches have been traced to alerts that fired but were ignored or closed as false positives by fatigued analysts. The solution requires tuning detection rules to reduce false positives, not simply generating more alerts.",
+      "explanation": "This question tests whether the student understands alert fatigue as a systemic security failure mode rather than just an inconvenience. A good answer connects alert fatigue to missed detections and real-world breach outcomes."
+    }
+  ]
+}

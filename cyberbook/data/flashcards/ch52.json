@@ -1,0 +1,101 @@
+{
+  "chapter": "ch52",
+  "cards": [
+    {
+      "id": "ch52-c01",
+      "front": "What are the three main cloud service models, and what does the customer manage in each?",
+      "back": "IaaS: customer manages OS, applications, and data on rented virtual machines. PaaS: customer manages only application code; provider manages OS and runtime. SaaS: customer manages only configuration and access; provider runs everything.",
+      "tags": ["cloud-models", "iaas", "paas", "saas"]
+    },
+    {
+      "id": "ch52-c02",
+      "front": "What is the shared responsibility model?",
+      "back": "The division of security obligations between cloud provider and customer. The provider secures the physical infrastructure and hypervisor. The customer secures operating systems, applications, data, and access configuration. The split shifts based on service model — IaaS gives customers most responsibility; SaaS gives them least.",
+      "tags": ["shared-responsibility", "cloud-security"]
+    },
+    {
+      "id": "ch52-c03",
+      "front": "In the shared responsibility model, who is responsible for most cloud breaches — the provider or the customer?",
+      "back": "The customer. Breaches almost always result from customer misconfigurations — exposed storage, overly permissive IAM, leaked credentials, missing logging — not from failures in the provider's core infrastructure.",
+      "tags": ["shared-responsibility", "breaches"]
+    },
+    {
+      "id": "ch52-c04",
+      "front": "What is an IAM role in cloud computing?",
+      "back": "An identity with associated permissions that can be assumed by a principal (user, application, or service). Roles enable temporary or service-based access without permanently assigning credentials, making them more flexible and auditable than direct permission assignment.",
+      "tags": ["iam", "roles", "access-control"]
+    },
+    {
+      "id": "ch52-c05",
+      "front": "Why is hardcoding API keys in application code dangerous?",
+      "back": "If the code is ever exposed — in a public repository, a container image, or logs — the credentials are immediately available to attackers. Automated tools scan GitHub continuously for cloud credentials. Use IAM roles/service accounts or secrets management services instead.",
+      "tags": ["credentials", "api-keys", "security"]
+    },
+    {
+      "id": "ch52-c06",
+      "front": "What is a cloud security group?",
+      "back": "A virtual firewall attached to cloud resources (like virtual machines) that controls which network traffic can reach them based on configurable rules. Misconfigured security groups — especially management ports open to all IP addresses — are one of the most common cloud vulnerabilities.",
+      "tags": ["security-groups", "firewall", "networking"]
+    },
+    {
+      "id": "ch52-c07",
+      "front": "What is the Instance Metadata Service (IMDS) and why is it a security target?",
+      "back": "A service accessible from inside a cloud VM at a fixed internal address, providing configuration and temporary IAM credentials. Server-side request forgery (SSRF) attacks can exploit vulnerable web apps to query IMDS and steal those credentials. IMDSv2 mitigates this by requiring session tokens.",
+      "tags": ["imds", "ssrf", "aws"]
+    },
+    {
+      "id": "ch52-c08",
+      "front": "What is cryptojacking?",
+      "back": "Unauthorized use of a victim's cloud resources to mine cryptocurrency. After compromising cloud credentials, attackers spin up large numbers of powerful virtual machines in multiple regions, mining cryptocurrency and leaving the victim with enormous cloud bills.",
+      "tags": ["cryptojacking", "cloud-threats"]
+    },
+    {
+      "id": "ch52-c09",
+      "front": "What is AWS CloudTrail and why is it critical for cloud security?",
+      "back": "CloudTrail logs every API call made in an AWS account — who did what, when, and from where. Without it, there is no audit trail to investigate breaches. It should be enabled in all regions and stored in a separate, protected location attackers cannot easily delete.",
+      "tags": ["cloudtrail", "logging", "aws"]
+    },
+    {
+      "id": "ch52-c10",
+      "front": "What is Cloud Security Posture Management (CSPM)?",
+      "back": "Tools that continuously and automatically scan cloud environments for misconfigurations and policy violations — open storage buckets, overly permissive IAM roles, unencrypted databases, missing logging — and report findings in a prioritized list. Examples: AWS Config, Wiz, Lacework.",
+      "tags": ["cspm", "misconfiguration", "tooling"]
+    },
+    {
+      "id": "ch52-c11",
+      "front": "What is a VPC (Virtual Private Cloud)?",
+      "back": "A logically isolated network environment within a cloud provider's infrastructure. You control IP addressing, subnets, routing, and which VPCs can communicate with each other. VPCs provide network segmentation in the cloud, equivalent to physical network isolation on-premises.",
+      "tags": ["vpc", "networking", "segmentation"]
+    },
+    {
+      "id": "ch52-c12",
+      "front": "What is the difference between provider-managed and customer-managed encryption keys?",
+      "back": "With provider-managed keys, the cloud company holds and manages the encryption keys. With customer-managed keys (via KMS), you supply and control the key material — the provider cannot access your data without your keys. Customer-managed keys are important for highly sensitive data and compliance requirements.",
+      "tags": ["encryption", "kms", "keys"]
+    },
+    {
+      "id": "ch52-c13",
+      "front": "What is the zero trust principle, and why is it well-suited to cloud environments?",
+      "back": "Zero trust says no user or system should be trusted by default, even inside the network. In cloud environments there is no meaningful perimeter — traffic flows between services across shared infrastructure — so every request must be individually authenticated and authorized regardless of source.",
+      "tags": ["zero-trust", "architecture"]
+    },
+    {
+      "id": "ch52-c14",
+      "front": "What is data residency and why does it matter for cloud deployments?",
+      "back": "Data residency is the requirement in some jurisdictions that data about citizens or residents must be stored within national borders. Cloud providers accommodate this through regional architecture — you can restrict services to specific geographic regions to comply with local law.",
+      "tags": ["data-residency", "compliance", "legal"]
+    },
+    {
+      "id": "ch52-c15",
+      "front": "What is lateral movement in a cloud context, and how does it differ from on-premises lateral movement?",
+      "back": "In a cloud environment, lateral movement exploits overly permissive IAM roles rather than network pivoting. A compromised service account with access to a storage bucket containing other credentials allows chaining those permissions into broader compromise — all without moving across the network in a traditional sense.",
+      "tags": ["lateral-movement", "iam", "cloud-attacks"]
+    },
+    {
+      "id": "ch52-c16",
+      "front": "What does AWS GuardDuty do?",
+      "back": "GuardDuty is a threat detection service that monitors CloudTrail logs, VPC flow logs, and DNS query logs for patterns indicating malicious activity — such as credentials used from an unusual geography or a VM communicating with known malicious IPs. It applies machine learning and threat intelligence automatically.",
+      "tags": ["guardduty", "threat-detection", "aws"]
+    }
+  ]
+}

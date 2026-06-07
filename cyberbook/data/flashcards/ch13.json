@@ -1,0 +1,113 @@
+{
+  "chapter": "ch13",
+  "cards": [
+    {
+      "id": "ch13-c01",
+      "front": "What is a subnet and why are networks divided into subnets?",
+      "back": "A subnet is a logically distinct subdivision of an IP network whose devices share the same network prefix and can communicate directly without a router. Networks are divided into subnets to reduce broadcast traffic, improve performance, and create security boundaries that can be enforced by routers and firewalls.",
+      "tags": ["subnet", "network-design"]
+    },
+    {
+      "id": "ch13-c02",
+      "front": "What does a subnet mask do?",
+      "back": "A subnet mask is a 32-bit number paired with an IP address. Its leading ones identify the network bits of the address and its trailing zeros identify the host bits. Applying the mask with a bitwise AND operation extracts the network address (the subnet identifier) from any IP address.",
+      "tags": ["subnet-mask", "bitwise"]
+    },
+    {
+      "id": "ch13-c03",
+      "front": "What is CIDR notation and what does the number after the slash mean?",
+      "back": "CIDR (Classless Inter-Domain Routing) notation writes a network as an IP address followed by a slash and the prefix length — the count of leading one-bits in the subnet mask. For example, one ninety-two dot one sixty-eight dot one dot zero slash twenty-four means the first twenty-four bits are the network portion and the last eight are the host portion.",
+      "tags": ["cidr", "prefix-length"]
+    },
+    {
+      "id": "ch13-c04",
+      "front": "For a slash 24 subnet, how many usable host addresses are there and why?",
+      "back": "A slash twenty-four subnet has eight host bits. Two to the eighth power is two fifty-six total addresses. Subtract two — one for the network address (all host bits zero) and one for the broadcast address (all host bits one) — leaving two hundred fifty-four usable host addresses.",
+      "tags": ["cidr", "subnetting", "calculation"]
+    },
+    {
+      "id": "ch13-c05",
+      "front": "What is the network address of a subnet and what is it used for?",
+      "back": "The network address is the first address in a subnet — formed by setting all host bits to zero. It identifies the subnet itself and is not assigned to any device. For example, in the subnet one ninety-two dot one sixty-eight dot one dot zero slash twenty-four, the network address is one ninety-two dot one sixty-eight dot one dot zero.",
+      "tags": ["network-address", "subnetting"]
+    },
+    {
+      "id": "ch13-c06",
+      "front": "What is the broadcast address of a subnet?",
+      "back": "The broadcast address is the last address in a subnet — formed by setting all host bits to one. Packets sent to the broadcast address are delivered to every device on that subnet. It is not assigned to individual devices.",
+      "tags": ["broadcast", "subnetting"]
+    },
+    {
+      "id": "ch13-c07",
+      "front": "What is longest-prefix matching and why does a router use it?",
+      "back": "Longest-prefix matching is the rule that when a router's table has multiple entries matching a destination address, it chooses the entry with the longest (most specific) prefix. This allows a router to have specific routes for known subnets and a default route for everything else, always using the most precise knowledge available.",
+      "tags": ["routing", "longest-prefix-match"]
+    },
+    {
+      "id": "ch13-c08",
+      "front": "What is a default route and what is its prefix length?",
+      "back": "A default route is a routing table entry with the prefix zero dot zero dot zero dot zero slash zero (prefix length zero). It matches every destination address. It is used as the route of last resort when no more specific route is found. On your home computer, the default route points to the default gateway (your home router).",
+      "tags": ["default-route", "routing"]
+    },
+    {
+      "id": "ch13-c09",
+      "front": "What is a router and what is its fundamental job?",
+      "back": "A router is a device that forwards IP packets between networks. It reads the destination IP address of each arriving packet, consults its routing table to find the best outgoing interface and next-hop router, decrements the TTL, and forwards the packet. Unlike a switch, which operates at the link layer within one network, a router operates at the network layer across networks.",
+      "tags": ["router", "forwarding"]
+    },
+    {
+      "id": "ch13-c10",
+      "front": "What is the difference between static and dynamic routing?",
+      "back": "Static routing uses manually configured routing table entries that never change automatically. It is simple and predictable but does not scale and cannot adapt to failures. Dynamic routing uses routing protocols (like OSPF or BGP) that allow routers to automatically exchange route information and update their tables when the network topology changes.",
+      "tags": ["static-routing", "dynamic-routing"]
+    },
+    {
+      "id": "ch13-c11",
+      "front": "What is BGP and where is it used?",
+      "back": "BGP, the Border Gateway Protocol, is the exterior gateway protocol used between different organizations and ISPs on the public Internet. It is the protocol that allows the thousands of independent networks making up the Internet to share routing information, making it possible for a packet from one country to reach a destination in another.",
+      "tags": ["bgp", "routing-protocols"]
+    },
+    {
+      "id": "ch13-c12",
+      "front": "What is a default gateway and how does your computer use it?",
+      "back": "The default gateway is the IP address of the router on your local subnet to which your computer sends packets destined for other networks. When your OS determines that a destination IP is not on the same subnet, it sends the packet to the default gateway, which then routes it further toward the destination.",
+      "tags": ["default-gateway", "routing"]
+    },
+    {
+      "id": "ch13-c13",
+      "front": "What is a 'hop' in the context of packet routing?",
+      "back": "A hop is each router a packet passes through on its journey from source to destination. Each hop involves the router reading the destination address, consulting its table, decrementing the TTL, and forwarding the packet onward. A typical Internet path spans five to twenty hops.",
+      "tags": ["hop", "routing"]
+    },
+    {
+      "id": "ch13-c14",
+      "front": "What is network segmentation and why is it a security technique?",
+      "back": "Network segmentation is the practice of dividing a network into separate subnets with controlled crossing points (routers and firewalls) between them. It limits an attacker's ability to move laterally — even if they compromise one device, they cannot freely reach devices in other segments without passing through enforced controls.",
+      "tags": ["segmentation", "security"]
+    },
+    {
+      "id": "ch13-c15",
+      "front": "How does a host decide if a destination IP is on the same subnet or a different one?",
+      "back": "The host applies its subnet mask to both its own IP address and the destination IP address using the bitwise AND operation. If the resulting network addresses are the same, the destination is on the same subnet and can be reached directly. If they differ, the packet must go to the default gateway (router).",
+      "tags": ["subnet", "host-routing"]
+    },
+    {
+      "id": "ch13-c16",
+      "front": "What is administrative distance in routing?",
+      "back": "Administrative distance is a number that ranks how trustworthy a routing information source is. Lower values mean higher trust. Directly connected routes have distance zero; static routes typically have distance one; OSPF routes around one hundred ten. When the same destination is learned from multiple sources, the router prefers the source with the lowest administrative distance.",
+      "tags": ["administrative-distance", "routing"]
+    },
+    {
+      "id": "ch13-c17",
+      "front": "What is a slash 30 subnet used for and how many hosts does it support?",
+      "back": "A slash thirty subnet has two host bits, giving four total addresses. After reserving the network address and broadcast address, exactly two usable host addresses remain. This tiny subnet is ideal for point-to-point links between two routers, where you need exactly two addresses.",
+      "tags": ["cidr", "subnetting", "point-to-point"]
+    },
+    {
+      "id": "ch13-c18",
+      "front": "What is SLAAC in IPv6?",
+      "back": "SLAAC stands for Stateless Address Autoconfiguration. It is an IPv6 feature that allows a device to automatically generate its own globally routable address by combining the network prefix advertised by the local router with a unique identifier derived from the device's MAC address or randomly generated. No DHCP server is required.",
+      "tags": ["ipv6", "slaac", "autoconfiguration"]
+    }
+  ]
+}

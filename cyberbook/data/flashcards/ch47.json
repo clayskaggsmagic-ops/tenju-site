@@ -1,0 +1,101 @@
+{
+  "chapter": "ch47",
+  "cards": [
+    {
+      "id": "ch47-c01",
+      "front": "What is a log in the context of computing security?",
+      "back": "A log is a timestamped record of a single event on a system or network — such as a user login, a file access, or a firewall blocking a packet. Logs are the raw material that security investigators use to reconstruct what happened.",
+      "tags": ["logging", "fundamentals"]
+    },
+    {
+      "id": "ch47-c02",
+      "front": "What is dwell time, and why do defenders care about minimizing it?",
+      "back": "Dwell time is the gap between when an attacker first enters a network and when defenders detect them. Shorter dwell time limits the attacker's opportunity to steal data, create back doors, or cause damage. Effective monitoring directly reduces dwell time.",
+      "tags": ["monitoring", "fundamentals"]
+    },
+    {
+      "id": "ch47-c03",
+      "front": "What does SIEM stand for, and what is its core purpose?",
+      "back": "SIEM stands for Security Information and Event Management. Its core purpose is to collect logs from across an organization, normalize them into a common format, and apply correlation rules and analytics to detect patterns that indicate attacks.",
+      "tags": ["SIEM", "tools"]
+    },
+    {
+      "id": "ch47-c04",
+      "front": "What is log normalization, and why is it necessary?",
+      "back": "Normalization is converting log entries from many different vendor formats into a single consistent schema with standard field names (like timestamp, source_ip, username, action). Without it, you cannot search or correlate across different log sources.",
+      "tags": ["SIEM", "normalization"]
+    },
+    {
+      "id": "ch47-c05",
+      "front": "What is correlation in a SIEM, and how does it differ from looking at a single log source?",
+      "back": "Correlation combines log entries from multiple sources to detect patterns that no single source would reveal. For example, correlating failed logins from the firewall with a successful login from the same IP in the authentication log can reveal a brute-force attack that succeeded.",
+      "tags": ["SIEM", "correlation"]
+    },
+    {
+      "id": "ch47-c06",
+      "front": "What is alert fatigue, and what causes it?",
+      "back": "Alert fatigue is the condition where security analysts receive so many false-positive alerts that they become desensitized and start missing real threats. It is caused by poorly tuned detection rules that fire on normal activity too often.",
+      "tags": ["SOC", "alert-fatigue"]
+    },
+    {
+      "id": "ch47-c07",
+      "front": "What is the difference between a true positive and a false positive in security monitoring?",
+      "back": "A true positive is an alert that correctly identifies real malicious activity. A false positive is an alert that fires on normal, benign activity that happened to match the detection rule. A false negative is a real attack the system fails to detect at all.",
+      "tags": ["SOC", "detection"]
+    },
+    {
+      "id": "ch47-c08",
+      "front": "What does SOC stand for, and what is its primary function?",
+      "back": "SOC stands for Security Operations Center. Its primary function is continuously monitoring an organization's security posture, triaging and investigating alerts, and coordinating the initial response when a real incident is detected.",
+      "tags": ["SOC", "fundamentals"]
+    },
+    {
+      "id": "ch47-c09",
+      "front": "What does a Tier 1 SOC analyst do?",
+      "back": "A Tier 1 (L1) analyst monitors the SIEM dashboard, receives incoming alerts, performs initial triage — gathering basic context and deciding whether the alert is a false positive or needs escalation — and documents findings in the ticketing system.",
+      "tags": ["SOC", "roles"]
+    },
+    {
+      "id": "ch47-c10",
+      "front": "What is SOAR, and how does it help SOC analysts?",
+      "back": "SOAR stands for Security Orchestration, Automation, and Response. It is a platform that automates routine analyst tasks (like gathering context for an alert), manages case workflows, and integrates the SIEM with other security tools so analysts can work more efficiently.",
+      "tags": ["SOC", "SOAR", "tools"]
+    },
+    {
+      "id": "ch47-c11",
+      "front": "What is NetFlow data, and what security questions does it answer?",
+      "back": "NetFlow is a network telemetry standard that records metadata about every network conversation — who talked to whom, for how long, and how much data was transferred — without capturing the actual packet contents. It is ideal for detecting data exfiltration and unusual traffic patterns.",
+      "tags": ["logging", "network"]
+    },
+    {
+      "id": "ch47-c12",
+      "front": "Why do sophisticated attackers delete local logs after a compromise, and how do defenders counter this?",
+      "back": "Attackers delete local logs to erase evidence of their activity — a technique called log tampering or anti-forensics. Defenders counter this by shipping logs to a centralized SIEM in real time, so logs are preserved even if the attacker later cleans up the source system.",
+      "tags": ["logging", "log-integrity"]
+    },
+    {
+      "id": "ch47-c13",
+      "front": "What is EDR, and how does it differ from traditional antivirus?",
+      "back": "EDR stands for Endpoint Detection and Response. Unlike traditional antivirus (which mainly detects known malware by signature), EDR records continuous telemetry about every process, file change, and network connection on an endpoint, enabling detection of novel attacks and forensic reconstruction after an incident.",
+      "tags": ["logging", "EDR", "endpoint"]
+    },
+    {
+      "id": "ch47-c14",
+      "front": "What is UEBA, and what problem does it solve that rule-based detection cannot?",
+      "back": "UEBA stands for User and Entity Behavior Analytics. It builds a statistical baseline of normal behavior for each user and system, then alerts on significant deviations. It can detect slow, stealthy attacks that deliberately avoid tripping fixed-threshold rules.",
+      "tags": ["SIEM", "UEBA", "detection"]
+    },
+    {
+      "id": "ch47-c15",
+      "front": "What is an MSSP, and why do smaller organizations use them?",
+      "back": "An MSSP (Managed Security Service Provider) is a third-party company that runs a SOC on behalf of multiple client organizations. Smaller organizations use MSSPs because staffing a 24/7 internal SOC is expensive, and sharing costs across many clients makes professional monitoring affordable.",
+      "tags": ["SOC", "MSSP"]
+    },
+    {
+      "id": "ch47-c16",
+      "front": "What are the three most important categories of events to log first when building a logging program from scratch?",
+      "back": "Authentication events (all logins and failures), privilege use (administrative actions), and changes to security controls (firewall rules, group membership, account creation and deletion). These categories cover the events most relevant to both attackers and investigators.",
+      "tags": ["logging", "strategy"]
+    }
+  ]
+}

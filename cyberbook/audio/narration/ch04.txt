@@ -1,0 +1,216 @@
+Chapter 4. Files, Filesystems, and Permissions.
+
+Every piece of data on a computer lives inside a file, and every file lives inside a filesystem — a carefully designed structure that records not just the data itself but also who owns it, who can read or change it, and when it was last touched. In this chapter we open the hood on filesystems, learn how the operating system organizes storage like a giant branching tree, and discover why the permission system protecting every file is one of the oldest and most important security mechanisms in computing.
+
+Everything Is a File.
+
+Long before you ever touched a computer, someone had already decided how it would organize your data. That decision — and the reasons behind it — shapes every interaction you have with a machine, from opening a document to running a program to accidentally deleting something you shouldn't have. The organizing idea at the center of all of it is the file.
+
+A file is, at its most basic, a named collection of bytes stored on some kind of persistent medium. "Persistent" is the key word: unlike the contents of RAM (which we met in Chapter 2, and which vanish the instant power is cut), a file survives when you close your laptop or reboot your machine. The bytes sit on a hard drive, a solid-state drive, a USB stick, or some other storage device, patiently waiting until someone asks for them again.
+
+But the word "file" already contains an analogy worth unpacking. Think of a physical filing cabinet. Inside are folders, inside the folders are sheets of paper, and each sheet has a label on it. The label is not the document — the document is the paper with words on it. The label is metadata, which means data about data. It tells you the document's name, maybe a date, maybe a category. The actual content is the ink on the paper.
+
+Digital files work the same way. Every file has two components: the content — the actual sequence of bytes — and the metadata — everything the operating system knows about the file beyond its content. Metadata includes the file's name, its size, when it was created, when it was last modified, who owns it, and who is allowed to do what with it. That last piece — the permissions — is where security enters the picture, and we will spend a great deal of this chapter there.
+
+What a Filesystem Actually Does.
+
+If storage were just a giant flat pile of bytes, the operating system would have to remember exactly which bytes on the disk belonged to which file — a bookkeeping nightmare. A filesystem solves that problem by imposing structure on the raw storage device.
+
+Think of a freshly manufactured hard drive as a blank sheet of graph paper. Every tiny square on the paper can hold a small amount of data. The filesystem draws lines on that graph paper, divides it into labeled regions, and creates a directory — not the folder kind yet, the card-catalog kind — that says "file A starts at square 1,024 and is 4,096 squares long; file B starts at square 6,200 and is 512 squares long," and so on.
+
+The most important data structure in a Unix-style filesystem is called the inode, which is short for "index node." Every file and every directory has an inode. Picture it as a small record card filed away in a master card catalog. The inode does NOT contain the filename — that is stored elsewhere. Instead, the inode holds:
+
+The file's type (regular file, directory, symbolic link, device file, and so on)
+The file's size in bytes
+The file's ownership information: which user and which group own the file
+The permission bits — who can read, write, or execute the file
+Timestamps: when the file was created, when its content was last modified, and when its metadata was last changed
+Pointers to the actual blocks of disk storage where the content lives
+
+The filename you see — "resume.pdf" or "app.py" — lives in a directory entry, which is essentially a little table that maps human-readable names to inode numbers. When you open a file by name, the operating system looks up the name in the directory, finds the inode number, reads the inode from the catalog to learn where the data blocks are, and then fetches those blocks. This indirection might seem like extra work, but it enables powerful features — for instance, the same file can be "known by" multiple names in multiple directories, because multiple directory entries can point to the same inode. These are called hard links.
+
+Common real-world filesystems you may encounter include ext4 (the standard Linux filesystem), APFS (Apple's filesystem on modern Macs), NTFS (the standard Windows filesystem), and FAT32 (an older format still widely used on flash drives for compatibility). The names and some details differ, but every modern filesystem solves the same fundamental problems: storing files, tracking metadata, and providing a hierarchical organization.
+
+The Directory Tree: One Root, Many Branches.
+
+Imagine a tree growing upside down. The root is at the top, and branches spread downward and outward. Every modern operating system organizes its files in exactly this shape: a single root at the top, directories branching off from it, and files or more directories hanging from each branch. There is only one root — one single starting point — and every file on the system can be reached by walking down through the tree from that starting point.
+
+On Unix-like systems (Linux, macOS, and the BSDs), the root is represented by a single forward slash, written as just /. On Windows, the root of each drive is written differently — the C drive's root is C:\, the D drive is D:\, and so forth — though modern Windows also supports Unix-style paths in many contexts.
+
+A path is the route you follow from the root down through the tree to reach a particular file or directory. There are two flavors of path, and understanding the difference is essential.
+
+An absolute path starts at the root and describes the entire route. Every absolute path on a Unix system begins with a forward slash. For example, the path /home/alice/documents/resume.pdf tells you to start at the root (/), go into the directory named home, inside that go into alice, inside that go into documents, and finally there you find the file resume.pdf. No matter where you are on the system, that path always points to the same location.
+
+A relative path, by contrast, describes a route starting from wherever you currently are — your current working directory. If you are already inside /home/alice, then the relative path documents/resume.pdf reaches the same file. Relative paths never start with a slash. Two special names appear constantly in relative paths: a single dot, written ., means "the current directory," and two dots, written .., means "the parent directory — one level up." So ../bob/notes.txt from /home/alice would reach /home/bob/notes.txt.
+
+On a typical Linux system, the root directory contains a predictable set of subdirectories, each with a conventional purpose. The /home directory is where user home directories live — each user gets their own subdirectory, like /home/alice or /home/bob. The /etc directory (a name inherited from old Unix, roughly meaning "configuration") holds system-wide configuration files: password databases, network settings, startup scripts. The /bin and /usr/bin directories hold executable programs — the binaries — that are available to all users. The /tmp directory is a scratch space for temporary files; it is usually cleared on reboot. The /var directory holds variable data that changes over time, including log files in /var/log. The /root directory is the home directory for the root user — the system administrator — and is intentionally separate from /home to make it easier to lock down. The /proc and /sys directories are virtual filesystems that expose information about running processes and hardware directly as files, which is a beautiful example of the "everything is a file" philosophy taken seriously.
+
+Ownership: Who Does a File Belong To?.
+
+The operating system ties every file to an owner. On Unix systems, that owner is identified in two ways: by a user account and by a group.
+
+In Chapter 3 we met the idea that an operating system manages multiple users. The user account is a specific person (or, very often, a system service account that acts like a person). The group is a named collection of user accounts — a way of bundling people together so you can grant access to many users at once without listing each one individually.
+
+Think of it like a library. A book might be owned by the library itself, filed under a subject category that certain people have a key to. The user is like the librarian who bought the book. The group is like the department that has collective access to the shelf. Everyone else is the general public.
+
+On any Unix file, the owner is called the user (sometimes abbreviated u), and the collective is called the group (abbreviated g). Everyone who is neither the user owner nor a member of the owning group is lumped together as other (abbreviated o).
+
+The root user, also called the superuser, is special: root can read, write, or execute any file regardless of what the permission bits say. This makes root extremely powerful and also extremely dangerous to use carelessly. We will revisit the root user throughout this book, especially when we discuss privilege escalation in Chapter 42.
+
+Permission Bits: The Guard at the Gate.
+
+With ownership established, the operating system needs a way to say what each category of person is allowed to do with a file. That mechanism is the permission bit.
+
+Three things can be done with a file: you can read its contents, you can write to it (change its contents), and if it is a program or script, you can execute it (run it). These three capabilities are encoded as the letters r (read), w (write), and x (execute).
+
+Each of those three capabilities can be independently set or not set for each of the three categories: user, group, and other. So a file's permissions are described by nine bits arranged in three groups of three:
+
+The first group of three (rwx or some subset) describes what the owning user can do.
+The second group of three describes what members of the owning group can do.
+The third group of three describes what everyone else — "other" — can do.
+
+When a permission is granted, its letter appears. When it is not granted, a dash appears in its place. So you might see something like rw-r--r--. Let me read that to you left to right: r-w-dash, then r-dash-dash, then r-dash-dash. The first triplet rw- means the owner can read and write but not execute. The second triplet r-- means members of the owning group can only read. The third triplet r-- means everyone else can only read too. This is a very common pattern for ordinary data files — the owner can edit them, but everyone else can only look.
+
+Compare that to rwxr-xr-x. Reading left to right: rwx means the owner can read, write, and execute. r-x means the group can read and execute but not write. r-x for others means the same thing. This pattern is typical for a program that everyone on the system can run but only the owner can modify.
+
+What about rwx------? The owner can do everything — read, write, execute — but the three dashes for group and the three dashes for other mean no one else has any access at all. Private scripts or secret configuration files might use this pattern.
+
+Execute permission on a directory has a slightly different meaning than on a file. For a directory, execute (sometimes called "search" permission in this context) means the ability to traverse the directory — to enter it and access things inside. If you remove execute permission from a directory, you block everyone in that category from doing anything inside it, even if the files inside would otherwise be accessible. Read permission on a directory means the ability to list what's inside it. Write permission on a directory means the ability to create, delete, or rename files inside it. This combination explains many surprising behaviors: you can have write permission on a directory but not on a specific file inside, which means you can delete the file from the directory (by modifying the directory's contents) without being able to edit the file's content.
+
+Octal Notation: A Shorthand for Permissions.
+
+Because writing out nine letters every time is tedious, Unix systems have a numerical shorthand for permissions: octal notation. If you have ever seen a permission number like 644 or 755 or chmod 700, this is what it refers to.
+
+The idea is straightforward. Each of the three bits in a triplet corresponds to a power of two: r is worth four (that is, two to the power of two), w is worth two (two to the power of one), and x is worth one (two to the power of zero). You add the values for each bit that is set, producing a single digit from zero to seven for each triplet. Then you combine the three digits.
+
+Walk through an example. The permission rwxr-xr-- breaks into three triplets. The first: r-w-x — all three set — gives four plus two plus one, which is seven. The second: r-dash-x — read and execute but not write — gives four plus zero plus one, which is five. The third: r-dash-dash — read only — gives four plus zero plus zero, which is four. So rwxr-xr-- in octal is 754.
+
+Here are the patterns that come up constantly in practice. The number 644 — translated to letters, that is rw-r--r-- — means the owner can read and write; group and other can only read. This is the default for ordinary text files and documents. The number 755 — translated to rwxr-xr-x — means the owner can read, write, and execute; group and other can read and execute. This is the default for directories and for programs meant to be run by everyone. The number 700 — translated to rwx------ — means only the owner can do anything; everyone else is completely locked out. Private scripts and directories live here. The number 600 — translated to rw------- — means only the owner can read and write; no one else can even look. Private keys and sensitive configuration files commonly use this mode, and we will see exactly why in Chapter 22 when we discuss cryptography.
+
+The chmod, chown, and chgrp Commands.
+
+The permission system would be useless if there were no way to change it. Three command-line tools do most of the work, and we will encounter them properly when we reach Chapter 6 — but let's introduce them now so the concept is complete.
+
+The command chmod — short for "change mode" — changes a file's permission bits. You can use it with octal numbers, as in giving a file the octal permission 755, or with a symbolic notation that lets you say things like "add write permission for the group" or "remove execute permission for others." Only the file's owner (and the root user) can run chmod on a file.
+
+The command chown — short for "change owner" — changes who owns a file. Only root can change a file's owner, which prevents ordinary users from pawning off their files onto someone else. chown can also change the group at the same time.
+
+The command chgrp — short for "change group" — changes only the owning group of a file.
+
+These three tools, combined with a clear mental model of users, groups, and permission bits, give you everything you need to control access to any file on a Unix system.
+
+Special Permission Bits: SUID, SGID, and the Sticky Bit.
+
+Beyond the nine basic permission bits, Unix filesystems have three additional special bits that are worth knowing about — especially because they have security implications that come up again in Chapter 31 and Chapter 42.
+
+The first is called the setuid bit, abbreviated SUID (pronounced "set-uid"). When the setuid bit is set on an executable file, the program runs with the privileges of the file's owner rather than the privileges of the user who launched it. The most famous example is the passwd program, which lets ordinary users change their own passwords. Password data is stored in a file that only root can write to. But when a normal user runs passwd, the program temporarily operates with root's privileges — because root owns the passwd executable and the setuid bit is set — so it can update the password file on the user's behalf. In the long permission string, the setuid bit replaces the execute bit in the user triplet with an s: you see rwsr-xr-x instead of rwxr-xr-x.
+
+The setgid bit works similarly but for the group. When set on an executable, the program runs with the privileges of the owning group rather than the caller's group. When set on a directory, new files created inside that directory automatically inherit the directory's group rather than the creator's primary group — a useful feature for shared workspaces.
+
+The sticky bit, when set on a directory, means that only a file's owner (or root) can delete or rename that file, even if other users have write permission on the directory. The classic example is /tmp: everyone can create files there (directory has write permission for all), but you cannot delete another user's temporary files because of the sticky bit. In the long listing, the sticky bit shows as a t in the other execute position, replacing the x.
+
+These special bits are a double-edged sword. They solve real problems — like allowing ordinary users to change their passwords — but they also create attack surface. A SUID program with a bug could allow an attacker to run arbitrary code with elevated privileges. We explore exactly how that works in Chapter 42.
+
+File Types Beyond the Ordinary.
+
+Not everything in the filesystem tree is a regular file or a plain directory. Unix systems support several other file types, and knowing what they are prevents confusion when you encounter them.
+
+A symbolic link, sometimes called a symlink or soft link, is a file that is essentially a pointer to another file. Think of it as a shortcut or an alias. The symlink itself stores just a path — when you access the symlink, the operating system transparently redirects you to the target. Symlinks are incredibly common for managing software versions, organizing directory trees, and providing stable names for things that might move. Unlike hard links, a symlink can point to a directory, and it can point across filesystem boundaries.
+
+A device file represents a hardware device — a disk drive, a keyboard, a network interface — as if it were a file. On Linux, all device files live in /dev. The "everything is a file" philosophy means that a program can send data to a printer by writing to its device file, exactly as if it were writing to a regular file on disk. There are two kinds: block devices (which transfer data in large chunks, like a hard drive) and character devices (which transfer data one byte at a time, like a keyboard).
+
+A named pipe (also called a FIFO — first in, first out) is a file that exists in the filesystem but whose "contents" are actually data flowing between two running processes. One process writes to the pipe; another reads from it. We will return to this concept in Chapter 5 when we discuss how processes communicate.
+
+A socket file is similar to a named pipe but supports more complex communication, including bidirectional and network-style exchanges. When we reach Chapter 14 and discuss the TCP transport layer, we will meet sockets in their networked form; the filesystem socket is their local-machine counterpart.
+
+How Windows Does It Differently.
+
+Everything we have discussed so far has been colored by the Unix tradition. Windows has its own filesystem — primarily NTFS, the New Technology File System — and its own access-control model, which is quite different in structure but solves the same fundamental problems.
+
+NTFS uses a concept called ACLs — Access Control Lists, pronounced "ackles" — to manage permissions. Instead of the simple three-by-three grid of Unix permissions, an ACL is a list of entries, where each entry specifies a user or a group and a detailed set of permissions: read, write, execute, list directory contents, traverse folders, take ownership, and many others. This is more granular than Unix permissions but also more complex to reason about.
+
+Windows also has a notion of ownership and a powerful administrator account analogous to Unix's root, though it behaves somewhat differently with respect to UAC — User Account Control — the feature that prompts you "Do you want to allow this app to make changes to your device?" UAC is an attempt to limit the damage done by accidentally running software with administrative privileges, a theme we will return to throughout Part IV.
+
+The important takeaway is that both systems have the same core model: files are owned by identities, and rules control what those identities can do. The implementation details differ, but the security reasoning is identical.
+
+Why File Permissions Are a Security Foundation.
+
+You might be wondering why an entire chapter is devoted to what sounds like bookkeeping. The answer is that file permissions are one of the oldest and most powerful security mechanisms in modern computing, and almost everything we discuss in Parts IV and V will reference them directly or indirectly.
+
+Consider malware. One of the first things malicious software tries to do when it lands on a system is read sensitive files (like stored passwords, configuration files, or private keys) and write to system directories (like /bin or C:\Windows\System32) to persist between reboots. A well-configured permission system makes this significantly harder. If your SSH private key (which we will discuss in Chapter 23) has permissions 600, only you can read it — a program running as a different user cannot steal it. If /usr/bin is not writable by ordinary users, a piece of malware running as a normal user cannot replace the ls command with a backdoored version.
+
+Consider web servers. A web server process typically runs as a special service account — not root, not your personal user account — with very limited permissions. That service account should be able to read the web content it needs to serve, but nothing else. If the web server is compromised by an attacker exploiting a vulnerability in the server software (which we discuss in Chapter 30), the damage is contained: the attacker's code runs as the limited service account and cannot read your private files, cannot write to system directories, and cannot easily escalate to root. This principle — limiting what any one account can do to the minimum necessary for its job — is called the principle of least privilege, and it is one of the most important ideas in all of security. We will encounter it constantly.
+
+Consider log files. Logs record what happened on a system and are essential for detecting intrusions and investigating incidents (Chapter 47 goes deep on this). If log files are writable by non-root users, an attacker who gains access to those accounts can delete or modify logs to cover their tracks. Proper permissions prevent that.
+
+The permission system is not perfect — special bits like SUID create risk, symlinks can be exploited for directory traversal attacks, and misconfigured permissions are one of the most common vulnerabilities found in security audits. But it is a solid, tested foundation, and understanding it gives you the mental model to reason about why security controls are set the way they are.
+
+Practical Visibility: Looking at Files and Their Metadata.
+
+Even before we get to the command-line chapter (Chapter 6), let us talk about what the metadata looks like when you inspect it. On a Unix system, the command ls with the -l flag — the lowercase letter "l" for "long" — displays a detailed listing. Each line in that listing shows, from left to right: the permission string (ten characters total: one for file type, then three triplets), the number of hard links to the inode, the owner's username, the owning group's name, the file size in bytes, the timestamp of last modification, and finally the filename.
+
+Reading a sample line from left to right, a typical entry might look like this: a dash for regular file type, then rw-r--r--, then the number two, then the username alice, then the group name staff, then the size in bytes, then a date and time, then the filename. Translating that: it is an ordinary file, alice can read and write it, members of the staff group can only read it, everyone else can only read it, there are two directory entries pointing to the same inode (a hard link), and alice owns it.
+
+The command stat goes even further, showing you the inode number, all three timestamps, the raw numerical mode, and more. If you want to see the full picture of a file's metadata, stat is your friend.
+
+Files, Filesystems, and the Security Mindset.
+
+Every time you interact with a file — opening it, saving it, deleting it, running it — the operating system is silently consulting the permission bits and ownership records we have described in this chapter. It happens so fast and so seamlessly that most people never think about it. But every security professional must think about it constantly.
+
+When you audit a system for weaknesses, you look for files that are owned by root but writable by ordinary users (dangerous). You look for SUID executables that should not have the setuid bit (potential privilege escalation). You look for world-writable directories in sensitive locations (information leakage and tampering risk). You look for configuration files that contain secrets but have permissions that allow others to read them (credential theft). These are not exotic hacker tricks — they are the basic hygiene of filesystem security, and they flow directly from the concepts in this chapter.
+
+One more thought before the recap: remember that a filesystem is ultimately a data structure sitting on a physical device, and like any data structure, it can be corrupted, manipulated, or forensically examined. Digital forensics investigators (Chapter 48) can often recover deleted files because "deleting" a file in most filesystems merely removes the directory entry and marks the inode as available — the actual data blocks are not zeroed out immediately. The data persists until something else overwrites those blocks. This is both a forensic opportunity for investigators and a privacy concern for users who believe their deleted files are truly gone.
+
+Files are everywhere. Filesystems organize them. Permissions control access to them. This chapter is the foundation on which all of that rests.
+
+Key Terms.
+
+File — A named, persistent collection of bytes stored on a storage device, consisting of both content and metadata.
+
+Metadata — Data about a file that the operating system stores separately from the file's content, including name, size, timestamps, ownership, and permissions.
+
+Filesystem — The software layer that imposes structure on raw storage, organizing data into files and directories and tracking metadata for each.
+
+Inode — The data structure in Unix filesystems that stores a file's metadata and pointers to its content blocks, but not its name.
+
+Path — A string that describes the location of a file or directory in the directory tree, either as an absolute path (starting from the root) or a relative path (starting from the current working directory).
+
+Absolute path — A path that begins at the root of the filesystem and fully specifies a file's location, such as /home/alice/resume.pdf.
+
+Relative path — A path that begins from the current working directory and navigates from there, such as documents/resume.pdf.
+
+Directory — A special file that contains a mapping from filenames to inode numbers, serving as a folder in the filesystem tree.
+
+Permission bits — Nine binary flags on each Unix file, organized as three groups of three (for user, group, and other) that independently grant or deny read, write, and execute access.
+
+Owner (user) — The user account assigned as the file's owner; the first triplet of permission bits applies to this account.
+
+Group — A named collection of user accounts; the second triplet of permission bits applies to members of the file's owning group.
+
+Other — Any user who is neither the file's owner nor a member of its owning group; the third triplet of permission bits applies to everyone else.
+
+Octal notation — A numerical shorthand for permission bits in which each triplet (r, w, x) is represented as a single digit from 0 to 7.
+
+Symbolic link (symlink) — A file that acts as a pointer to another file or directory, transparently redirecting access.
+
+Setuid (SUID) — A special permission bit that causes an executable to run with the privileges of the file's owner rather than the user who launches it.
+
+Sticky bit — A special permission bit on a directory that restricts deletion and renaming of files within it to only the file's owner or root.
+
+Principle of least privilege — The security principle that any user, process, or system component should be given only the minimum permissions necessary to perform its job.
+
+ACL (Access Control List) — The Windows (and optionally Linux) permission model in which a file carries a list of specific user/group entries with detailed per-entry access rights.
+
+Hard link — A directory entry that points to the same inode as another directory entry, giving one file multiple names.
+
+Recap.
+
+In this chapter we started from the ground up and built a complete picture of how a computer organizes and protects data on disk.
+
+A file is not just the content you type or the photo you snap — it is a bundle of content plus metadata: name, size, timestamps, owner, and permissions. The filesystem is the software that imposes order on raw storage, organizing everything into a branching tree rooted at a single starting point. Every file in that tree has an inode — a behind-the-scenes record card — that tracks the file's metadata and points to where its actual bytes live.
+
+Ownership ties every file to a user and a group. Permission bits — nine flags organized as three triplets — specify what the owner, the group members, and everyone else can do: read the content, write to it, or execute it as a program. Directories use these same bits, where execute means "enter and traverse." Special bits like SUID extend this system to allow programs to temporarily borrow elevated privileges — a powerful but risky feature.
+
+We learned octal notation, the numerical shorthand that lets you write 755 instead of rwxr-xr-x, and we connected all of it to security: the principle of least privilege, the danger of misconfigured SUID programs, the value of restricting log file permissions, and the reason private keys should always be mode 600.
+
+Whether you are securing a server, investigating a breach, or just trying to understand why a command refused to run, the ideas in this chapter will be at the heart of the explanation. Files, filesystems, and permissions are the bedrock.

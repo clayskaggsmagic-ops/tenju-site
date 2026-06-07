@@ -1,0 +1,113 @@
+{
+  "chapter": "ch17",
+  "cards": [
+    {
+      "id": "ch17-c01",
+      "front": "What does HTTP stand for and what is it used for?",
+      "back": "HTTP stands for HyperText Transfer Protocol. It is the application-layer protocol that browsers and servers use to communicate — defining how to request resources (pages, images, data) and how to respond with the content and metadata.",
+      "tags": ["http", "basics", "web"]
+    },
+    {
+      "id": "ch17-c02",
+      "front": "What are the five main parts of a URL? Give an example of each.",
+      "back": "Scheme (https — which protocol), host (www.example.com — the server's domain name), port (:443 — optional, defaults to 80/443), path (/articles/intro — the specific resource location), and query string (?page=2 — extra parameters as key=value pairs). An optional fragment (#section-3) identifies an in-page anchor but is never sent to the server.",
+      "tags": ["url", "http", "web"]
+    },
+    {
+      "id": "ch17-c03",
+      "front": "What is the difference between an HTTP GET and a POST request?",
+      "back": "GET retrieves a resource without causing side effects — safe to bookmark, repeat, and cache. POST submits data to the server and typically causes a state change (creating a record, logging in, processing a payment). Mixing them up is a security risk: actions on GET endpoints can be triggered by a simple link, enabling CSRF attacks.",
+      "tags": ["http", "methods", "get", "post"]
+    },
+    {
+      "id": "ch17-c04",
+      "front": "What does the HTTP status code 200 mean? 301? 401? 403? 404? 500?",
+      "back": "200 OK — request succeeded. 301 Moved Permanently — resource has a new URL forever. 401 Unauthorized — authentication required (not logged in). 403 Forbidden — authenticated but not allowed. 404 Not Found — resource does not exist. 500 Internal Server Error — the server broke.",
+      "tags": ["http", "status-codes", "web"]
+    },
+    {
+      "id": "ch17-c05",
+      "front": "What is the HTTP Host header and why is it required in HTTP/1.1?",
+      "back": "The Host header specifies the domain name of the server being requested (e.g., 'Host: www.example.com'). It is required because one server can host many websites at the same IP address (virtual hosting). Without the Host header, the server would not know which site to serve.",
+      "tags": ["http", "headers", "virtual-hosting"]
+    },
+    {
+      "id": "ch17-c06",
+      "front": "What is an HTTP cookie and what problem does it solve?",
+      "back": "A cookie is a small piece of data the server asks the browser to store (via Set-Cookie response header) and send back on future requests to the same site (via Cookie request header). It solves the statelessness of HTTP by letting the server identify returning users and maintain sessions across requests.",
+      "tags": ["http", "cookies", "sessions", "web"]
+    },
+    {
+      "id": "ch17-c07",
+      "front": "What does the HttpOnly cookie attribute do and why is it important?",
+      "back": "HttpOnly prevents JavaScript running on the page from accessing the cookie via 'document.cookie'. This is critical for session cookies: if an attacker injects malicious JavaScript (XSS), they cannot read HttpOnly cookies. The cookie is still sent automatically by the browser in HTTP requests — it is simply invisible to JavaScript.",
+      "tags": ["cookies", "security", "httponly", "xss"]
+    },
+    {
+      "id": "ch17-c08",
+      "front": "What does the Secure cookie attribute do?",
+      "back": "The Secure attribute instructs the browser to only send the cookie over HTTPS connections, never over plain HTTP. This prevents the cookie from being intercepted by a network observer who is eavesdropping on unencrypted traffic.",
+      "tags": ["cookies", "security", "https"]
+    },
+    {
+      "id": "ch17-c09",
+      "front": "What does the SameSite cookie attribute protect against, and what does SameSite=Lax mean?",
+      "back": "SameSite protects against CSRF (Cross-Site Request Forgery) by restricting when the browser sends cookies on cross-site requests. SameSite=Lax means the cookie is sent on top-level navigations (following a link to the site) but not on cross-site subresource requests like form POSTs from another site.",
+      "tags": ["cookies", "security", "samesite", "csrf"]
+    },
+    {
+      "id": "ch17-c10",
+      "front": "What is HTTP head-of-line blocking and which HTTP version introduced multiplexing to address it?",
+      "back": "Head-of-line blocking in HTTP/1.1 occurs when responses must arrive in the same order as requests — a slow response blocks all subsequent ones in the queue. HTTP/2 introduced multiplexing: multiple requests are broken into frames and interleaved on a single connection, allowing responses to arrive in any order without blocking each other.",
+      "tags": ["http2", "multiplexing", "performance"]
+    },
+    {
+      "id": "ch17-c11",
+      "front": "What is HTTP/3 and why was it created?",
+      "back": "HTTP/3 is the newest HTTP version, running on QUIC (Quick UDP Internet Connections) over UDP instead of TCP. It was created because even HTTP/2's multiplexing still ran over TCP, meaning a single lost TCP packet stalled all streams. QUIC implements per-stream reliability so a lost packet only blocks its own stream. QUIC also combines the transport and TLS handshake into fewer round trips.",
+      "tags": ["http3", "quic", "performance", "udp"]
+    },
+    {
+      "id": "ch17-c12",
+      "front": "What is a REST API and how does it use HTTP methods?",
+      "back": "A REST API maps HTTP methods to operations on data resources: GET retrieves a resource, POST creates one, PUT replaces one, PATCH updates fields, DELETE removes one. Paths identify resources (e.g., /api/users/42). Responses are typically JSON. REST is the dominant pattern for web service and mobile app backends.",
+      "tags": ["rest", "api", "http", "json"]
+    },
+    {
+      "id": "ch17-c13",
+      "front": "What is the Content-Security-Policy (CSP) header and what attack does it mitigate?",
+      "back": "CSP is an HTTP response header that tells the browser which sources of scripts, styles, images, and other content are allowed. It mitigates cross-site scripting (XSS) attacks: even if an attacker injects malicious JavaScript, the browser refuses to execute it if it comes from an origin not listed in the CSP.",
+      "tags": ["csp", "security", "headers", "xss"]
+    },
+    {
+      "id": "ch17-c14",
+      "front": "What is HSTS (HTTP Strict Transport Security) and what does it prevent?",
+      "back": "HSTS is a response header ('Strict-Transport-Security') that instructs the browser to use only HTTPS for a site for a specified duration. It prevents SSL stripping attacks — where an attacker downgrades an HTTPS connection to HTTP — by making the browser refuse to make plain HTTP requests to the domain at all.",
+      "tags": ["hsts", "https", "security", "headers"]
+    },
+    {
+      "id": "ch17-c15",
+      "front": "What is session hijacking?",
+      "back": "Session hijacking is an attack where an attacker steals a user's session cookie (via network interception, XSS, or other means) and uses it to impersonate that user to the server. Because the server authenticates by the cookie value, not by verifying the user's identity on each request, the attacker has full access to the victim's account.",
+      "tags": ["sessions", "security", "cookies", "hijacking"]
+    },
+    {
+      "id": "ch17-c16",
+      "front": "What does HTTPS provide and what does it NOT guarantee?",
+      "back": "HTTPS encrypts the HTTP traffic between browser and server (confidentiality) and verifies the server's identity via its certificate (authentication). It does NOT guarantee the website is legitimate, trustworthy, or safe — phishing sites routinely obtain valid certificates. A padlock means the connection is encrypted, not that the destination is honest.",
+      "tags": ["https", "tls", "security", "certificates"]
+    },
+    {
+      "id": "ch17-c17",
+      "front": "What is virtual hosting and how does the HTTP Host header enable it?",
+      "back": "Virtual hosting lets a single web server (one IP address) serve many different websites. When a request arrives, the server reads the Host header to determine which site the client wants. Without this, a server could only serve one domain per IP address.",
+      "tags": ["http", "headers", "virtual-hosting", "networking"]
+    },
+    {
+      "id": "ch17-c18",
+      "front": "What is the difference between a 401 and a 403 HTTP status code?",
+      "back": "401 Unauthorized means the request requires authentication — the user is not logged in (despite the misleading name). 403 Forbidden means the server understood the request, the user may be authenticated, but they do not have permission to access the resource. In security terms: 401 = 'who are you?', 403 = 'I know who you are, and you can't do that.'",
+      "tags": ["http", "status-codes", "authorization", "authentication"]
+    }
+  ]
+}

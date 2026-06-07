@@ -1,0 +1,137 @@
+{
+  "chapter": "ch10",
+  "questions": [
+    {
+      "id": "ch10-q01",
+      "type": "mcq",
+      "prompt": "At which OSI layer do routers primarily operate?",
+      "choices": [
+        "Layer 2 — Data Link",
+        "Layer 3 — Network",
+        "Layer 4 — Transport",
+        "Layer 7 — Application"
+      ],
+      "answer": 1,
+      "explanation": "Routers operate at Layer 3, the Network Layer. They read IP headers (a Layer 3 header) to determine where to forward packets. Switches operate at Layer 2 (Data Link), using MAC addresses. Layer 4 devices deal with TCP/UDP ports. Layer 7 devices handle application protocols."
+    },
+    {
+      "id": "ch10-q02",
+      "type": "mcq",
+      "prompt": "What is the correct name for the unit of data (PDU) at the Data Link Layer (Layer 2)?",
+      "choices": [
+        "Bit",
+        "Packet",
+        "Frame",
+        "Segment"
+      ],
+      "answer": 2,
+      "explanation": "A frame is the Layer 2 PDU. Bits are the Layer 1 PDU. Packets are Layer 3. Segments are the TCP Layer 4 PDU. Using these terms correctly is important: when you say 'the frame was dropped,' you signal you are talking about a Layer 2 event."
+    },
+    {
+      "id": "ch10-q03",
+      "type": "mcq",
+      "prompt": "A network analyst says: 'The attacker performed a MAC address spoofing attack.' At which OSI layer did this attack occur?",
+      "choices": [
+        "Layer 1 — Physical",
+        "Layer 2 — Data Link",
+        "Layer 3 — Network",
+        "Layer 4 — Transport"
+      ],
+      "answer": 1,
+      "explanation": "MAC addresses are Layer 2 (Data Link Layer) identifiers. An attack that forges or spoofs a MAC address operates at Layer 2. A Layer 3 device like a router would not see this attack because it only examines IP headers."
+    },
+    {
+      "id": "ch10-q04",
+      "type": "mcq",
+      "prompt": "During encapsulation, in what order are headers added as data moves down the OSI stack?",
+      "choices": [
+        "Physical → Data Link → Network → Transport",
+        "Application → Presentation → Session → Transport → Network → Data Link → Physical",
+        "Physical → Data Link → Network → Transport → Application",
+        "Transport → Network → Data Link → Application"
+      ],
+      "answer": 1,
+      "explanation": "Encapsulation goes from top to bottom: data starts at the Application Layer (7) and moves down, with each layer adding its header before handing the data to the layer below. By the time it reaches the Physical Layer, headers from all layers above have been added. The Physical Layer then converts the whole frame into signals."
+    },
+    {
+      "id": "ch10-q05",
+      "type": "mcq",
+      "prompt": "Which OSI layer is responsible for assigning IP addresses and routing packets between networks?",
+      "choices": [
+        "Layer 2 — Data Link",
+        "Layer 3 — Network",
+        "Layer 4 — Transport",
+        "Layer 5 — Session"
+      ],
+      "answer": 1,
+      "explanation": "The Network Layer (Layer 3) handles IP addressing and routing. MAC addresses (Layer 2) only work within a local network. Port numbers are a Layer 4 concept. Session management is Layer 5."
+    },
+    {
+      "id": "ch10-q06",
+      "type": "mcq",
+      "prompt": "The TCP/IP model's 'Application Layer' maps to which OSI layers?",
+      "choices": [
+        "OSI Layer 7 only",
+        "OSI Layers 6 and 7",
+        "OSI Layers 5, 6, and 7",
+        "OSI Layers 4, 5, 6, and 7"
+      ],
+      "answer": 2,
+      "explanation": "In the TCP/IP model, the Application Layer combines OSI Layers 5 (Session), 6 (Presentation), and 7 (Application). Real application protocols handle session management and data formatting themselves, so there was no need to separate them into distinct modules as the OSI model conceptually does."
+    },
+    {
+      "id": "ch10-q07",
+      "type": "short",
+      "prompt": "Explain what happens to the MAC address header of a packet as it travels from your laptop through multiple routers to reach a server on the other side of the Internet. What stays the same, and what changes at each hop?",
+      "answer": "The MAC address header changes at every router hop. Each router strips the incoming frame's Layer 2 header and creates a new frame with its own MAC address as the source and the next-hop router's MAC address as the destination. MAC addresses are local — they only have meaning within a single network segment. In contrast, the IP header (Layer 3) stays unchanged across the entire journey — the source IP is always your laptop's address and the destination IP is always the server's address.",
+      "explanation": "A strong answer clearly distinguishes Layer 2 (local, changes at each hop) from Layer 3 (global, constant end-to-end). This distinction is fundamental to understanding routing and is the reason both addressing systems are needed."
+    },
+    {
+      "id": "ch10-q08",
+      "type": "short",
+      "prompt": "A company deploys a firewall that only inspects IP addresses and TCP/UDP port numbers. A web application SQL injection attack is carried out against their database through this firewall. Why didn't the firewall stop the attack?",
+      "answer": "SQL injection is an attack embedded in the HTTP request body — a Layer 7 (Application Layer) payload. A firewall that only inspects IP addresses (Layer 3) and port numbers (Layer 4) cannot see or analyze the content of the HTTP request. The SQL injection commands are inside the payload, which the firewall ignores. Stopping this attack requires a Layer 7 device — specifically a web application firewall (WAF) that inspects the actual HTTP content.",
+      "explanation": "This question tests whether students understand that different attacks operate at different layers and that defenses must operate at the same layer as the attack to be effective. A good answer names the specific layers involved."
+    },
+    {
+      "id": "ch10-q09",
+      "type": "mcq",
+      "prompt": "What is the primary benefit of layering in network design?",
+      "choices": [
+        "It makes every layer responsible for encryption",
+        "It ensures all layers share the same hardware",
+        "It allows each layer to be designed, built, and changed independently without affecting the others",
+        "It reduces the total number of protocols needed"
+      ],
+      "answer": 2,
+      "explanation": "Layering allows each layer to be designed and implemented independently. Engineers working on the Physical Layer do not need to understand HTTP. Engineers updating the Application Layer do not need to understand Ethernet framing. This modularity is the main engineering benefit. Layering does not require encryption everywhere (A), shared hardware (B), or reduce the number of protocols (D) — in fact, layering enables more protocols to exist cleanly."
+    },
+    {
+      "id": "ch10-q10",
+      "type": "mcq",
+      "prompt": "HTTPS (secure web browsing) uses TLS encryption. A router on the path between a client and a server sees this HTTPS traffic. What can the router read?",
+      "choices": [
+        "Everything, because routers can decrypt TLS",
+        "Nothing at all — an encrypted packet is invisible to routers",
+        "The Layer 3 IP header and Layer 4 TCP header, but not the encrypted Application Layer payload",
+        "Only the Application Layer payload, because headers are unencrypted by TLS"
+      ],
+      "answer": 2,
+      "explanation": "TLS encrypts the Application Layer (Layer 7) payload, not the IP or TCP headers. Routers need to read IP headers (Layer 3) to forward packets and need TCP headers (Layer 4) to manage connections. So the router can see source/destination IP, source/destination port, and TCP control flags — but cannot read the encrypted HTTP content inside. This is both a privacy feature and a challenge for network-based security monitoring."
+    },
+    {
+      "id": "ch10-q11",
+      "type": "short",
+      "prompt": "Walk through the encapsulation process for an HTTP GET request leaving your laptop. Name each layer, what it adds, and the name of the resulting PDU at each stage.",
+      "answer": "1) Application Layer (Layer 7): your browser creates an HTTP GET request — the data/message. 2) Transport Layer (Layer 4): TCP wraps it with a TCP header containing source port, destination port (80 or 443), and sequence number — creating a segment. 3) Network Layer (Layer 3): IP wraps the segment with an IP header containing your IP address and the server's IP address — creating a packet. 4) Data Link Layer (Layer 2): Ethernet wraps the packet with a frame header (source MAC: your laptop, destination MAC: your router) and an error-check trailer — creating a frame. 5) Physical Layer (Layer 1): the frame is converted to bits and then to electrical/radio signals for transmission.",
+      "explanation": "A complete answer names all five relevant layers, what each adds (the specific header content or function), and the correct PDU name at each stage. This is a foundational exercise for understanding encapsulation."
+    },
+    {
+      "id": "ch10-q12",
+      "type": "lab",
+      "prompt": "Open a terminal on your own computer and run the command: 'curl -v http://example.com' (on Windows you may need to install curl or use PowerShell's Invoke-WebRequest). Look at the output carefully. You will see lines beginning with '>' showing the HTTP request headers your machine sent and lines beginning with '<' showing the HTTP response headers the server sent back. These are Layer 7 (Application Layer) events. Notice the 'Connected to' line showing the IP address — that is the Layer 3 address. Can you see the TCP port number shown? That is Layer 4. Describe in your own words what you observe at each of these three layers.",
+      "answer": "You should see: (1) Layer 3 — the IP address of example.com that curl connected to (such as 93.184.216.34). (2) Layer 4 — the TCP port number (port 80 for HTTP). (3) Layer 7 — the HTTP headers in the request (GET / HTTP/1.1, Host: example.com, etc.) and the response headers (HTTP/1.1 200 OK, Content-Type, etc.).",
+      "explanation": "This exercise connects the abstract layer model to an observable real-world tool. Curl's verbose output is one of the best ways for beginners to see Layer 7 events without any special software. Layers 1 and 2 are not directly visible here because they are handled transparently by the OS and hardware — which is itself a useful observation about abstraction."
+    }
+  ]
+}

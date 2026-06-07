@@ -1,0 +1,112 @@
+{
+  "title": "The Ground Up: A Field Manual for Networks & Cybersecurity",
+  "subtitle": "From how a computer thinks to how networks are attacked and defended",
+  "author": "Generated for Clay",
+  "version": "1.0",
+  "audience": "Curious beginner with a light software background. Assumes nothing about networking or security.",
+  "parts": [
+    {
+      "id": "part-1",
+      "title": "Part I — How Computers and the Internet Actually Work",
+      "blurb": "The bedrock. Before you can understand security you have to understand the machine: bits, the CPU, the operating system, files, processes, and the command line.",
+      "chapters": [
+        { "id": "ch01", "num": 1, "title": "What This Book Is, and How to Use It", "file": "chapters/ch01.md" },
+        { "id": "ch02", "num": 2, "title": "Inside the Machine: Bits, Bytes, the CPU, and Memory", "file": "chapters/ch02.md" },
+        { "id": "ch03", "num": 3, "title": "The Operating System: The Software That Runs Everything", "file": "chapters/ch03.md" },
+        { "id": "ch04", "num": 4, "title": "Files, Filesystems, and Permissions", "file": "chapters/ch04.md" },
+        { "id": "ch05", "num": 5, "title": "Processes, Programs, and How Memory Is Used", "file": "chapters/ch05.md" },
+        { "id": "ch06", "num": 6, "title": "The Command Line: Talking to Computers Directly", "file": "chapters/ch06.md" },
+        { "id": "ch07", "num": 7, "title": "Number Systems and Encoding: Binary, Hex, ASCII, Unicode", "file": "chapters/ch07.md" },
+        { "id": "ch08", "num": 8, "title": "Programs, Compilers, and What 'Running Code' Means", "file": "chapters/ch08.md" }
+      ]
+    },
+    {
+      "id": "part-2",
+      "title": "Part II — Networking From the Ground Up",
+      "blurb": "How two machines across the world exchange a message. Layer by layer, from the cable to the web page, plus the physical and political reality of the global Internet.",
+      "chapters": [
+        { "id": "ch09", "num": 9, "title": "What Is a Network? The Big Picture", "file": "chapters/ch09.md" },
+        { "id": "ch10", "num": 10, "title": "Layered Thinking: The OSI and TCP/IP Models", "file": "chapters/ch10.md" },
+        { "id": "ch11", "num": 11, "title": "The Physical and Link Layers: Cables, Wi-Fi, Switches, and MAC Addresses", "file": "chapters/ch11.md" },
+        { "id": "ch12", "num": 12, "title": "The Internet Protocol: Addressing the Whole World", "file": "chapters/ch12.md" },
+        { "id": "ch13", "num": 13, "title": "Subnets, CIDR, and Routing: How Packets Find Their Way", "file": "chapters/ch13.md" },
+        { "id": "ch14", "num": 14, "title": "TCP and UDP: The Transport Layer", "file": "chapters/ch14.md" },
+        { "id": "ch15", "num": 15, "title": "The Domain Name System: The Internet's Phone Book", "file": "chapters/ch15.md" },
+        { "id": "ch16", "num": 16, "title": "Your Home Network: DHCP, NAT, Routers, and Ports", "file": "chapters/ch16.md" },
+        { "id": "ch17", "num": 17, "title": "HTTP and the Web: How Web Pages Travel", "file": "chapters/ch17.md" },
+        { "id": "ch18", "num": 18, "title": "TLS/SSL: How Traffic Gets Encrypted on the Wire", "file": "chapters/ch18.md" },
+        { "id": "ch19", "num": 19, "title": "Email and Other Application Protocols", "file": "chapters/ch19.md" },
+        { "id": "ch20", "num": 20, "title": "The Physical Internet: ISPs, Backbones, Submarine Cables, and BGP", "file": "chapters/ch20.md" }
+      ]
+    },
+    {
+      "id": "part-3",
+      "title": "Part III — Security Fundamentals",
+      "blurb": "The core ideas that everything else in security is built on: what we are protecting, the mathematics of secrecy, and how we prove who someone is and what they're allowed to do.",
+      "chapters": [
+        { "id": "ch21", "num": 21, "title": "What Security Actually Means: CIA, Threats, Risk, and Trust", "file": "chapters/ch21.md" },
+        { "id": "ch22", "num": 22, "title": "Cryptography I: Secrecy, Symmetric Encryption, and Hashing", "file": "chapters/ch22.md" },
+        { "id": "ch23", "num": 23, "title": "Cryptography II: Public Keys, Signatures, and PKI", "file": "chapters/ch23.md" },
+        { "id": "ch24", "num": 24, "title": "Authentication: Passwords, Hashes, Tokens, and MFA", "file": "chapters/ch24.md" },
+        { "id": "ch25", "num": 25, "title": "Authorization and Access Control", "file": "chapters/ch25.md" },
+        { "id": "ch26", "num": 26, "title": "Identity, Certificates, and the Web of Trust", "file": "chapters/ch26.md" },
+        { "id": "ch27", "num": 27, "title": "Security Principles and Mental Models", "file": "chapters/ch27.md" }
+      ]
+    },
+    {
+      "id": "part-4",
+      "title": "Part IV — Systems, Software, and Where Weaknesses Come From",
+      "blurb": "Vulnerabilities are not magic. They come from how software is built, how memory works, and how humans behave. This part is the bridge from theory to the scary stuff.",
+      "chapters": [
+        { "id": "ch28", "num": 28, "title": "How Software Gets Built and Where Bugs Are Born", "file": "chapters/ch28.md" },
+        { "id": "ch29", "num": 29, "title": "Memory Corruption: Buffer Overflows and Friends", "file": "chapters/ch29.md" },
+        { "id": "ch30", "num": 30, "title": "Web Application Vulnerabilities: The OWASP World", "file": "chapters/ch30.md" },
+        { "id": "ch31", "num": 31, "title": "Operating System Security: Users, Kernels, and Isolation", "file": "chapters/ch31.md" },
+        { "id": "ch32", "num": 32, "title": "Malware: Viruses, Worms, Trojans, and Ransomware", "file": "chapters/ch32.md" },
+        { "id": "ch33", "num": 33, "title": "Social Engineering: Hacking the Human", "file": "chapters/ch33.md" }
+      ]
+    },
+    {
+      "id": "part-5",
+      "title": "Part V — Offensive Security: How Attacks Really Work",
+      "blurb": "The scary stuff, taught honestly and for defenders. The attacker's mindset and the full lifecycle of an intrusion, from first reconnaissance to stealing data and leaving.",
+      "chapters": [
+        { "id": "ch34", "num": 34, "title": "The Attacker Mindset and the Cyber Kill Chain", "file": "chapters/ch34.md" },
+        { "id": "ch35", "num": 35, "title": "Reconnaissance: Footprinting a Target", "file": "chapters/ch35.md" },
+        { "id": "ch36", "num": 36, "title": "Scanning and Enumeration", "file": "chapters/ch36.md" },
+        { "id": "ch37", "num": 37, "title": "Exploitation: Turning a Bug Into Access", "file": "chapters/ch37.md" },
+        { "id": "ch38", "num": 38, "title": "Password and Credential Attacks", "file": "chapters/ch38.md" },
+        { "id": "ch39", "num": 39, "title": "Network Attacks: Sniffing, Spoofing, and Man-in-the-Middle", "file": "chapters/ch39.md" },
+        { "id": "ch40", "num": 40, "title": "Web Attacks in Practice", "file": "chapters/ch40.md" },
+        { "id": "ch41", "num": 41, "title": "Wireless, Physical, and Hardware Attacks", "file": "chapters/ch41.md" },
+        { "id": "ch42", "num": 42, "title": "After the Breach: Privilege Escalation and Lateral Movement", "file": "chapters/ch42.md" },
+        { "id": "ch43", "num": 43, "title": "Command, Control, and Exfiltration", "file": "chapters/ch43.md" }
+      ]
+    },
+    {
+      "id": "part-6",
+      "title": "Part VI — Defensive Security: How We Fight Back",
+      "blurb": "For every attack, a defense. Architecture, monitoring, response, and the discipline of running security as an ongoing practice rather than a product.",
+      "chapters": [
+        { "id": "ch44", "num": 44, "title": "Defense in Depth and Security Architecture", "file": "chapters/ch44.md" },
+        { "id": "ch45", "num": 45, "title": "Network Defense: Firewalls, IDS/IPS, and Segmentation", "file": "chapters/ch45.md" },
+        { "id": "ch46", "num": 46, "title": "Endpoint Security and System Hardening", "file": "chapters/ch46.md" },
+        { "id": "ch47", "num": 47, "title": "Logging, Monitoring, and the SOC", "file": "chapters/ch47.md" },
+        { "id": "ch48", "num": 48, "title": "Incident Response and Digital Forensics", "file": "chapters/ch48.md" },
+        { "id": "ch49", "num": 49, "title": "Threat Intelligence and Threat Hunting", "file": "chapters/ch49.md" },
+        { "id": "ch50", "num": 50, "title": "Building Security In: Secure Development and DevSecOps", "file": "chapters/ch50.md" }
+      ]
+    },
+    {
+      "id": "part-7",
+      "title": "Part VII — The Bigger Picture",
+      "blurb": "Where the field is going and how it touches the rest of the world: privacy technology, the cloud, the law, and your own path forward.",
+      "chapters": [
+        { "id": "ch51", "num": 51, "title": "Privacy Technology in the Real World: VPNs, Tor, and Signal", "file": "chapters/ch51.md" },
+        { "id": "ch52", "num": 52, "title": "Cloud Security", "file": "chapters/ch52.md" },
+        { "id": "ch53", "num": 53, "title": "Law, Ethics, Governance, Risk, and Compliance", "file": "chapters/ch53.md" },
+        { "id": "ch54", "num": 54, "title": "Where To Go From Here: Careers, Certs, and Labs", "file": "chapters/ch54.md" }
+      ]
+    }
+  ]
+}

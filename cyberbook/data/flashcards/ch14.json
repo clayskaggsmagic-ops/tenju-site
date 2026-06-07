@@ -1,0 +1,113 @@
+{
+  "chapter": "ch14",
+  "cards": [
+    {
+      "id": "ch14-c01",
+      "front": "What is a port number and why do TCP and UDP use them?",
+      "back": "A port number is a 16-bit integer (zero to sixty-five thousand five hundred thirty-five) that identifies a specific service or conversation endpoint on a machine. Port numbers allow many applications to share one IP address simultaneously — the OS uses the port to route incoming data to the correct application.",
+      "tags": ["ports", "transport-layer"]
+    },
+    {
+      "id": "ch14-c02",
+      "front": "What are the three ranges of port numbers and what is each used for?",
+      "back": "Well-known ports (zero to one thousand twenty-three) are IANA-assigned to standard services like HTTP (eighty), HTTPS (four forty-three), SSH (twenty-two), and DNS (fifty-three). Registered ports (one thousand twenty-four to forty-nine thousand one hundred fifty-one) are used by specific applications. Ephemeral ports (forty-nine thousand one hundred fifty-two to sixty-five thousand five hundred thirty-five) are temporarily assigned to the client's end of outgoing connections.",
+      "tags": ["ports", "well-known-ports"]
+    },
+    {
+      "id": "ch14-c03",
+      "front": "What is a TCP three-way handshake and what does it accomplish?",
+      "back": "The three-way handshake is the process TCP uses to open a connection: the client sends SYN with its starting sequence number, the server responds with SYN-ACK with its own starting sequence number, and the client sends ACK to confirm. It synchronizes sequence numbers on both sides and ensures both parties are ready before data is sent.",
+      "tags": ["tcp", "handshake"]
+    },
+    {
+      "id": "ch14-c04",
+      "front": "What is a TCP sequence number and why is it needed?",
+      "back": "A sequence number is a 32-bit value that labels the position in the byte stream of the first byte in a TCP segment. Since IP can deliver packets out of order, sequence numbers allow the receiver to reassemble data in the correct order regardless of arrival order.",
+      "tags": ["tcp", "sequence-numbers"]
+    },
+    {
+      "id": "ch14-c05",
+      "front": "What happens when a TCP sender does not receive an acknowledgment in time?",
+      "back": "If the retransmission timeout expires without an ACK, the sender assumes the segment was lost and retransmits it. This is the core of TCP's reliability guarantee — no matter how many packets IP loses, TCP will keep retrying until every byte is acknowledged or the connection is declared dead.",
+      "tags": ["tcp", "retransmission", "reliability"]
+    },
+    {
+      "id": "ch14-c06",
+      "front": "What is TCP flow control and how does it work?",
+      "back": "Flow control prevents the sender from overwhelming the receiver's buffer. The receiver advertises a window size (how many bytes it can currently accept) in each ACK. The sender must not have more unacknowledged data in flight than this window size. If the receiver's buffer fills up, it shrinks the window (possibly to zero), forcing the sender to pause.",
+      "tags": ["tcp", "flow-control"]
+    },
+    {
+      "id": "ch14-c07",
+      "front": "What is TCP congestion control and why does TCP have it?",
+      "back": "Congestion control is TCP's mechanism for not overwhelming the network's routers. TCP limits its sending rate based on signals of network congestion — primarily packet loss. It starts slowly, grows its window rapidly (slow start), then backs off when loss is detected and slowly increases again. Without it, all senders at full speed would collapse the network with overflowing router queues.",
+      "tags": ["tcp", "congestion-control"]
+    },
+    {
+      "id": "ch14-c08",
+      "front": "How does TCP close a connection and why does it take four steps?",
+      "back": "TCP closing requires four steps because each direction is closed independently (TCP is full-duplex). The initiating side sends FIN, which the other side ACKs. When the other side is also done, it sends its own FIN, which is ACKed. This lets one side stop sending while the other continues, and ensures both sides cleanly finish.",
+      "tags": ["tcp", "connection-teardown", "fin"]
+    },
+    {
+      "id": "ch14-c09",
+      "front": "What is UDP and how does it differ from TCP?",
+      "back": "UDP, the User Datagram Protocol, is connectionless, unreliable, and unordered. It sends packets with no handshake, no acknowledgments, no retransmission, and no flow or congestion control. Unlike TCP, which guarantees ordered delivery of every byte, UDP makes no delivery guarantees — a packet is sent and either arrives or it doesn't.",
+      "tags": ["udp", "comparison"]
+    },
+    {
+      "id": "ch14-c10",
+      "front": "Why is UDP used for real-time audio and video instead of TCP?",
+      "back": "In real-time audio/video, stale data is useless — a retransmitted video frame arriving after the next thirty frames have already been displayed is meaningless. UDP avoids the retransmission delay; the application accepts a brief glitch instead of waiting for a late retransmission that would make the call laggy and erratic.",
+      "tags": ["udp", "real-time", "use-cases"]
+    },
+    {
+      "id": "ch14-c11",
+      "front": "What is a socket?",
+      "back": "A socket is the operating system's programming interface for network communication. An application creates a socket, binds it to an IP address and port, and reads or writes to it as if it were a file. The OS handles the underlying TCP or UDP mechanics transparently. A socket bound to a specific port and listening for connections is a server socket.",
+      "tags": ["socket", "programming"]
+    },
+    {
+      "id": "ch14-c12",
+      "front": "What is the connection tuple (socket pair) that uniquely identifies a TCP connection?",
+      "back": "A TCP connection is uniquely identified by four values: source IP address, source port, destination IP address, and destination port. No two simultaneous TCP connections can share all four values. This tuple is also called the socket pair.",
+      "tags": ["tcp", "socket-pair", "connection-tuple"]
+    },
+    {
+      "id": "ch14-c13",
+      "front": "What is a SYN flood attack and how do SYN cookies defend against it?",
+      "back": "A SYN flood sends many SYN packets without ever completing the handshake, filling the server's table of half-open connections until it runs out of resources. SYN cookies defeat this by having the server encode connection state in the SYN-ACK's sequence number rather than storing it. The server only allocates real resources when the client returns the correct ACK proving it went through the handshake.",
+      "tags": ["syn-flood", "security", "syn-cookies"]
+    },
+    {
+      "id": "ch14-c14",
+      "front": "What is QUIC and why does it matter?",
+      "back": "QUIC is a modern transport protocol developed by Google and standardized by the IETF. It runs over UDP but adds reliability, flow control, congestion control, and built-in TLS encryption. It establishes encrypted connections faster than TCP+TLS and handles per-stream packet loss without blocking other streams. It is the transport for HTTP/3, used by modern browsers.",
+      "tags": ["quic", "http3", "modern-protocols"]
+    },
+    {
+      "id": "ch14-c15",
+      "front": "What is encapsulation in networking?",
+      "back": "Encapsulation is the process of wrapping data from a higher layer inside the header of a lower layer as a packet travels down the protocol stack. TCP data is wrapped in a TCP segment header; that segment is wrapped in an IP packet header; that packet is wrapped in a link-layer frame header. At the receiver, each layer strips its own header.",
+      "tags": ["encapsulation", "layering"]
+    },
+    {
+      "id": "ch14-c16",
+      "front": "What are the well-known port numbers for HTTP, HTTPS, SSH, DNS, and SMTP?",
+      "back": "HTTP uses port eighty. HTTPS uses port four forty-three. SSH uses port twenty-two. DNS uses port fifty-three. SMTP (email submission) uses port twenty-five. These are IANA-assigned well-known ports that all servers running these services are expected to use.",
+      "tags": ["well-known-ports", "services"]
+    },
+    {
+      "id": "ch14-c17",
+      "front": "What does TIME_WAIT mean in a TCP connection and why does it exist?",
+      "back": "TIME_WAIT is the state a connection enters after sending its final ACK during closing. The machine waits (typically two minutes) before fully releasing the port. This ensures any delayed packets or retransmitted FINs still drifting through the network drain away before the port is reused, preventing them from confusing a new connection on the same port.",
+      "tags": ["tcp", "time-wait", "connection-state"]
+    },
+    {
+      "id": "ch14-c18",
+      "front": "What is selective acknowledgment (SACK) in TCP?",
+      "back": "SACK is an optional TCP extension where the receiver tells the sender exactly which ranges of data it has already received, not just the highest contiguous byte. This allows the sender to retransmit only the missing segments rather than everything from the first gap onward, making loss recovery much more efficient.",
+      "tags": ["tcp", "sack", "reliability"]
+    }
+  ]
+}

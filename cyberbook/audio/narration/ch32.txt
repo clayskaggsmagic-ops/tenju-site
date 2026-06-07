@@ -1,0 +1,235 @@
+Chapter 32. Malware: Viruses, Worms, Trojans, and Ransomware.
+
+Malware — short for malicious software — is software written with the intent to harm, steal from, spy on, or extort the people whose systems it runs on. In this chapter we build a clear taxonomy of the major malware types, understand how each spreads and what it does, trace the lifecycle of a modern attack from the moment a malicious file lands on a system to the moment the attacker achieves their goal, and then study how defenders detect, contain, and prevent malware — without ever providing source code or build instructions that could be weaponized.
+
+What Is Malware?.
+
+The word malware is a contraction of "malicious software." It refers to any program written with the intent to harm, steal from, surveil, or extort the people whose systems it runs on. Malware is not a single thing. It is an entire ecosystem of different tools, techniques, and business models — because malware is often a business, run by organized criminal groups, nation-state intelligence agencies, and everyone in between.
+
+Before we dive into the taxonomy, it helps to step back and ask: why does malware exist at all? The answer is mostly economic. Stolen credit card numbers can be sold. Ransomware payments go directly to attackers. Access to compromised computers can be rented to other criminals. Corporate trade secrets can be sold to competitors. Government systems can be sabotaged by nation-state actors to achieve geopolitical goals. The existence of malware is, at root, a reflection of the fact that computers contain things of great value and are accessible from anywhere in the world.
+
+Understanding how malware works is not about enabling attacks. It is about building the knowledge to defend against them — knowing what to look for, why certain security practices matter, and how the tools defenders use actually work. With that frame in mind, let us walk through the major categories.
+
+Viruses: Infection by Attachment.
+
+A virus in the biological sense is a piece of genetic material that, on its own, cannot do much — but when it gets inside a living cell, it hijacks the cell's machinery to replicate itself and spread to other cells. A computer virus works on exactly the same principle.
+
+A computer virus is malicious code that attaches itself to a legitimate program or file. When the host file is executed, the virus code runs, and the virus inserts copies of itself into other programs or files on the system. The virus spreads through the sharing of infected files — putting a file on a USB drive, emailing it, downloading it from the internet — and each new infected file can infect further files on the next system.
+
+Early viruses, from the 1980s and early 1990s, targeted executable files (programs) directly and spread through floppy disks. A classic example is the Brain virus from 1986, widely considered the first PC virus, which infected the boot sector of floppy disks. Later came macro viruses, which hid inside documents rather than programs. In the 1990s, Microsoft Word and Excel supported a built-in programming language called VBA (Visual Basic for Applications), intended for legitimate automation. Macro viruses wrote malicious VBA code into documents. When a victim opened the document, the macro ran, and the virus spread to other documents on the system.
+
+The defining characteristic of a virus is self-replication by attaching to other files. This is different from other malware types that do not infect other files; they simply sit there and run.
+
+Modern antivirus software detects viruses primarily by recognizing their code — a technique called signature-based detection. The antivirus maintains a database of known malware signatures, patterns of bytes that identify a known malicious program. When scanning a file, the antivirus checks whether any known signature is present. This works well for known malware. The limitation — which attackers have exploited for decades — is that a new virus whose signature is not in the database will not be detected until the database is updated. This is why antivirus updates matter, and why attackers invest in creating variants that look different from known strains.
+
+Worms: Self-Spreading Without a Host.
+
+A worm is different from a virus in one crucial way: it does not need to attach itself to another file. A worm is a standalone program that replicates itself across networks on its own, without requiring a human to move the infected file from one machine to another.
+
+Worms spread by exploiting vulnerabilities. They scan networks for machines running software with known bugs, exploit those bugs to get code execution (as described in Chapters 29 and 30), copy themselves to the newly compromised machine, and then start scanning again from that new machine. A single infected computer can try to infect hundreds or thousands of others per hour. The speed of worm propagation can be extraordinary — the SQL Slammer worm of 2003 infected around ninety thousand servers in fewer than ten minutes by exploiting a vulnerability in Microsoft SQL Server.
+
+Famous worms you may have heard of include Morris (1988, often cited as the first internet worm — it was accidentally more destructive than its creator intended), Code Red (2001, targeted web servers running Microsoft IIS), Blaster (2003, caused millions of Windows machines to reboot repeatedly), and WannaCry (2017, which we will discuss in detail when we reach ransomware). Worms were particularly devastating in the early 2000s because operating systems were not patched regularly and network perimeters were not carefully monitored.
+
+The worm's payload — what it does after it spreads — varies widely. Some worms merely spread, consuming network bandwidth and CPU. Others install additional malware, create backdoors for attackers to enter later, or serve as the delivery mechanism for ransomware.
+
+From a defense perspective, worms are an argument for network segmentation (Chapter 45) and prompt patching. A worm that exploits a vulnerability cannot infect a machine that has already patched that vulnerability. And a network that is properly segmented — with barriers between zones — limits how far a worm can travel even if it does get in.
+
+Trojans: Deception by Design.
+
+The name comes from the ancient Greek story: the Greeks, unable to break through Troy's walls by direct assault, built a giant wooden horse and left it outside the gates as an apparent gift. The Trojans brought it inside. Hidden inside the horse were Greek soldiers, who emerged at night and opened the gates.
+
+A Trojan (also called a Trojan horse) follows exactly this logic. It is a program that appears to do something legitimate or desirable, but hidden inside it is a malicious payload. The user willingly installs it, because as far as they can tell, it is something they want — a game, a system utility, a media codec, a cracked version of expensive software.
+
+Once installed, the Trojan runs its hidden payload. Common Trojan payloads include:
+
+Remote Access Trojans (RATs): give the attacker remote control over the infected machine. The attacker can see the screen, hear the microphone, use the keyboard and mouse, copy files, and run commands — all without the user's knowledge.
+Keyloggers: record every keystroke the user makes, capturing passwords, credit card numbers, messages, and more. The log is periodically sent to the attacker.
+Banking Trojans: specifically target online banking sessions. When the user visits their bank's website, the Trojan may inject fake form fields to steal credentials, or intercept the browser's communication to modify transactions.
+Droppers: their sole job is to download and install other malware once they have a foothold. They are a first stage, designed to be small and hard to detect, whose only purpose is to get something larger and more dangerous onto the machine.
+
+The critical insight about Trojans is that they bypass technical defenses by exploiting human behavior. Antivirus software looking for malicious file signatures will not flag a legitimate-looking installer. Network defenses looking for exploit traffic will see only a user downloading a file they asked for. The vulnerability being exploited is the human's judgment, not a software bug. This is why Trojans are often delivered through phishing emails and social engineering, which we will study closely in Chapter 33.
+
+Ransomware: Extortion at Scale.
+
+Ransomware is one of the most damaging forms of malware in the modern era, and understanding how it works helps explain why it has been so successful and so hard to stop.
+
+Ransomware encrypts the victim's files — documents, photos, databases, code repositories, anything it can reach — and then demands a ransom payment (typically in cryptocurrency, because cryptocurrency transactions are harder to trace) in exchange for the decryption key. Without the key, the files are unreadable. The encryption used by modern ransomware is the same strong encryption we discussed in Chapter 22 — there is no practical way to break it by brute force. If you do not have the key, your files are gone, unless you have backups.
+
+The ransomware model has evolved significantly. The earliest ransomware, in the late 2000s, was relatively unsophisticated. CryptoLocker (2013) was an inflection point: it used proper asymmetric cryptography (Chapter 23), making the encryption genuinely unbreakable without paying, and demanded Bitcoin payments through an anonymous network. The ransomware business model was proven.
+
+Modern ransomware attacks against organizations — hospitals, schools, government agencies, corporations — often follow a multi-stage approach. An attacker first gains a foothold through phishing or exploitation, then spends weeks or months inside the network, moving laterally (Chapter 42) to find and compromise backup systems, high-value data stores, and domain controllers (the servers that manage the whole organization's user accounts). Then, at a moment of the attacker's choosing, the ransomware is deployed simultaneously across the entire network. The goal of this preparation is to maximize damage: by destroying or encrypting backups first, the attacker eliminates the victim's main recovery option.
+
+CryptoLocker, WannaCry (2017), NotPetya (2017), and REvil are some of the most notorious ransomware families in recent history. WannaCry is particularly instructive: it was a ransomware worm — it spread automatically by exploiting a vulnerability in the Windows file-sharing protocol called SMB (Server Message Block). The vulnerability it used, called EternalBlue, had been discovered by the US National Security Agency and was stolen and leaked to the public. Within days of the leak, multiple malware groups incorporated it. WannaCry infected hundreds of thousands of machines in over 150 countries, including Britain's National Health Service — causing hospital systems to go offline and appointments to be cancelled.
+
+Double extortion is a newer evolution. In addition to encrypting files, attackers also exfiltrate (steal) them before encrypting. The ransom demand now has two levers: pay to get your files back, and pay to prevent the attackers from publishing your sensitive data publicly. This gives the attacker leverage even against victims who have good backups.
+
+The defense against ransomware rests on several pillars. Backups are essential, but they must be offline or otherwise isolated from the main network — backups that are connected and reachable are encrypted right along with everything else. Segmentation limits how far ransomware can spread once it is inside the network. Prompt patching closes the vulnerabilities worms like WannaCry use to spread. Email filtering and user education reduce the chance that a phishing email delivers the initial infection. And endpoint detection (discussed shortly) can sometimes catch the ransomware's behavior — the sudden mass encryption of files is a detectable pattern — before it finishes.
+
+Spyware and Adware: Surveillance and Profit.
+
+Spyware is malware designed to surveil the victim: tracking websites visited, capturing keystrokes, recording audio or video through the device's microphone and camera, harvesting contact lists, and sending all of this to the attacker. Spyware is often installed quietly through Trojan-style delivery or through vulnerabilities in browsers.
+
+At the extreme end of the spyware spectrum sits stalkerware — apps designed to secretly monitor an intimate partner's phone without their knowledge. Stalkerware is a domestic abuse tool, and many security vendors now specifically flag it.
+
+Nation-state spyware is another category. Tools like Pegasus, developed by the Israeli company NSO Group, exploit zero-day vulnerabilities — bugs the software vendor does not yet know about (Chapter 28) — to compromise phones without any user interaction, simply by sending a specially crafted message. Pegasus has been used to compromise the phones of journalists, human rights activists, and political opponents. It represents the most sophisticated end of the spyware spectrum: expensive, targeted, hard to detect, and designed to be invisible.
+
+Adware is generally less malicious but more widespread. Adware forces the victim's computer to display advertisements — sometimes replacing legitimate website ads with different ads, sometimes generating pop-ups, sometimes redirecting the browser. Adware authors make money from the advertising ecosystem. It is a nuisance and a privacy violation, and some adware installations also collect browsing data.
+
+Rootkits: Owning the Operating System.
+
+We briefly introduced rootkits in Chapter 31 when discussing OS security. A rootkit deserves a fuller treatment here.
+
+A rootkit is malware that achieves kernel-mode execution and uses it to hide. Remember from Chapter 31 that the kernel controls everything the OS sees and reports. A rootkit that lives inside the kernel can modify the kernel's own data structures to make itself invisible:
+
+It can hide files: when a program asks the OS to list files in a directory, the rootkit intercepts the list and removes its own files before returning it.
+It can hide processes: when a security tool asks the OS for the list of running processes, the rootkit's process is not on the list.
+It can hide network connections: the rootkit's own network traffic does not appear in the list of connections.
+It can intercept keystrokes, read any memory, and disable security tools.
+
+A bootkit is a variant that infects the machine's boot process — the bootloader or firmware — so that it loads before the operating system does. This makes it even harder to detect, because it exists below the OS. Secure Boot (Chapter 31) is specifically designed to prevent bootkits by verifying the integrity of the boot chain.
+
+Detecting rootkits is hard precisely because the OS — the tool you would normally use to examine the system — cannot be trusted. A reliable approach is to boot from external, trusted media (a clean USB drive or CD) and examine the system's files from outside, comparing them against known-good baselines. Integrity monitoring tools (like Tripwire), if run before infection, can detect that system files have changed.
+
+Bots and Botnets: Armies of Compromised Machines.
+
+A bot (short for robot) is a compromised computer that the attacker controls remotely. The attacker — called a bot herder — can send commands to all bots simultaneously through a command-and-control infrastructure (often abbreviated C2 or C&C). We will study the mechanics of command-and-control channels in Chapter 43.
+
+A large collection of bots controlled by one attacker is called a botnet. Botnets have been used for:
+
+Spam campaigns: sending billions of phishing and spam emails through victim machines, so the emails appear to come from ordinary home internet connections rather than known spam servers.
+Distributed denial-of-service (DDoS) attacks: thousands of compromised machines flood a target server with traffic simultaneously, overwhelming it. We will cover DDoS in Chapter 39.
+Credential stuffing: automatically trying stolen username and password combinations against websites (Chapter 38).
+Cryptocurrency mining: using the victim's CPU or GPU to mine cryptocurrency for the attacker, who pays nothing for the electricity or hardware.
+Rent-a-bot: selling access to the botnet to other criminals.
+
+Mirai was a notable botnet from 2016 that infected not desktop computers, but Internet of Things devices — cameras, routers, digital video recorders, baby monitors — which often had weak default passwords and no automatic update mechanism. At its peak, Mirai controlled hundreds of thousands of devices and was used to launch some of the largest DDoS attacks in history, briefly taking down major internet infrastructure.
+
+The Malware Lifecycle: From Delivery to Goal.
+
+Now that we have the taxonomy, let us trace how a modern piece of malware typically moves from first contact to achieving its objective. Security professionals sometimes call this the attack lifecycle or the kill chain (we will explore the full attacker kill chain concept in Chapter 34). Understanding the lifecycle lets you see where defensive interventions can cut it short.
+
+Stage one — Delivery: The malware must reach the victim's machine. Common delivery mechanisms include phishing emails with malicious attachments or links (Chapter 33), drive-by downloads (visiting a website that exploits a browser vulnerability), malicious USB drives left in parking lots or mailed to targets, compromised software update channels, and exploitation of internet-facing services (web servers, VPN appliances).
+
+Stage two — Execution: The malware must run. For many malware types, this requires the victim to do something: open an attachment, run an installer, click a link. For worms and some sophisticated attacks, execution happens automatically through vulnerability exploitation. Operating systems have hardened against automatic execution in many ways — Windows no longer auto-runs USB drives, document viewers run with reduced permissions — but social engineering remains effective at getting humans to do the attacker's work.
+
+Stage three — Persistence: Most malware wants to survive a reboot. To do this, it installs itself in a location the OS checks at startup. On Windows, the registry has Run keys — entries that tell Windows to launch a specific program every time any user logs in. Malware frequently adds itself here. Other persistence locations include the system's scheduled tasks, startup folders, browser extensions, and — for the most sophisticated malware — firmware or the boot sector itself.
+
+Stage four — Defense evasion: The malware tries to avoid detection. Techniques include: renaming itself to look like a legitimate system process, packing or encrypting its own code so that its signature does not match any database entry, disabling antivirus software if it has sufficient privilege, and injecting its code into a legitimate process so it appears to be part of that process.
+
+Stage five — Command and control: The malware calls home. It establishes a covert communication channel with the attacker's servers, receives instructions, and sends back stolen data. We will look at how attackers design C2 channels to blend with legitimate traffic in Chapter 43.
+
+Stage six — Achieving the objective: The goal varies by malware type and attacker. Ransomware encrypts files. Spyware exfiltrates data. A banking Trojan intercepts transactions. A bot awaits instructions. An APT, or Advanced Persistent Threat — a sophisticated, often nation-state-affiliated attack group — may simply maintain persistent access for months or years, quietly stealing data.
+
+Defense Evasion: A Closer Look.
+
+Because defense evasion is so central to how modern malware operates, it deserves a bit more attention.
+
+Polymorphism: a polymorphic virus or piece of malware changes its own code slightly each time it replicates or runs. The functional behavior is the same, but the byte pattern — the signature — is different every time. This defeats simple signature matching. Antivirus vendors counter with heuristic engines that look for behavioral characteristics rather than exact byte matches.
+
+Packing and encryption: malware authors frequently compress and encrypt their payload, wrapping it in a small loader that decrypts the real code in memory at runtime. The encrypted blob on disk has no recognizable signature. Only at runtime — in memory — does the real malware code appear, and by then it is already running.
+
+Living off the land: sophisticated attackers increasingly avoid dropping new executable files entirely. Instead, they use tools and scripting languages already present on the target system — Windows PowerShell, the Windows Management Instrumentation framework, the built-in command shell — to do their work. These tools are used legitimately by administrators every day, so their presence does not raise immediate alarms. This technique is called "living off the land" (sometimes abbreviated LOTL) and is why modern endpoint security focuses as much on behavior as on file signatures.
+
+Code injection: rather than running as a standalone process, malware injects its code into the memory of a legitimate, trusted process — a browser, a system service. From the OS's perspective, the legitimate process is running. The malware's activity appears to come from that trusted process, bypassing security tools that watch process names but not process behavior.
+
+How Defenders Detect Malware.
+
+Now let us look at the tools defenders use to find and stop malware. This is not one thing but a layered set of approaches, each catching what the others miss — exactly the defense-in-depth model from Chapter 31.
+
+Antivirus and signature scanning remains important as a baseline. It catches known malware quickly and cheaply. Its weakness is that it only detects malware already in the signature database. For new, unknown malware (called zero-day malware when it exploits a previously unknown vulnerability), signatures do not help.
+
+Heuristic and behavioral analysis: modern security software watches for suspicious behavior rather than just suspicious code. If a program suddenly starts encrypting thousands of files in rapid succession, that is alarming behavior even if the program's code is not in any database. If a Word document runs a PowerShell script that then downloads and executes another file — that chain of behavior is a red flag. Behavioral engines sometimes generate false positives (flagging legitimate behavior as suspicious), so they require tuning.
+
+EDR — Endpoint Detection and Response: EDR platforms go far beyond traditional antivirus. They instrument the OS deeply, recording every process creation, every file access, every network connection, every registry modification. This continuous stream of data is stored in a database. When a threat is detected — or when a security analyst is investigating — the full history of what happened on that machine is available. An analyst can trace a breach backwards: what process created the malicious file? What process launched that process? Where did the original download come from? EDR tools from vendors like CrowdStrike, Microsoft Defender for Endpoint, and SentinelOne have become standard in enterprise environments.
+
+Email and web filtering: because delivery is the first stage of the malware lifecycle, blocking malicious files before they reach the endpoint is valuable. Email security gateways scan attachments and check links against databases of known malicious URLs. Web proxies block access to sites hosting malware. These are not perfect — attackers use newly registered domains and obfuscated links — but they catch a significant volume of commodity malware.
+
+Network monitoring and anomaly detection: malware that calls home creates network traffic. If defenders watch for unusual outbound connections — especially to domains registered recently, to unusual geographic locations, or using uncommon protocols — they may catch malware in stage five of the lifecycle, before the attacker achieves their full objective. DNS sinkholes are a useful technique: security researchers identify command-and-control domains and then register those domains themselves, redirecting all bot traffic to a harmless server. When a bot tries to call home, it connects to the sinkhole instead, revealing the infection while preventing the attacker from sending commands.
+
+Threat intelligence: security teams subscribe to feeds of indicators of compromise — known malicious IP addresses, domain names, file hashes, behavioral patterns — and use them to tune detection tools and hunt for signs of specific malware families in their environments. Threat intelligence is the topic of Chapter 49.
+
+High-Value Defensive Practices for Malware Prevention.
+
+Detection is valuable, but prevention is better. Here are the practices that most significantly reduce malware risk.
+
+Patch promptly: a huge proportion of malware infections exploit known vulnerabilities with available patches. WannaCry's EternalBlue exploit was patched by Microsoft two months before WannaCry was released. Organizations that patched were immune. Organizations that did not were devastated. Patching is the highest-return defensive action against worms and drive-by malware.
+
+Maintain offline or immutable backups: backup systems that are always connected to the network are encrypted alongside everything else in a ransomware attack. Backups need to be either completely offline (physically disconnected after the backup runs) or immutable (a backup storage system that only allows writing new data, not modifying or deleting existing backups). The 3-2-1 rule is a good starting framework: three copies of data, on two different types of media, with one copy off-site.
+
+Use standard user accounts, not administrator accounts, for daily work: as discussed in Chapter 31, malware inherits the privileges of the account running it. Standard user accounts dramatically limit what malware can do — it cannot install itself in system locations, cannot modify the registry in ways that affect all users, cannot disable security software.
+
+Enable application control (allowlisting): rather than trying to block known bad software (a losing battle as malware variants multiply), allowlisting only permits known-good software to run. Any executable not on the approved list is blocked. This is particularly effective in managed enterprise environments. On Windows, this is implemented through Windows Defender Application Control or the older AppLocker.
+
+Email and user education: phishing is the primary delivery mechanism for malware in most environments. Training users to recognize suspicious emails, to be skeptical of unexpected attachments, and to verify unusual requests through a separate channel (not by replying to the suspicious email) reduces the success rate of phishing. No technical control is as valuable as a human who pauses and thinks before clicking. We will explore this much more in Chapter 33.
+
+Network segmentation: dividing the network into zones (as discussed in Chapter 45) limits a malware outbreak's blast radius. If ransomware gets into the finance department's network segment, proper segmentation prevents it from reaching the engineering network or the backup servers.
+
+Disable macros in Office documents unless required: macro viruses are still a common malware delivery mechanism. Microsoft Office can be configured to disable VBA macros by default in documents that arrived via email or the internet. Most organizations do not need macros running in email attachments, and disabling them eliminates an entire delivery pathway.
+
+The Criminal Ecosystem Behind Modern Malware.
+
+It is worth taking a moment to understand the organizational reality of modern malware, because it explains why the problem is so persistent and well-resourced.
+
+Modern ransomware and other high-end malware operations are run like businesses. There are specialists who find and sell vulnerabilities, specialists who write the malware, specialists who handle the ransom negotiation and payment infrastructure, and specialists who do the intrusion work itself. The Ransomware-as-a-Service (RaaS) model is particularly notable: a ransomware gang writes and maintains the ransomware software and payment infrastructure, and then recruits affiliates — other criminals who carry out the actual attacks. The gang and the affiliate split the ransom proceeds.
+
+This ecosystem is efficient. It means that a criminal does not need to be technically sophisticated to deploy ransomware; they just need to buy access to a compromised network from one underground marketplace and the ransomware tooling from a RaaS provider. The technical sophistication required to be an attacker has dropped, while the availability of powerful tools has increased.
+
+Understanding this ecosystem helps defenders prioritize. The RaaS model depends on affiliates buying access to compromised networks. Preventing initial access — through phishing defenses, patching, and limiting externally exposed services — disrupts the entire supply chain.
+
+Key Terms.
+
+Malware: Short for malicious software; any program written with intent to harm, surveil, extort, or steal.
+
+Virus: Malware that replicates by attaching copies of itself to other files or programs; spreads when infected files are shared.
+
+Worm: Malware that replicates itself across networks autonomously, exploiting vulnerabilities without requiring human file-sharing.
+
+Trojan (Trojan horse): Malware disguised as a legitimate or desirable program; the user willingly installs it, not knowing it carries a malicious payload.
+
+Ransomware: Malware that encrypts the victim's files and demands payment for the decryption key; often combined with data theft (double extortion).
+
+Spyware: Malware that secretly monitors the victim's activity and sends collected data to the attacker.
+
+Adware: Malware that generates unwanted advertisements, often by hijacking the victim's browser.
+
+Rootkit: Malware that achieves kernel-mode execution to hide its presence from the OS and security tools.
+
+Bootkit: A rootkit variant that infects the boot process, loading before the operating system itself.
+
+Bot: A compromised computer under remote attacker control.
+
+Botnet: A network of bots controlled by a single attacker or group.
+
+Command-and-control (C2/C&C): The infrastructure through which an attacker sends instructions to malware on compromised machines.
+
+RAT (Remote Access Trojan): A Trojan that gives the attacker full remote control over the infected machine.
+
+Keylogger: Malware that records every keystroke, capturing passwords and sensitive data.
+
+Signature-based detection: An antivirus technique that identifies malware by matching known patterns of bytes.
+
+Heuristic detection: Malware detection based on suspicious behaviors or code characteristics rather than exact signature matches.
+
+EDR (Endpoint Detection and Response): A security platform that continuously records system activity on endpoints, enabling detection, investigation, and response to threats.
+
+Polymorphism: A malware technique of changing its own code with each replication to evade signature-based detection.
+
+Living off the land (LOTL): An attacker technique of using tools already present on the victim system rather than dropping new malware.
+
+Zero-day malware: Malware that exploits a previously unknown vulnerability, with no patch available at the time of attack.
+
+Ransomware-as-a-Service (RaaS): A criminal business model where a ransomware group provides malware and infrastructure to affiliates who carry out attacks in exchange for a share of the ransom.
+
+EternalBlue: A vulnerability in the Windows SMB protocol, originally discovered by the NSA and later leaked; exploited by WannaCry and NotPetya.
+
+3-2-1 backup rule: A backup strategy recommending three copies of data, on two different media types, with one copy off-site.
+
+Recap.
+
+Malware is a broad ecosystem, not a single thing. Viruses replicate by infecting files; worms spread through networks autonomously by exploiting vulnerabilities; Trojans hide malicious payloads inside seemingly legitimate software; ransomware encrypts data and demands payment; spyware silently monitors victims; rootkits hide in the operating system itself; bots and botnets give attackers armies of compromised machines. Modern ransomware gangs operate like companies, with Ransomware-as-a-Service platforms, affiliates, and dedicated specialists.
+
+A modern malware attack typically moves through distinct stages: delivery, execution, persistence, defense evasion, command-and-control communication, and finally achieving the attacker's goal. Defense evasion techniques — polymorphism, packing, living off the land, code injection — are specifically designed to defeat signature-based detection.
+
+Defenders respond with layers: signature scanning, behavioral analysis, EDR platforms, email filtering, network monitoring, and DNS sinkholes. But prevention beats detection. The most impactful practices are prompt patching, offline or immutable backups, running as a standard user rather than an administrator, enabling application allowlisting, training users to recognize phishing, and segmenting the network.
+
+Chapter 33 will look at the human element of delivery — social engineering — and Chapter 34 will trace the full attacker kill chain from first reconnaissance to final objective. The malware we studied here is the payload; social engineering is often how it arrives.

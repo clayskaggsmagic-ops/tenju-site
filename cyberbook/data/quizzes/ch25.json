@@ -1,0 +1,137 @@
+{
+  "chapter": "ch25",
+  "questions": [
+    {
+      "id": "ch25-q01",
+      "type": "mcq",
+      "prompt": "A web application hides the 'Delete User' button from non-admin users in the HTML but does not check the user's role on the server when the delete endpoint is called. What type of vulnerability is this?",
+      "choices": [
+        "Vertical privilege escalation due to missing server-side authorization",
+        "Horizontal privilege escalation (IDOR)",
+        "A cryptographic weakness in the session token",
+        "A denial-of-service vulnerability"
+      ],
+      "answer": 0,
+      "explanation": "This is vertical privilege escalation: a non-admin user accessing admin-level functionality. The check only in the UI (hiding the button) is cosmetic — an attacker or curious user can send HTTP requests directly to the delete endpoint. The server never verifies the caller's role, so any logged-in user can delete other users. IDOR would involve accessing another user's peer-level resource, not an admin function."
+    },
+    {
+      "id": "ch25-q02",
+      "type": "mcq",
+      "prompt": "A hospital uses RBAC. A nurse who is promoted to head physician gets the 'head_physician' role added to her account, but her old 'nurse' role is never removed. Over time this accumulates. What security problem does this illustrate?",
+      "choices": [
+        "Separation of duties violation",
+        "Privilege creep, which violates the principle of least privilege",
+        "A broken access control list on individual files",
+        "Mandatory access control failure"
+      ],
+      "answer": 1,
+      "explanation": "This is privilege creep — the gradual accumulation of excess permissions over time. The principle of least privilege is violated because the user now has more permissions than her current role requires. The fix is regular access reviews to remove stale role assignments. This is not a separation of duties issue, a broken ACL, or a MAC failure."
+    },
+    {
+      "id": "ch25-q03",
+      "type": "mcq",
+      "prompt": "A financial application requires that one employee creates a payment and a different employee must approve it before it is sent. What security control does this represent?",
+      "choices": [
+        "Least privilege",
+        "Attribute-based access control",
+        "Separation of duties",
+        "Mandatory access control"
+      ],
+      "answer": 2,
+      "explanation": "Requiring two different people to complete a sensitive transaction is separation of duties — a control that prevents any single actor from committing fraud alone. Least privilege is about minimizing permissions. ABAC is about attribute-based policy evaluation. MAC is about classification labels and system-wide policies."
+    },
+    {
+      "id": "ch25-q04",
+      "type": "mcq",
+      "prompt": "Which access control model is MOST appropriate for an organization where a policy rule needs to say: 'Allow access only if the user is in the Finance department AND the request is from a corporate device AND the time is between 9 AM and 5 PM'?",
+      "choices": [
+        "DAC — the file owner decides",
+        "Simple RBAC with a single role per user",
+        "ABAC — attribute-based access control with context-sensitive policies",
+        "Bell-LaPadula MAC with clearance levels"
+      ],
+      "answer": 2,
+      "explanation": "This policy requires evaluating multiple attributes simultaneously — the user's department, the device type, and the time — which cannot be expressed in simple RBAC without creating an explosion of highly specific roles. ABAC is designed for exactly this kind of rich, contextual policy. DAC and Bell-LaPadula MAC do not offer this kind of multi-attribute evaluation."
+    },
+    {
+      "id": "ch25-q05",
+      "type": "short",
+      "prompt": "Explain in your own words what an IDOR vulnerability is and give a concrete example of how it might appear in a web application.",
+      "answer": "An IDOR (Insecure Direct Object Reference) is a horizontal privilege escalation bug where the application uses a user-supplied identifier to retrieve an object without verifying the requester is entitled to that specific object. Example: a banking app exposes account statements at the URL /statements?account_id=1001. If a logged-in user changes '1001' to '1002', and the server returns the other user's statement without checking ownership, that is an IDOR. The fix is to check on the server that the authenticated user actually owns or has permission for the requested account ID.",
+      "explanation": "A good answer names the vulnerability, explains that it is about accessing another user's peer-level resource (horizontal, not vertical), provides a concrete URL-parameter example, and identifies the defense (server-side ownership check)."
+    },
+    {
+      "id": "ch25-q06",
+      "type": "mcq",
+      "prompt": "What is the primary weakness of Discretionary Access Control (DAC) compared to Mandatory Access Control (MAC)?",
+      "choices": [
+        "DAC cannot protect confidentiality at all",
+        "DAC allows permissions to spread because owners can grant access at their own discretion, including to parties who should not have it",
+        "DAC is too slow for real-time enforcement",
+        "DAC requires classification labels that users frequently forget to apply"
+      ],
+      "answer": 1,
+      "explanation": "The key weakness of DAC is that the owner's discretion is the only control. If Alice gives Bob access and Bob copies the data and gives Carol access to the copy, the original owner has lost control of the information's spread. MAC removes that discretion by enforcing a system-wide policy. DAC can protect confidentiality when owners are careful; speed is not the issue; and classification labels are a feature of MAC, not DAC."
+    },
+    {
+      "id": "ch25-q07",
+      "type": "short",
+      "prompt": "A startup's architecture review finds that their API server runs as the root user on Linux. What security principle does this violate, and what could go wrong?",
+      "answer": "This violates least privilege. If any vulnerability in the API server is exploited — a code injection bug, a dependency with a security flaw — the attacker gains root access to the entire server: full read/write over all files, the ability to install backdoors, pivot to other systems on the network, and delete evidence. If the server ran as a dedicated low-privilege service account, a compromise would be contained to whatever that account can access.",
+      "explanation": "A strong answer names least privilege, explains blast radius (what an attacker gains), and contrasts with the safer alternative of a dedicated service account with minimal permissions."
+    },
+    {
+      "id": "ch25-q08",
+      "type": "mcq",
+      "prompt": "An OAuth 2.0 access token has the scope 'calendar:read'. What does this mean for authorization?",
+      "choices": [
+        "The token allows full access to the user's Google account",
+        "The token allows reading calendar data only, not writing or accessing other resources",
+        "The token allows the user to read any calendar on the platform",
+        "The token scope is not enforced; enforcement is done separately by the application"
+      ],
+      "answer": 1,
+      "explanation": "OAuth 2.0 scopes are a form of least privilege applied to delegated access. 'calendar:read' means the token was issued only for reading calendar data. The resource server checks the scope before fulfilling the request and will reject requests that exceed it. This protects the user from granting more access than intended. The scope does not grant full account access, does not allow writes, and is always enforced by the resource server."
+    },
+    {
+      "id": "ch25-q09",
+      "type": "lab",
+      "prompt": "Hands-on: Open a terminal on your own Linux or macOS machine. Create a test file with: touch /tmp/testfile.txt. Then look at its permissions with: ls -l /tmp/testfile.txt. Now change the permissions so only the owner can read and write, and no one else can do anything: chmod 600 /tmp/testfile.txt. Verify with ls -l again. Finally, try to read the file as a different user (if you have a second account) or just observe the permission bits. What do the three sets of flags (owner, group, others) represent, and how does this connect to DAC?",
+      "answer": "The ls -l output shows three sets of permission flags: the first set (rw-) is for the file's owner, the second (---) is for the group, the third (---) is for everyone else. chmod 600 sets read+write for the owner and nothing for group or others. This is DAC in action: the owner of the file controls who can access it, and the operating system enforces those choices via the kernel.",
+      "explanation": "This lab makes DAC concrete. The student sees that file permissions are stored per object, that the owner decides them, and that the kernel enforces them. Connecting the bits to the DAC model reinforces the conceptual discussion with a hands-on observation."
+    },
+    {
+      "id": "ch25-q10",
+      "type": "mcq",
+      "prompt": "What is just-in-time access, and what security benefit does it provide over standing privileges?",
+      "choices": [
+        "Access is granted faster than traditional systems, reducing wait time for users",
+        "Elevated permissions are granted only for the duration of a specific task and then automatically revoked, eliminating standing privileges that could be misused",
+        "Users must re-authenticate every minute to maintain access",
+        "Access is granted based on real-time threat intelligence"
+      ],
+      "answer": 1,
+      "explanation": "Just-in-time access grants elevated permissions only when needed and for only as long as needed, then revokes them automatically. If an account with standing admin privileges is compromised at any time, the attacker has those privileges indefinitely. With just-in-time access, a compromised account that has no current active access window has no useful elevated permissions. Speed of access, frequent re-authentication, and threat intelligence are different concepts."
+    },
+    {
+      "id": "ch25-q11",
+      "type": "short",
+      "prompt": "Why must authorization checks happen on the server and not just in the client-side user interface?",
+      "answer": "Because the client — the browser or app — is entirely under the user's control. A user can modify requests, use developer tools, write scripts, or use a tool like curl to send HTTP requests directly to the server API, bypassing any UI hiding or disabling entirely. Server-side authorization is the only enforcement that the user cannot circumvent. UI access control is cosmetic convenience, not security.",
+      "explanation": "A strong answer recognizes that UI controls are easily bypassed, names how (direct HTTP requests, browser developer tools), and articulates that the server is the only trusted enforcement point."
+    },
+    {
+      "id": "ch25-q12",
+      "type": "mcq",
+      "prompt": "What are the three properties required of a reference monitor?",
+      "choices": [
+        "Fast, stateless, and scalable",
+        "Impossible to bypass, tamper-resistant, and verifiable",
+        "Encrypted, authenticated, and audited",
+        "Open-source, documented, and regularly reviewed"
+      ],
+      "answer": 1,
+      "explanation": "A reference monitor must be impossible to bypass (all access goes through it), tamper-resistant (it cannot be modified by unauthorized parties), and verifiable (its correctness can be proven). These three properties together ensure that access control decisions are comprehensive, reliable, and trustworthy. The other options describe desirable system properties generally, but they do not define the reference monitor concept."
+    }
+  ]
+}

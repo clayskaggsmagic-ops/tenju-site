@@ -1,0 +1,101 @@
+{
+  "chapter": "ch25",
+  "cards": [
+    {
+      "id": "ch25-c01",
+      "front": "What is the difference between authentication and authorization?",
+      "back": "Authentication proves who you are. Authorization decides what that identity is allowed to do. They are intentionally separate because authentication rules are universal while authorization rules are object- and context-specific.",
+      "tags": ["authorization", "authentication", "fundamentals"]
+    },
+    {
+      "id": "ch25-c02",
+      "front": "What are the three elements involved in every access control decision?",
+      "back": "A subject (the entity requesting access, e.g., a user or process), an object (the resource being accessed, e.g., a file or database record), and an action (what the subject wants to do: read, write, delete, etc.).",
+      "tags": ["access-control", "subject", "object", "action"]
+    },
+    {
+      "id": "ch25-c03",
+      "front": "What is an access control list (ACL)?",
+      "back": "An ACL is a list attached to an object that specifies which subjects have which permissions. Unix file permissions are a simplified ACL; cloud bucket policies are a more modern form.",
+      "tags": ["acl", "mechanism", "permissions"]
+    },
+    {
+      "id": "ch25-c04",
+      "front": "What is discretionary access control (DAC)?",
+      "back": "DAC is an access control model where the owner of a resource decides who else can access it. It is flexible but allows permissions to spread if owners are careless.",
+      "tags": ["dac", "model", "ownership"]
+    },
+    {
+      "id": "ch25-c05",
+      "front": "What is mandatory access control (MAC), and where is it used?",
+      "back": "MAC is a model where a system-wide policy — not the individual owner — governs access, typically using classification labels. It is used in high-security government and military contexts, and appears in operating systems as SELinux and macOS sandboxing.",
+      "tags": ["mac", "model", "classification"]
+    },
+    {
+      "id": "ch25-c06",
+      "front": "What are the two rules of the Bell-LaPadula model?",
+      "back": "'No read up' — a subject cannot read an object with a higher classification than their clearance. 'No write down' — a subject cannot write data to an object with a lower classification. Both rules protect confidentiality.",
+      "tags": ["bell-lapadula", "mac", "confidentiality"]
+    },
+    {
+      "id": "ch25-c07",
+      "front": "What is role-based access control (RBAC)?",
+      "back": "RBAC assigns permissions to roles (like job titles) rather than directly to users. Users are then assigned to roles. When permissions need to change, you update the role once, and all members immediately get the updated access.",
+      "tags": ["rbac", "model", "enterprise"]
+    },
+    {
+      "id": "ch25-c08",
+      "front": "What is attribute-based access control (ABAC)?",
+      "back": "ABAC evaluates rich policies that can reference any attribute of the subject, object, action, or environment — such as department, time of day, or device location. It is more expressive than RBAC but harder to audit.",
+      "tags": ["abac", "model", "policy"]
+    },
+    {
+      "id": "ch25-c09",
+      "front": "What is the principle of least privilege?",
+      "back": "Every user, process, or service should be granted exactly the permissions needed for its legitimate function — no more. It limits blast radius: a compromised subject with minimal permissions can cause less damage.",
+      "tags": ["least-privilege", "principle", "blast-radius"]
+    },
+    {
+      "id": "ch25-c10",
+      "front": "What is privilege creep, and how is it addressed?",
+      "back": "Privilege creep is the gradual accumulation of excess permissions over time as people change roles but old permissions are not removed. It is addressed through periodic access reviews — systematic audits of who has what permissions.",
+      "tags": ["privilege-creep", "access-review", "least-privilege"]
+    },
+    {
+      "id": "ch25-c11",
+      "front": "What is separation of duties?",
+      "back": "A control requiring that sensitive actions be completed by more than one person, so no single actor can commit fraud or cause catastrophic errors alone. Example: one person creates a payment, a different person approves it.",
+      "tags": ["separation-of-duties", "control", "insider-threat"]
+    },
+    {
+      "id": "ch25-c12",
+      "front": "What is the difference between vertical and horizontal privilege escalation?",
+      "back": "Vertical escalation: a lower-privileged user gains access to higher-privileged functionality (e.g., a regular user accessing admin pages). Horizontal escalation: a user accesses another user's resources at the same privilege level (e.g., viewing another user's records by changing a URL parameter — an IDOR).",
+      "tags": ["escalation", "idor", "broken-access-control"]
+    },
+    {
+      "id": "ch25-c13",
+      "front": "What is an IDOR (Insecure Direct Object Reference)?",
+      "back": "An IDOR is a horizontal privilege escalation bug where an object is accessed using a user-supplied identifier (like a URL parameter), and the server does not verify the requester owns or is entitled to that specific object.",
+      "tags": ["idor", "horizontal-escalation", "web"]
+    },
+    {
+      "id": "ch25-c14",
+      "front": "Why is checking authorization only in the UI (e.g., hiding a button) insufficient?",
+      "back": "A user or attacker can send HTTP requests directly to the server API, bypassing the UI entirely. The server must independently check authorization for every sensitive action on every request.",
+      "tags": ["server-side", "enforcement", "ui"]
+    },
+    {
+      "id": "ch25-c15",
+      "front": "What is just-in-time access, and what problem does it solve?",
+      "back": "Just-in-time access grants elevated permissions only for the duration of a specific approved task, then automatically revokes them. It eliminates standing privileges — persistent elevated access that an attacker could abuse if an account is compromised.",
+      "tags": ["just-in-time", "least-privilege", "cloud"]
+    },
+    {
+      "id": "ch25-c16",
+      "front": "What is the role of an Identity Provider (IdP) in authorization?",
+      "back": "An IdP is the authoritative source of identity claims (user attributes, group memberships, roles). Applications delegate authentication to it and receive tokens containing attributes that drive authorization decisions.",
+      "tags": ["idp", "identity", "federation"]
+    }
+  ]
+}

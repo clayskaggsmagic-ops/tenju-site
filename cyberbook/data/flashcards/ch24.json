@@ -1,0 +1,101 @@
+{
+  "chapter": "ch24",
+  "cards": [
+    {
+      "id": "ch24-c01",
+      "front": "What is the difference between authentication and authorization?",
+      "back": "Authentication proves who you are ('Who are you?'). Authorization decides what that identity is allowed to do ('What can you do?'). Authentication always comes first.",
+      "tags": ["authentication", "authorization", "fundamentals"]
+    },
+    {
+      "id": "ch24-c02",
+      "front": "Why is storing passwords in plain text dangerous?",
+      "back": "If the database is ever breached — by an outside attacker, a rogue employee, or a leaked backup — every user's password is immediately exposed. Because people reuse passwords, one breach cascades into many.",
+      "tags": ["passwords", "storage", "breach"]
+    },
+    {
+      "id": "ch24-c03",
+      "front": "How does password hashing work at a high level?",
+      "back": "The server runs the password through a one-way hash function and stores only the output (the hash). At login, it hashes the submitted password and compares it to the stored hash. The original password is never stored.",
+      "tags": ["hashing", "passwords", "storage"]
+    },
+    {
+      "id": "ch24-c04",
+      "front": "What is a salt, and why is it needed?",
+      "back": "A salt is a unique random value generated per user and combined with the password before hashing. It ensures that two users with the same password produce different hashes, defeating precomputed rainbow table attacks.",
+      "tags": ["salt", "hashing", "rainbow-table"]
+    },
+    {
+      "id": "ch24-c05",
+      "front": "What is a rainbow table, and why does it threaten unsalted hashes?",
+      "back": "A rainbow table is a precomputed lookup table mapping common passwords to their hash outputs. Because unsalted hashes are deterministic, an attacker can look up a stolen hash and instantly find the password. Salting defeats this by making each hash unique.",
+      "tags": ["rainbow-table", "attack", "hashing"]
+    },
+    {
+      "id": "ch24-c06",
+      "front": "What makes Argon2 and bcrypt better than MD5 or SHA-1 for passwords?",
+      "back": "Argon2 and bcrypt are designed to be deliberately slow and memory-intensive. They have a configurable cost factor that makes each hash computation take significant time, making brute-force attacks millions of times more expensive.",
+      "tags": ["argon2", "bcrypt", "password-hashing"]
+    },
+    {
+      "id": "ch24-c07",
+      "front": "What are the three classical authentication factors?",
+      "back": "Something you know (password, PIN), something you have (phone, hardware key, smart card), and something you are (fingerprint, face scan, biometric). MFA requires proof from more than one category.",
+      "tags": ["factors", "mfa", "authentication"]
+    },
+    {
+      "id": "ch24-c08",
+      "front": "How does a TOTP authenticator app generate its codes?",
+      "back": "The app and server share a secret key (exchanged during setup). Every 30 seconds, the app combines that secret with the current time using HMAC-SHA1 to produce a 6-digit code. The server performs the same calculation independently to verify.",
+      "tags": ["totp", "mfa", "otp"]
+    },
+    {
+      "id": "ch24-c09",
+      "front": "Why are hardware security keys (FIDO2) phishing-resistant when TOTP codes are not?",
+      "back": "A hardware key cryptographically verifies the domain of the website it is responding to. If a phishing site tricks you into pressing the button, the key's response will not match what the real server expects, so the login fails.",
+      "tags": ["fido2", "phishing", "mfa", "hardware-key"]
+    },
+    {
+      "id": "ch24-c10",
+      "front": "What is a passkey?",
+      "back": "A passkey is a passwordless credential using a public-private key pair. The private key never leaves the user's device. Authentication works by signing a server challenge; there is no shared secret to phish or database of passwords to steal.",
+      "tags": ["passkey", "passwordless", "public-key"]
+    },
+    {
+      "id": "ch24-c11",
+      "front": "What is a session token, and how does it maintain a logged-in state?",
+      "back": "After login, the server generates a large random token and sends it to the browser as a cookie. The browser attaches it to every subsequent request. The server looks it up to identify the user, avoiding the need to re-enter a password for each page.",
+      "tags": ["session", "cookie", "token"]
+    },
+    {
+      "id": "ch24-c12",
+      "front": "What do the HttpOnly and Secure cookie flags do?",
+      "back": "HttpOnly prevents JavaScript from reading the cookie, limiting damage from cross-site scripting attacks. Secure tells the browser to only send the cookie over HTTPS connections, preventing interception on unencrypted channels.",
+      "tags": ["cookie", "security", "flags"]
+    },
+    {
+      "id": "ch24-c13",
+      "front": "What is a JWT (JSON Web Token)?",
+      "back": "A JWT is a self-describing signed token with three Base64-encoded parts: a header, a payload of claims, and a signature. The server verifies the signature to confirm the token has not been tampered with, without needing to look anything up in a database.",
+      "tags": ["jwt", "token", "stateless"]
+    },
+    {
+      "id": "ch24-c14",
+      "front": "What problem does OAuth 2.0 solve?",
+      "back": "OAuth 2.0 lets you grant a third-party application limited, revocable access to your resources (e.g., calendar data) without sharing your password. The third party gets a scoped access token rather than your full credentials.",
+      "tags": ["oauth", "delegation", "access"]
+    },
+    {
+      "id": "ch24-c15",
+      "front": "What is credential stuffing?",
+      "back": "Credential stuffing is an automated attack where an attacker takes username/password pairs from one data breach and tries them on many other websites, exploiting the fact that people reuse passwords. MFA and unique passwords per site are the primary defenses.",
+      "tags": ["credential-stuffing", "attack", "reuse"]
+    },
+    {
+      "id": "ch24-c16",
+      "front": "What is single sign-on (SSO)?",
+      "back": "SSO is a pattern where you authenticate once with a central identity provider (like Google or an enterprise identity server) and are recognized as authenticated by multiple connected services without logging in again.",
+      "tags": ["sso", "federated-identity", "oidc"]
+    }
+  ]
+}

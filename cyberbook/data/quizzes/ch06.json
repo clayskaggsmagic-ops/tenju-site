@@ -1,0 +1,157 @@
+{
+  "chapter": "ch06",
+  "questions": [
+    {
+      "id": "ch06-q01",
+      "type": "mcq",
+      "prompt": "Which command shows your current location in the filesystem as an absolute path?",
+      "choices": [
+        "cd",
+        "ls",
+        "pwd",
+        "cat"
+      ],
+      "answer": 2,
+      "explanation": "pwd (print working directory) outputs your current location as an absolute path starting from the filesystem root. cd changes your location. ls lists the contents of a directory. cat prints the contents of a file."
+    },
+    {
+      "id": "ch06-q02",
+      "type": "mcq",
+      "prompt": "What does the command 'ls -la' do compared to plain 'ls'?",
+      "choices": [
+        "It lists files recursively through all subdirectories.",
+        "It lists all files (including hidden ones starting with a dot) in long format showing permissions, owner, size, and timestamps.",
+        "It lists only executable files.",
+        "It lists files sorted by modification date."
+      ],
+      "answer": 1,
+      "explanation": "-l enables long format (showing permission string, link count, owner, group, size, timestamp). -a shows all files, including hidden ones whose names begin with a dot. Combined, -la shows the complete picture of a directory's contents. Recursive listing would require -R, and sorting by date uses -t."
+    },
+    {
+      "id": "ch06-q03",
+      "type": "mcq",
+      "prompt": "In the command 'ps aux | grep sshd | wc -l', what does the pipe character do?",
+      "choices": [
+        "It writes the output of ps aux to a file named 'grep'.",
+        "It runs ps aux and grep sshd in parallel and combines their output.",
+        "It connects the stdout of each command to the stdin of the next, chaining the three programs together.",
+        "It separates alternative commands — only the one that succeeds runs."
+      ],
+      "answer": 2,
+      "explanation": "The pipe character (|) takes the stdout of the command on its left and feeds it as stdin to the command on its right. Here: ps aux generates a list of all processes; grep sshd filters that list for lines containing 'sshd'; wc -l counts the filtered lines. The result is the number of processes matching 'sshd'. No files are created; data flows directly between programs in real time."
+    },
+    {
+      "id": "ch06-q04",
+      "type": "mcq",
+      "prompt": "You run a command and want its error messages to disappear while still seeing normal output. Which redirection achieves this?",
+      "choices": [
+        "> /dev/null",
+        "2>/dev/null",
+        "< /dev/null",
+        ">> /dev/null"
+      ],
+      "answer": 1,
+      "explanation": "2>/dev/null redirects file descriptor 2 (stderr) to /dev/null, which discards everything written to it. Normal output (stdout, file descriptor 1) is unaffected and still appears in the terminal. > /dev/null would silence stdout. < /dev/null redirects stdin from /dev/null, which is different. >> /dev/null appends stdout to /dev/null, silencing it but not stderr."
+    },
+    {
+      "id": "ch06-q05",
+      "type": "short",
+      "prompt": "Explain the Unix philosophy of 'do one thing well and compose with pipes', using a concrete example.",
+      "answer": "Unix tools are designed to be small and focused: grep searches for patterns, sort sorts lines, uniq removes duplicates, wc counts things. Instead of building one huge tool that does all of these, you compose them with pipes. For example: 'cat access.log | grep \" 404 \" | awk '{print $1}' | sort | uniq -c | sort -rn' — this reads a web server log, filters for 404 errors, extracts IP addresses, sorts them, counts unique entries, and sorts by count. No single step is complex; the composition achieves a sophisticated result.",
+      "explanation": "A good answer names specific tools, explains what each does individually, and shows how they combine to solve a problem neither could solve alone. The student should articulate why composability is valuable — each tool is testable, replaceable, and understandable in isolation."
+    },
+    {
+      "id": "ch06-q06",
+      "type": "mcq",
+      "prompt": "Which of the following commands would find all SUID executables on a Linux system?",
+      "choices": [
+        "ls -la / | grep s",
+        "find / -type f -perm -4000 2>/dev/null",
+        "grep -r suid /usr/bin",
+        "ps aux | grep root"
+      ],
+      "answer": 1,
+      "explanation": "find / -type f -perm -4000 searches the entire filesystem (/) for regular files (-type f) where the SUID bit is set (-perm -4000, where 4000 is the SUID bit in octal and the leading dash means 'at least these bits'). 2>/dev/null discards permission-denied errors. The other options would not reliably identify SUID files: ls only looks at one directory, grep searches text content, and ps shows running processes not file permissions."
+    },
+    {
+      "id": "ch06-q07",
+      "type": "lab",
+      "prompt": "On your own Linux or macOS machine, open a terminal and use the command 'ss -tnlp' (you may need 'sudo ss -tnlp' to see process names). List the ports that are actively listening. For each one, identify the program name and research what service it represents. Are any ports open that you did not expect?",
+      "answer": "You should see ports bound to network addresses. Common expected services: port 22 (sshd — SSH remote login), port 53 (DNS resolver), port 631 (CUPS — printing), port 5353 (mDNS/Avahi for local discovery). Unexpected listeners — especially on high-numbered ports or bound to all interfaces (0.0.0.0) rather than just localhost — warrant investigation. Knowing your system's normal 'listening port' baseline is fundamental to detecting intrusions.",
+      "explanation": "This lab builds the habit of knowing your system's normal state. In security, 'baseline then detect deviations' is a core practice. An unexpected listening port is a classic indicator of compromise or misconfiguration. Students learn to use ss, interpret its output columns (State, Local Address:Port, Process), and connect abstract networking knowledge to their own machine."
+    },
+    {
+      "id": "ch06-q08",
+      "type": "mcq",
+      "prompt": "What is PATH hijacking?",
+      "choices": [
+        "An attacker changes a file's absolute path by moving it to a new directory.",
+        "An attacker places a malicious program with the same name as a common command in a directory that appears earlier in the PATH variable, causing their version to run instead.",
+        "An attacker intercepts network traffic on the path between two computers.",
+        "An attacker modifies the shebang line of a script to point to a malicious interpreter."
+      ],
+      "answer": 1,
+      "explanation": "When you type a command like 'ls', the shell searches PATH directories left to right and runs the first match. If an attacker places a file named 'ls' containing malicious code in a directory like /tmp that appears before /bin in PATH, typing 'ls' executes the attacker's code. This is PATH hijacking. Defenders prevent it by ensuring PATH does not include writable directories, and especially not the current directory (.) unless it is last."
+    },
+    {
+      "id": "ch06-q09",
+      "type": "short",
+      "prompt": "Write a one-line shell command that searches /var/log/auth.log for the word 'Failed' (indicating failed login attempts), counts how many times it appears, and saves that count to a file called /tmp/failcount.txt.",
+      "answer": "grep -c 'Failed' /var/log/auth.log > /tmp/failcount.txt — or equivalently — grep 'Failed' /var/log/auth.log | wc -l > /tmp/failcount.txt. The first version uses grep's built-in -c flag which counts matching lines directly. The second pipes to wc -l to count lines. The > redirects stdout to the output file.",
+      "explanation": "This question tests the ability to compose grep, wc, and output redirection into a single pipeline. It also connects to real security work: monitoring auth.log for failed logins is a standard intrusion detection practice. Students should know that -c in grep is equivalent to piping to wc -l but more efficient."
+    },
+    {
+      "id": "ch06-q10",
+      "type": "mcq",
+      "prompt": "In a Bash script, what does the line #!/bin/bash at the very top accomplish?",
+      "choices": [
+        "It is a comment explaining what the script does.",
+        "It tells the OS to run the script with the Bash interpreter located at /bin/bash.",
+        "It sets the PATH variable to include /bin.",
+        "It prevents the script from running as root."
+      ],
+      "answer": 1,
+      "explanation": "The shebang line (#! followed by a path) tells the OS kernel which interpreter program should be used to execute this script file. When you run ./myscript.sh, the kernel reads the first line, finds the shebang, and launches /bin/bash to interpret the rest of the file. Without it, the kernel may not know how to run the script or may use the wrong interpreter. # alone starts a comment in Bash, but the #! combination at the very start of a file is special."
+    },
+    {
+      "id": "ch06-q11",
+      "type": "lab",
+      "prompt": "On your own Linux or macOS machine, write a small Bash script that: (1) prints your current username, (2) prints the current date, (3) lists all files in your home directory, and (4) counts how many files are in your home directory. Make the script executable with chmod +x and run it. Paste what the output looks like.",
+      "answer": "The script should use: echo $USER or whoami for the username; date for the date; ls ~ to list home directory files; ls ~ | wc -l to count them. After chmod +x scriptname.sh, running ./scriptname.sh should display each piece of information with appropriate labels. The count should match the visible number of files (remember that ls without -a skips hidden files).",
+      "explanation": "Hands-on scripting practice solidifies the concepts of variables, command substitution, pipes, and redirection. The chmod step reinforces Chapter 4's permission concepts in a practical context. Students who do this exercise will have written and run their first security-adjacent automation script."
+    },
+    {
+      "id": "ch06-q12",
+      "type": "mcq",
+      "prompt": "You are investigating a Linux system and want to see which program has a file open at the path /etc/shadow (the shadow password file). Which command is most directly useful?",
+      "choices": [
+        "ps aux | grep shadow",
+        "find /etc -name shadow",
+        "lsof /etc/shadow",
+        "cat /etc/shadow"
+      ],
+      "answer": 2,
+      "explanation": "lsof (list open files) with a specific file path shows all processes that currently have that file open. This is the direct, purpose-built tool for this task. ps aux | grep shadow might find processes with 'shadow' in their command name but would not identify which processes have the file open as a file descriptor. find locates the file but does not show who has it open. cat reads the file (and would require root permission for /etc/shadow anyway)."
+    },
+    {
+      "id": "ch06-q13",
+      "type": "short",
+      "prompt": "Explain why security professionals prefer using sudo over logging in directly as root, and describe one limitation of this preference.",
+      "answer": "sudo requires the user to enter their own password before running each elevated command, providing a moment of friction that prevents accidental privilege use. Every sudo command is logged in the system audit log with the user's identity, the time, and the exact command — providing an audit trail. If the user's account is compromised, the attacker still needs the user's password for each sudo command. The limitation is that a user with broad sudo permissions (like sudo ALL) effectively has root access anyway, just with extra steps. Also, if the user's password is weak or compromised, sudo provides little additional protection.",
+      "explanation": "Strong answers should mention both the affirmative benefits (friction, logging, audit trail) and the caveats (overly broad sudo grants, password compromise). Students who connect this to the principle of least privilege — only granting sudo access to the specific commands needed — demonstrate deeper understanding."
+    },
+    {
+      "id": "ch06-q14",
+      "type": "mcq",
+      "prompt": "The command 'tail -f /var/log/syslog' is useful because:",
+      "choices": [
+        "It shows the entire syslog file from the beginning.",
+        "It deletes old entries from syslog to free up disk space.",
+        "It continuously shows new lines added to the file in real time, useful for monitoring live log activity.",
+        "It compresses syslog and saves it to /var/log/syslog.gz."
+      ],
+      "answer": 2,
+      "explanation": "tail shows the last lines of a file; the -f (follow) flag makes it watch the file for new content and print each new line as it is appended. This is essential for real-time log monitoring — a security analyst watching for suspicious authentication attempts or error spikes can use tail -f to see events as they happen. It stays running until you press Control-C."
+    }
+  ]
+}

@@ -1,0 +1,219 @@
+Chapter 22. Cryptography I: Secrecy, Symmetric Encryption, and Hashing.
+
+Cryptography is how we enforce confidentiality and integrity mathematically rather than physically. In this chapter we start from first principles — what does it mean to keep a secret, and how do you keep a secret when the channel you are using cannot be trusted? We work through symmetric encryption: a shared secret key used to scramble and unscramble data, and the modern ciphers like AES that implement it. Then we move to hashing: a one-way mathematical function that turns any amount of data into a fixed-length fingerprint, and why that fingerprint is essential for verifying integrity. We meet message authentication codes, which combine hashing and a secret key to prove both integrity and origin. Throughout, we use analogies — locked boxes, paint mixing, fingerprints — and then immediately show how the real mechanism works, so you leave with genuine intuition rather than just metaphors.
+
+Cryptography is one of those topics that sounds impossibly mathematical from the outside and turns out to be surprisingly intuitive once you have the right pictures in your head. We will spend two chapters on it — this one and Chapter 23 — and by the end you will understand not just that encryption happens, but roughly why it is hard to break, how the keys work, and why the choice of algorithm matters.
+
+In Chapter 21 we established the CIA triad: Confidentiality, Integrity, and Availability. Cryptography is primarily in the service of the first two. Encryption enforces confidentiality: it scrambles data so that anyone who intercepts it cannot read it. Hashing, which we will meet later in this chapter, enforces integrity: it produces a fingerprint that lets you verify that data has not been tampered with. These two tools, used together and alone, underpin almost every security system you will encounter — TLS (which we met in Chapter 18), password storage (Chapter 24), digital signatures (Chapter 23), and code signing (Chapter 23 and Chapter 26).
+
+Let us start at the very beginning.
+
+What Encryption Actually Is.
+
+Encryption is the process of transforming data — called plaintext — into an unreadable scrambled form called ciphertext, using a secret ingredient called a key. Anyone who has the correct key can reverse the process, called decryption, and recover the original plaintext. Anyone who intercepts the ciphertext but does not have the key sees only noise.
+
+This is different from encoding, a word that often gets confused with encryption. Encoding transforms data from one format to another for the sake of compatibility or representation — base64 encoding, for example, turns binary data into printable ASCII characters so it can be embedded in an email. Encoding has no secret key and provides no security: anyone who knows the encoding scheme (which is public) can decode it instantly. Encryption has a secret key and provides confidentiality: without the key, decryption is computationally infeasible.
+
+Encryption is also different from obfuscation, which means making something confusing or hard to follow without a formal mathematical guarantee. Obfuscated code is harder to read, but a dedicated analyst can follow it. Broken encryption is not just harder to read — breaking it requires solving a mathematical problem designed to be computationally impossible with any technology known to exist.
+
+That phrase — computationally infeasible — is worth holding onto. Modern cryptography does not guarantee that ciphertext is literally impossible to decrypt without the key. It guarantees that doing so would require more computing power than exists in the observable universe, or more time than the universe has been alive, or both. That is a practical impossibility, which is the only kind that matters.
+
+A Brief, Honest History.
+
+People have been encrypting messages for thousands of years. Julius Caesar used a simple substitution cipher: shift each letter in the alphabet by three positions, so A becomes D, B becomes E, and so on. The message "HELLO" would become "KHOOR." To decrypt, the recipient shifts back by three.
+
+The Caesar cipher is instructive because it fails in a way that teaches us what makes modern ciphers strong. The Caesar cipher's key is just a number from one to twenty-five (there are only twenty-six letters in the Latin alphabet). An attacker can try all twenty-five possible shifts in seconds. That is called an exhaustive search, or a brute-force attack: trying every possible key until one works.
+
+Another flaw: even if the attacker does not know the shift, they can analyze the frequency of letters. In English, the letter "e" appears far more often than any other. If you encrypt English text and the most common ciphertext letter is "H," the attacker can guess that "H" probably means "e," and work out the rest of the key from there. This is called frequency analysis, and it breaks every cipher that maps each letter to exactly one other letter.
+
+Good modern ciphers are designed to resist both attacks: the keyspace is enormous (not twenty-five possibilities, but two to the one hundred twenty-eight or two hundred fifty-six power), and the encryption process is specifically engineered to eliminate statistical patterns that would allow frequency analysis.
+
+Symmetric Encryption: One Key for Both Directions.
+
+Symmetric encryption is the simpler of the two main families of encryption. In symmetric encryption, the same key is used to both encrypt and decrypt. Think of it as a padlock and a key, where the same physical key locks the box and unlocks it.
+
+Here is the analogy in detail. Imagine you and a friend want to exchange private letters. You buy a padlock and two copies of the key — one for you, one for your friend. When you want to send a letter, you put it in a box and lock it with the padlock. Your friend receives the locked box, uses their copy of the key to open it, and reads the letter. Anyone else who intercepts the box cannot open it because they do not have the key.
+
+Symmetric encryption works the same way, but mathematically. The plaintext goes in, the key does mathematical work on it, and ciphertext comes out. To decrypt, you apply a related mathematical operation using the same key, and plaintext comes back out.
+
+The critical phrase is "two copies of the key." You and your friend have to share the key somehow before you can communicate secretly. In the physical world, you might meet in person and hand over the key. In the digital world, this is the key distribution problem: how do you securely share a key before you have an encrypted channel to share it over? It sounds like a chicken-and-egg problem, and in the world of symmetric encryption it is. We will see how public key cryptography (Chapter 23) solves this beautifully. But first let us understand what symmetric encryption does once both parties have the key.
+
+How a Modern Cipher Works: The Intuition.
+
+Modern symmetric ciphers do not do simple substitution like Caesar. They do something much more thorough: they mix the data and the key together in many rounds of complex mathematical operations, until the output bears no statistical resemblance to the input, and every bit of the output depends on every bit of the key and the input.
+
+Here is an analogy that captures the spirit of it. Imagine the plaintext as a bucket of yellow paint and the key as a bucket of blue paint. You pour them together, mix thoroughly, and get green paint. The green paint is the ciphertext. You cannot un-mix paint — green paint does not let you recover the original yellow. But if you know exactly what shade of blue was added, and exactly how much, a very clever chemist could in principle reverse-engineer the yellow. The "very clever chemist" is the decryption algorithm, and "knowing the blue" is knowing the key.
+
+Now imagine doing this mixing operation not once but many times, with different derived sub-keys each round, scrambling and substituting in complex patterns. After enough rounds, the output looks like random noise. This is, loosely, how block ciphers like AES work.
+
+AES: The Standard We Trust Today.
+
+AES — the Advanced Encryption Standard — is the symmetric cipher that protects most encrypted data in the world today. It replaced an older standard called DES (the Data Encryption Standard) in 2001, after DES's 56-bit key length became short enough to brute-force with specialized hardware.
+
+AES operates on fixed-size blocks of data — specifically, blocks of 128 bits, which is sixteen bytes. Think of it as processing your data sixteen bytes at a time. For each block, AES applies a series of mathematical operations — substitutions, shifts, mixing — using the key and a set of derived sub-keys. It runs ten, twelve, or fourteen rounds of these operations depending on whether you use a 128-bit, 192-bit, or 256-bit key.
+
+AES-128 means AES with a 128-bit key. That key can be any one of two to the 128th power possible values — a number with about 39 digits in it. If an attacker wanted to try every possible AES-128 key by brute force, and they had every computer on Earth working on the problem, it would take many times longer than the age of the universe. That is not a metaphor — it is a straightforward calculation that security researchers regularly perform to set confidence levels.
+
+Modes of Operation.
+
+AES encrypts a block of 128 bits at a time. What happens when your data is longer than 128 bits? This is where modes of operation come in. A mode of operation describes how you apply a block cipher to data of arbitrary length.
+
+The simplest mode is ECB, Electronic Code Book. In ECB mode, you divide your data into 128-bit blocks and encrypt each one independently with the same key. This is dangerous in a subtle way: if two blocks of plaintext are identical, they will produce identical ciphertext blocks. An attacker who sees the ciphertext can detect patterns — they know when two parts of the file were the same, even without decrypting anything. For anything with repeating structure (like many image formats), ECB mode leaks information visually.
+
+A much better mode is CBC, Cipher Block Chaining. In CBC mode, before encrypting each block, you XOR — that is, combine bit by bit — the block with the ciphertext of the previous block. The first block is XOR'd with a random value called an initialization vector, or IV. The effect is that two identical plaintext blocks will produce different ciphertext blocks, because each block's encryption feeds into the next. XOR, for those unfamiliar, is a bitwise operation that outputs one if the two input bits are different and zero if they are the same — it is a standard and efficient bit-mixing operation.
+
+Even better for many purposes is GCM, Galois/Counter Mode. GCM combines encryption with authentication — it not only encrypts data but also produces a tag that lets the receiver verify the ciphertext has not been tampered with. When you see AES-256-GCM in a TLS configuration or a security document, you are seeing a cipher (AES), a key length (256 bits), and a mode (GCM) all specified together.
+
+Stream Ciphers: ChaCha20.
+
+AES is a block cipher. There is another family called stream ciphers, which encrypt data one bit or byte at a time rather than in blocks. Stream ciphers generate a long pseudorandom stream of bits called a keystream from the key, and then XOR the keystream with the plaintext bit by bit. If the keystream is perfectly random, this is a one-time pad — theoretically unbreakable. Practically, keystreams are pseudorandom rather than truly random, but very good pseudorandom generators are hard to distinguish from truly random ones.
+
+ChaCha20 is a modern, fast stream cipher designed by Dan Bernstein. It is used in TLS alongside AES (many TLS connections use ChaCha20-Poly1305, which pairs the cipher with an authentication algorithm called Poly1305). ChaCha20 is particularly attractive because it performs very well in software, making it suitable for devices like mobile phones that do not have dedicated AES hardware acceleration.
+
+Hashing: Fingerprints for Data.
+
+Encryption protects confidentiality. Hashing protects integrity — and the way it works is fundamentally different. Let us take a step back and think about the problem.
+
+Suppose you download a large software package from the internet. How do you know the file you received is exactly the file the developer published, and not a version that has been corrupted in transit or replaced by an attacker? One answer: have the developer publish a fingerprint of the file, computed in a reproducible way. You compute the same fingerprint on the file you received and compare the two. If they match, the file is intact.
+
+A cryptographic hash function is the algorithm that computes that fingerprint. It takes any amount of input data — a single byte, a thousand bytes, a twenty-gigabyte video file — and produces a fixed-length output called a hash or a digest. The output size depends on the specific algorithm: SHA-256 (pronounced "shaw two fifty-six") produces 256-bit hashes (32 bytes), usually written as 64 hexadecimal characters. SHA-512 produces 512-bit hashes. A hexadecimal character represents four bits, so 64 hex characters represents 256 bits of data.
+
+The Four Properties That Make a Hash Cryptographic.
+
+Not every mathematical function that produces a fixed-length output from variable input is a cryptographic hash. A cryptographic hash function must satisfy four specific properties. These properties are what make hashes useful for security.
+
+The first property is determinism: the same input always produces the same output. Hash the string "hello" and you will always get the same digest, every time, on every machine that uses the same algorithm. This is what makes comparison possible.
+
+The second property is efficiency: computing the hash of any input must be fast. This is important because hashing is used constantly — every TLS handshake computes hashes, every file download is verified, every password database entry involves a hash. If hashing were slow, it would become a bottleneck.
+
+The third property is preimage resistance: given a hash output, it must be computationally infeasible to find an input that produces that output. In plain terms: if you know the fingerprint, you cannot reverse-engineer the original file. This is the "one-way" property. A hash function with good preimage resistance behaves like a meat grinder — it is easy to feed a steak in, and essentially impossible to reconstruct the steak from the ground meat.
+
+The fourth property is collision resistance: it must be computationally infeasible to find two different inputs that produce the same output. Two different inputs producing the same hash is called a collision. Since hash functions map an infinite number of possible inputs to a finite number of outputs, collisions must theoretically exist — but a good hash function makes them practically impossible to find deliberately.
+
+A fifth property worth mentioning, closely related to collision resistance, is the avalanche effect: changing even a single bit of the input should completely change the output in an unpredictable way. You cannot incrementally modify an input to get incrementally closer to a target hash. The output changes dramatically with any input change.
+
+SHA Family: What We Use Now.
+
+The SHA family — Secure Hash Algorithm — is the standard family of cryptographic hash functions standardized by NIST, the U.S. National Institute of Standards and Technology.
+
+MD5, Message Digest 5, and SHA-1 were once widely used. MD5 produces 128-bit hashes; SHA-1 produces 160-bit hashes. Both are now broken in the collision resistance sense: researchers have found practical techniques to generate collisions deliberately. In 2017, Google's Project Zero team demonstrated a practical SHA-1 collision: they created two different PDF files with identical SHA-1 hashes. This means that SHA-1 can no longer be used to verify file integrity or sign documents, because an attacker could substitute one file for another while preserving the hash. Both MD5 and SHA-1 should be treated as legacy algorithms, not used for any new security-critical purpose.
+
+SHA-256, part of the SHA-2 family, is the current workhorse. It is used in TLS certificate signing, Bitcoin, Git commit identifiers, and countless other systems. SHA-3, a completely different algorithm internally (it uses a construction called a sponge rather than the Merkle-Damgård structure used by SHA-1 and SHA-2), was standardized in 2015 as an alternative in case weaknesses were found in SHA-2. Both SHA-256 and SHA-3-256 are considered strong today.
+
+Hashing in Practice: Verifying Files.
+
+Let us make hashing concrete. Suppose the developer of a software tool publishes their installer alongside a SHA-256 checksum — a hash of the installer file. When you download the installer, you can run a command-line tool to compute the SHA-256 hash of the file you received and compare it to the published hash. If the two match, you can be confident the file was not modified in transit.
+
+On a Mac or Linux machine, a similar tool is shasum -a 256 installer.zip. On Windows, Get-FileHash installer.zip -Algorithm SHA256 works in PowerShell. You would not type these during the narrated portion of the audiobook, but the point is: this is not just a theoretical exercise — it is a command that exists on every modern system and that any user can run.
+
+The limitation: this only helps if you received the published hash through a trustworthy channel. If an attacker also replaced the published hash on the developer's website, you would be comparing a fake hash against a fake file and concluding they match. This is why file hashes are often published alongside a digital signature (Chapter 23) that lets you verify the hash itself came from the developer.
+
+Message Authentication Codes: Hashing with a Key.
+
+Here is a problem. Suppose you want to verify not just that data has not been corrupted accidentally, but that it has not been tampered with by an active attacker who is smart enough to also compute the correct hash of the modified data and substitute it. A hash alone does not protect you from this: anyone can compute a hash. An attacker who changes a message can just compute the hash of the modified message and attach it.
+
+What you need is a way to prove that the hash was computed by someone who knows a secret key — a way to authenticate the integrity check itself. This is what a Message Authentication Code, or MAC, provides.
+
+A MAC is a hash computed using both the data and a secret key. If you change the data or the key, the MAC changes. Since only the sender and receiver know the key, an attacker who intercepts the message cannot compute a valid MAC for the modified version — they do not know the key.
+
+The most common modern construction is HMAC, which stands for Hash-based Message Authentication Code. HMAC takes a hash function (typically SHA-256) and a key, and combines them in a carefully specified way that is provably secure as long as the underlying hash function is preimage resistant.
+
+Think of HMAC as a wax seal on a letter, but one that only you and the recipient have the wax for. Anyone can see the seal and verify its shape, but only someone with the same wax can produce a valid one. If the letter arrives with a broken seal, you know someone tampered with it. If it arrives with an intact seal, you know it was sealed by someone who had your wax.
+
+HMAC is used widely inside TLS (Chapter 18): after encrypting data, TLS also computes an HMAC of the ciphertext so that the receiver can verify the data has not been modified in transit. This provides integrity and authenticity on top of the confidentiality that encryption provides.
+
+Password Hashing: A Special Case.
+
+There is one application of hashing that is important enough to call out here, even though Chapter 24 will go into much more depth: storing passwords.
+
+When a website stores your password, it should not store the password itself. If it did, and the database were stolen, the attacker would have everyone's actual passwords. Instead, websites should store a hash of the password. When you log in, the website hashes what you typed and compares it to the stored hash. If they match, your password is correct.
+
+But ordinary fast hash functions like SHA-256 are not appropriate for passwords, even though they are excellent for file verification. The problem is precisely that they are fast: an attacker who steals a database of SHA-256 password hashes can try billions of guesses per second on modern graphics hardware. Within hours or days, they can crack simple passwords through sheer speed.
+
+Password hashing uses special algorithms — bcrypt, scrypt, Argon2 — that are deliberately slow and memory-intensive. The slowness is not a bug; it is the feature. When you log in, the one second it takes to verify your password is imperceptible to you. But for an attacker trying billions of guesses, that one second per guess means billions of seconds to search the full space. We explore this in depth in Chapter 24.
+
+This is an important lesson about cryptography in general: the right tool for one job may be the wrong tool for another job, even when the underlying operations look similar. Always use the algorithm that was designed for your specific use case.
+
+The Birthday Problem: Why Collision Resistance Is Harder Than You Think.
+
+Here is a subtle point about hash functions that trips up many beginners. Intuitively, you might think that a 256-bit hash has two to the 256th power possible outputs, so an attacker would need to try two to the 256th power inputs before finding a collision. That would be astronomically many. But the reality is that collisions can be found much faster than that because of something called the birthday paradox.
+
+The birthday paradox comes from a counterintuitive fact about probability. If you want to find a person who shares your specific birthday, you need about 183 people before there is a fifty percent chance one of them matches you. But if you just want any two people in a room to share a birthday with each other (not specifically you), you only need about twenty-three people before there is a fifty percent chance.
+
+The same principle applies to hash collisions. Finding an input that produces a specific target hash requires trying about as many inputs as there are possible hashes — which for SHA-256 is indeed two to the 256th power. But finding any two inputs that produce the same hash only requires about two to the 128th power tries — the square root of the total space. Two to the 128th power is still an impossibly large number, which is why SHA-256 is still secure, but it is vastly smaller than you might naively assume.
+
+This is why security researchers pay close attention to the output size of hash functions. An algorithm with a 64-bit hash has only two to the 32nd power effective collision resistance — about four billion. That is easily achievable with modern hardware in seconds. A 128-bit hash has effective collision resistance of about two to the 64th power — about eighteen quintillion — which is strong but not infinitely so. SHA-256's 256-bit output gives effective collision resistance of two to the 128th power — beyond any foreseeable attack.
+
+This is also why MD5's 128-bit hash and SHA-1's 160-bit hash have been practically attacked: the effective collision resistance of 64 bits and 80 bits respectively has come within reach of determined research teams with large computing resources.
+
+Putting It Together: Confidentiality and Integrity.
+
+At this point you have two powerful tools. Symmetric encryption provides confidentiality: an attacker who intercepts your ciphertext sees noise. Hashing (plus a MAC) provides integrity: a receiver can verify that the message they received is the message the sender sent, unchanged.
+
+Real secure protocols use both. Look back at the TLS session we studied in Chapter 18. TLS encrypts your web traffic — confidentiality. TLS also includes a MAC on every record — integrity. It uses both because both matter: you want the contents of your banking session to be unreadable by eavesdroppers, and you also want assurance that nobody has modified the response from your bank's server while it was in transit.
+
+The combination of encryption and a MAC addresses two of the three CIA triad properties simultaneously. In Chapter 23, we will meet the third tool in the cryptographer's kit: public key cryptography, which solves the key distribution problem and adds a fourth capability — authentication. Public key cryptography lets Alice prove to Bob that she is Alice, even if they have never met before and have no pre-shared secret.
+
+What Symmetric Encryption Cannot Do.
+
+Before we close this chapter, let us be honest about what symmetric encryption cannot solve on its own. The key distribution problem is the fundamental limitation. If Alice and Bob want to encrypt communications symmetrically, they need to share a key securely before they start. But sharing a key securely requires an already-secure channel — which is circular.
+
+In practice, there are three ways this gets resolved. The first is key agreement in person or out of band: Alice and Bob meet physically and exchange keys, or agree on a key through a separate trusted channel (phone, letter). This works for small deployments but does not scale to the internet, where your browser needs to establish encrypted communications with servers it has never interacted with before.
+
+The second is a trusted third party: a key distribution center holds the keys and distributes them to parties who trust the center. This is how Kerberos, a network authentication protocol used in corporate Windows environments, works. The problem is that the key distribution center becomes a high-value target.
+
+The third — and the one that powers the internet — is public key cryptography. We will see in Chapter 23 how public key cryptography allows two strangers to establish a shared symmetric key over a completely public channel, without ever having met. This is the magic trick that makes HTTPS work, and it is one of the most beautiful ideas in computer science.
+
+Key Terms.
+
+Plaintext — The original, readable data before encryption is applied.
+
+Ciphertext — The encrypted, scrambled form of data produced by applying an encryption algorithm and key to plaintext.
+
+Encryption — The process of transforming plaintext into ciphertext using a key, so that only holders of the key can reverse the transformation.
+
+Decryption — The reverse of encryption: using a key to transform ciphertext back into plaintext.
+
+Encoding — Transforming data from one format to another for compatibility or representation purposes, with no secret key and no confidentiality guarantee.
+
+Symmetric encryption — Encryption in which the same key is used for both encrypting and decrypting data.
+
+Key — A piece of secret data — typically a string of random bits — that parameterizes an encryption or hashing algorithm.
+
+AES (Advanced Encryption Standard) — The dominant symmetric block cipher today. It operates on 128-bit blocks and supports 128, 192, or 256-bit keys.
+
+Block cipher — An encryption algorithm that operates on fixed-size chunks (blocks) of data, applying multiple rounds of mathematical operations.
+
+Stream cipher — An encryption algorithm that generates a pseudorandom keystream and XOR's it with plaintext one bit or byte at a time. ChaCha20 is a prominent modern example.
+
+Mode of operation — A method for applying a block cipher to data of arbitrary length. Important examples include CBC (Cipher Block Chaining) and GCM (Galois/Counter Mode).
+
+GCM (Galois/Counter Mode) — An encryption mode that combines encryption with an integrity check (authentication tag), providing both confidentiality and authenticity.
+
+Cryptographic hash function — A mathematical function that takes any-length input and produces a fixed-length output (digest), and that satisfies determinism, efficiency, preimage resistance, and collision resistance.
+
+Digest (hash) — The fixed-length output of a cryptographic hash function; a fingerprint of the input data.
+
+Preimage resistance — The property that given a hash output, it is computationally infeasible to find an input that produces it. The "one-way" property.
+
+Collision resistance — The property that it is computationally infeasible to find two different inputs that produce the same hash output.
+
+Avalanche effect — The property that changing even one bit of input causes a completely different, unpredictable output from a hash function.
+
+SHA-256 — A member of the SHA-2 hash function family, producing 256-bit digests. The current workhorse of cryptographic hashing.
+
+MAC (Message Authentication Code) — A tag computed from data and a secret key that proves both the integrity of the data and that it came from someone who knows the key.
+
+HMAC (Hash-based Message Authentication Code) — A standard construction for building MACs using a cryptographic hash function and a key.
+
+Birthday paradox — The counterintuitive probability result that finding any two matching items in a set is much easier than finding an item that matches a specific target, making collisions easier to find than naive analysis suggests.
+
+Key distribution problem — The challenge of securely sharing a symmetric key between two parties before they have an established secure channel.
+
+Recap.
+
+Cryptography uses mathematics to enforce two of the three CIA triad properties. Encryption provides confidentiality by turning readable plaintext into incomprehensible ciphertext using a key — only someone with the key can reverse the process. Symmetric encryption uses the same key for both encrypting and decrypting. AES is the dominant symmetric cipher today; it operates on 128-bit blocks, uses 128, 192, or 256-bit keys, and applies many rounds of complex mathematical operations to eliminate any statistical relationship between the plaintext and the ciphertext. The choice of mode of operation matters too: GCM is preferred because it combines encryption with authentication.
+
+Hashing provides integrity. A cryptographic hash function takes any input and produces a fixed-length fingerprint, or digest. Four properties make it useful for security: it is deterministic, fast, one-way (preimage resistant), and collision resistant. SHA-256 is the current standard; MD5 and SHA-1 are broken and should not be used for security. A hash alone cannot stop an active attacker from replacing both a message and its hash — for that you need a MAC, which ties the integrity check to a secret key. HMAC is the standard construction.
+
+Both tools together handle confidentiality and integrity beautifully. What symmetric encryption cannot solve is the key distribution problem: how do two strangers share a key securely? That is the problem Chapter 23 was written to answer, through the remarkable machinery of public key cryptography.

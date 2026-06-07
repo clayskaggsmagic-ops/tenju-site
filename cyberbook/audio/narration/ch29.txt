@@ -1,0 +1,195 @@
+Chapter 29. Memory Corruption: Buffer Overflows and Friends.
+
+Memory corruption vulnerabilities are among the oldest, most studied, and still most dangerous classes of security flaw in software. They arise from a fundamental property of certain programming languages: the program itself is responsible for keeping track of how much memory it is using, and if it forgets — or is tricked into forgetting — the consequences can be catastrophic. This chapter builds from the ground up on how programs use memory (particularly the stack and the heap), explains exactly how a buffer overflow subverts that structure, and traces the decades-long arms race between attackers who exploit memory bugs and defenders who have built increasingly clever mechanisms to stop them. By the end you will understand not just what these bugs are but why they exist, how defenses work, and why the field is moving toward programming languages that make this entire class of bug nearly impossible.
+
+A Room That Is Too Small for Its Furniture.
+
+Imagine you are moving into a new apartment. The living room is exactly twelve feet wide. You order a couch, and when it arrives, it turns out to be sixteen feet long. What do you do? In the real world, the couch cannot fit — you either return it or cut it down. But now imagine a particularly oblivious mover who, rather than noticing the problem, simply pushes the couch into the room anyway. The extra four feet of couch, having no living room to occupy, would crash through the wall into the neighboring apartment — possibly knocking things over, rearranging furniture, or disrupting the neighbors' lives in ways they had not authorized.
+
+That, in a physical analogy, is a buffer overflow. A buffer is a fixed-size region of memory that a program allocates to hold some particular data. An overflow happens when more data arrives than the buffer has room for, and the excess spills into adjacent memory that was meant for something else entirely. That "something else" might be a return address, a function pointer, a security flag, or another piece of data that governs the program's behavior — and when it gets overwritten by attacker-controlled content, the attacker gains the ability to redirect what the program does next.
+
+Buffer overflows are not new. They were first documented in the computer security literature in the 1970s, became practically notorious in the 1980s (a buffer overflow was one mechanism used by the Morris Worm of 1988, the first self-replicating program to spread across the internet), and have continued to appear in the wild ever since. Understanding them is foundational — not just for their own sake, but because the entire edifice of memory corruption security and its defenses is built on the same underlying concepts.
+
+First, Understand How Programs Use Memory.
+
+To understand a buffer overflow, you need to understand how a running program organizes its memory. We touched on this in Chapter 5 when we talked about processes and memory. Here we go deeper.
+
+When a program runs, the operating system gives it a region of memory to work with. That memory is organized into several distinct sections. Think of it as a high-rise building where different floors serve different purposes.
+
+The lowest floors are where the program's actual machine code lives — the compiled instructions that the CPU executes. This region is sometimes called the text segment. It is generally read-only; a program cannot overwrite its own instructions during normal execution.
+
+Above that is the data segment, which holds global and static variables — data that exists for the entire lifetime of the program and is set aside when the program starts.
+
+Higher up is a region called the heap. The heap is for dynamic memory allocation: when a program does not know in advance how much data it will need to hold and creates or destroys storage as it runs, that storage comes from the heap. Heap memory is requested and released explicitly by the programmer.
+
+And then, at the very top of the program's address space (or in many architectures, near the very top of the memory assigned to the process), is the stack. The stack is where the local variables and bookkeeping information for each function call live. Understanding the stack is essential to understanding buffer overflows.
+
+The Stack: Last In, First Out.
+
+The stack works on a simple principle called last-in-first-out. Think of it like a stack of plates: you add plates to the top, and you take plates from the top. In a program, every time a function is called, the program pushes a new "frame" onto the top of the stack. That frame contains the function's local variables, its parameters, and — critically — the return address: the memory address of the instruction in the calling function that should be resumed when this function finishes.
+
+When the function returns, its frame is popped off the stack, and execution jumps back to the return address. This mechanism is how nested function calls work, and it is elegant in its simplicity. But that elegance hides a vulnerability.
+
+Here is the critical observation: in many architectures, the return address is stored in memory immediately adjacent to the local variables of the function. If a local variable is a buffer — a fixed-size block of memory to hold some input — and the program writes more data into that buffer than it has room for, the overflow walks right over the adjacent memory and can overwrite the return address.
+
+The attacker controls what goes into the buffer. If they carefully craft the input so that the overflowing bytes contain an address of their choosing, they now control where the program will go when the function returns. Instead of returning to the legitimate calling code, the program jumps to attacker-specified code. That code can do anything the program itself could do — which, if the program is running with elevated privileges, means quite a lot.
+
+A Concrete Walk-Through.
+
+Let us trace through this with a simplified mental picture. Imagine a function in C, one of the programming languages most susceptible to this class of bug, that does something like the following: it creates a buffer — think of it as a row of twenty storage boxes — and then calls a function to copy user input into those boxes. The copying function does not check how many boxes there are; it just keeps copying until it finds a special marker character in the input that says "stop here."
+
+A normal user types their name: twelve characters. The function copies them into the first twelve boxes. Eight boxes remain empty. Everything is fine.
+
+An attacker types one hundred twenty characters, carefully chosen. The function copies all one hundred twenty, filling the twenty buffer boxes, overflowing into the neighboring memory region on the stack, writing over whatever was stored there. If the attacker knows the layout of the stack — and in older systems without protections, it was often predictable — they can place a specific value at exactly the offset where the return address lives. When the function returns, it jumps to whatever address the attacker placed there.
+
+Where does it jump? In the classic version of this attack, it jumps to code that the attacker injected into the buffer itself — machine instructions embedded in the attacker's long input string, sometimes called shellcode, because it typically opens a command shell that the attacker can control. The attacker has turned data into code.
+
+The C standard library functions most historically associated with this class of bug — functions with names like gets, strcpy, and sprintf — have no concept of a destination buffer's size. They will copy as much as they are given. This is why secure versions of these functions exist — fgets, strncpy, snprintf — that require the programmer to specify a maximum number of bytes to copy. A vast amount of security history is the story of programmers using the dangerous versions when they should have used the safe ones.
+
+Heap Overflows: The Same Idea, Different Address Space.
+
+The stack is not the only place where buffer overflows can occur. The heap — the region for dynamic memory allocation — can also be overflowed. Heap overflows are technically more complex than stack overflows because the heap does not have a return address sitting next to every buffer. Instead, the heap has metadata: internal bookkeeping structures that track which blocks of memory have been allocated, which are free, and how they are linked together.
+
+When an attacker overflows a buffer on the heap, they can corrupt this metadata. When the program next tries to allocate or free memory — normal operations that happen constantly — the corrupted metadata causes the memory allocator to do something unintended. The specific mechanics depend on the allocator implementation and the layout of heap objects, but the end result can be similar to a stack overflow: the attacker causes the program to execute code or overwrite a critical data structure.
+
+Heap overflows are often more difficult to exploit reliably than stack overflows, but they are also harder to mitigate, because the defenses that specifically target stack overflows do not apply to the heap. Many of the most powerful exploitation techniques of the past two decades have involved carefully orchestrating the state of the heap — sometimes called heap grooming — to create a predictable layout that makes the overflow behave in a controlled way.
+
+Use-After-Free: Using Memory That Has Been Given Back.
+
+Another major category of memory corruption vulnerability is use-after-free. This happens when a program allocates some memory on the heap, uses it, then frees it (tells the memory allocator it is no longer needed), and then — due to a bug — continues to use the memory through an old pointer that was not cleared.
+
+A pointer is a variable that holds the address of another piece of memory rather than data itself. Think of it as a note that says "the information you need is at this address." When memory is freed, the note still says the same address — but the memory manager now considers that address available for reuse. If the attacker can cause some new allocation to land at that same address, they control the contents of the memory that the old pointer still points to. When the program reads from or writes through that old pointer, it is now reading from or writing to attacker-controlled memory.
+
+Use-after-free vulnerabilities have been responsible for a large fraction of browser security bugs over the past decade. Web browsers process complex, attacker-controlled content (web pages) using programs that manage enormous amounts of dynamic memory (heap-allocated objects representing the page structure). The combination is a fertile ground for use-after-free bugs, and browser vendors have invested enormously in mitigations and in rewriting critical components in memory-safe languages.
+
+Format String Vulnerabilities: When Data Is Treated as Instructions.
+
+A format string vulnerability is a somewhat different class of bug, but it falls under the same broad umbrella of "attacker data influencing program behavior in unintended ways."
+
+Many programming languages have functions for formatted text output — functions that take a format string like "Your name is %s and your score is %d" and substitute real values in place of the percent-sign placeholders. In C, the relevant function is printf. A secure program calls printf with the format string hard-coded in the program — the programmer writes "Your name is %s" and passes the user's name separately. An insecure program might pass the user's input directly as the format string, something like calling printf with whatever the user typed.
+
+If the user types a name, nothing terrible happens. But if the user types a format string containing percent-sign directives, the function interprets those directives and uses them to read values off the stack or write values into memory. A user input like percent-sign followed by "n" (which in C tells printf to write the number of bytes output so far to an address on the stack) can be used to write arbitrary values to arbitrary memory locations. Format string vulnerabilities can achieve arbitrary code execution — the holy grail of exploitation — from what looks like a simple text input.
+
+Format string bugs are largely a historical artifact of C programming and are uncommon in modern code because most compilers now warn when they detect potential format string misuse, and most developers have learned to avoid the pattern. But they appear in legacy code and in embedded systems where old toolchains are still in use.
+
+The Defenders Respond: An Arms Race of Mitigations.
+
+Security researchers and operating system developers did not sit idle while attackers exploited buffer overflows. Over the decades, a series of increasingly sophisticated defenses was developed. Each defense raised the bar for exploitation without completely eliminating the underlying class of vulnerability — which is why the arms race continued.
+
+Non-Executable Memory: DEP and NX.
+
+The first generation of defenses attacked the attacker's strategy of injecting code. If an attacker places machine instructions in a buffer and then redirects execution to that buffer, what if the CPU simply refused to execute instructions from the data section of memory?
+
+Modern processors support a feature called the NX bit (No-eXecute) or XD bit (eXecute Disable), depending on the manufacturer. When the operating system marks a page of memory as non-executable, the CPU will generate a fault rather than execute instructions from that page. This means a buffer on the stack or heap can be overflowed, but the injected code in the buffer cannot be run — the CPU refuses.
+
+In Windows, this feature is exposed as DEP, Data Execution Prevention. In Linux, it is called the NX bit applied via executable page flags. Both were widely adopted in the mid-2000s.
+
+The attacker response was Return-Oriented Programming, or ROP. Since the attacker can no longer inject and run their own machine code, they instead look for short sequences of legitimate machine instructions already present in the program itself or in its loaded libraries — sequences that already exist in executable memory. These sequences, called gadgets, each end with a "return" instruction. The attacker chains them together by carefully constructing the stack so that each gadget returns to the next one. By stringing together enough gadgets, the attacker can build arbitrary computation without injecting a single new byte of code. ROP is significantly more complex than shellcode injection, but skilled attackers do it routinely.
+
+Stack Canaries: A Tripwire for Overflows.
+
+A stack canary is a value placed between a buffer and the return address on the stack, named after the canary birds that miners once carried into coal mines to detect poisonous gas. The canary is a random value chosen when the function begins. When the function is about to return, it checks whether the canary still has its original value. If an attacker has overflowed the buffer, they had to overwrite the canary to reach the return address — and the changed canary value will be detected. The program terminates instead of jumping to attacker code.
+
+Stack canaries are effective against simple, sequential overflow attacks. The attacker needs to know or predict the canary value to overflow past it undetected. Modern canaries are chosen randomly each time a program runs, which makes prediction difficult.
+
+But canaries have limits. They only protect the stack. They do not protect heap overflows. And there are techniques for bypassing canaries — for example, exploiting a separate information disclosure vulnerability to read the canary value before launching the overflow, or using a format string bug to write to an arbitrary location without overwriting the canary at all.
+
+ASLR: Randomizing the Map.
+
+Even if an attacker can redirect control flow, they need to know where to redirect it. In early systems, memory layouts were predictable — the stack was always at the same address, libraries were always loaded at the same addresses, and an attacker could hardcode an address in their exploit. Address Space Layout Randomization, or ASLR, breaks this predictability by randomizing the base address of the stack, heap, and loaded libraries each time a program starts.
+
+An attacker who does not know where the stack is cannot put the right return address in their overflow — they would need to guess, and a good ASLR implementation makes that guess essentially impossible. ASLR was added to Linux in 2001, to Windows Vista, and to macOS in 10.5. It is now standard across all major operating systems.
+
+ASLR's effectiveness depends on how many bits of randomness are used. On 32-bit systems, the address space is only four gigabytes, which limits the randomness — sometimes an attacker could brute-force the address. On 64-bit systems, the address space is so large that brute-forcing is not feasible. However, ASLR can be defeated by information disclosure vulnerabilities — bugs that let an attacker read a memory address, from which they can calculate the base address of a library and then compute all other addresses. This category of information leaks has become enormously valuable precisely because ASLR made addresses the scarce resource.
+
+For ASLR to protect a program fully, every component must be compiled as position-independent — meaning the code must be able to run correctly regardless of where it is loaded in memory. Code compiled this way is called PIE, position-independent executable. If a program is compiled without PIE, its code segment always loads at a fixed address, and an attacker can use gadgets from that fixed-address region to build a ROP chain even when ASLR is in effect.
+
+SafeStack and Shadow Stacks.
+
+More recent mitigations have attacked the problem even more directly. SafeStack, implemented in the Clang compiler, separates local variables that could be targeted in overflows onto a separate, protected stack. A hardware-based approach called a shadow stack maintains a separate, read-only copy of return addresses that cannot be modified by overflows. When a function returns, the CPU compares the return address on the regular stack with the one in the shadow stack — if they differ, an overflow has occurred and execution is stopped. Intel's CET (Control-flow Enforcement Technology) and ARM's Pointer Authentication are hardware implementations of this concept, now available in modern CPUs and increasingly adopted by operating systems.
+
+Memory-Safe Languages: Solving the Problem at the Root.
+
+All of the defenses described above are mitigations — they make exploitation harder without fixing the underlying cause. The underlying cause is that C and C++ require programmers to manage memory manually, including checking buffer boundaries themselves. Humans make mistakes. The mitigations are scaffolding around a fundamentally dangerous activity.
+
+The radical alternative is to use a programming language that handles memory management automatically and enforces boundary checking, making buffer overflows and use-after-free bugs structurally impossible. These are called memory-safe languages.
+
+Python, Java, Go, JavaScript, Ruby, and Rust are all memory-safe in different ways. Python and Java use a garbage collector — a runtime mechanism that automatically tracks and frees memory that is no longer used. Accessing memory out of bounds raises an exception rather than silently corrupting adjacent memory. Use-after-free cannot occur because the garbage collector keeps memory alive as long as any reference to it exists. The downside of garbage collection is some performance overhead and non-deterministic pauses when the garbage collector runs.
+
+Rust takes a different approach that achieves memory safety without a garbage collector. Its type system enforces strict rules about ownership and borrowing — the language itself statically guarantees, at compile time, that you cannot access memory after it has been freed, cannot have two parts of a program modify the same memory simultaneously, and cannot have an out-of-bounds access without an explicit runtime check. Code that would violate these rules simply does not compile. Rust achieves the performance of C and C++ without their memory safety hazards, which is why it has been adopted for security-critical components in browsers, operating systems, and embedded systems.
+
+The United States government's Cybersecurity and Infrastructure Security Agency, CISA, has formally recommended that new software be written in memory-safe languages wherever possible and that organizations develop plans to migrate existing C and C++ codebases over time. This is a significant policy shift: rather than trying to enumerate and patch individual vulnerabilities, the recommendation is to switch to tools that make an entire class of vulnerability structurally impossible.
+
+Why Memory Corruption Bugs Still Appear.
+
+Given all of the above — decades of awareness, extensive mitigations, and the existence of memory-safe languages — memory corruption bugs continue to appear in deployed software every year. Why?
+
+First, there is an enormous amount of existing C and C++ code. The Linux kernel, Windows, macOS, countless embedded systems, network devices, industrial controllers, and firmware — all written in C, all actively deployed, all maintained by teams that cannot instantly rewrite millions of lines of code. Legacy code carries legacy risk.
+
+Second, new C and C++ code continues to be written. The performance characteristics of C and C++ are still required in certain domains — systems programming, embedded systems, real-time applications — and the ecosystem of tooling, compilers, and expertise is deeply established.
+
+Third, even with mitigations, exploitation is possible — just harder. The combination of ASLR, DEP, and stack canaries is not impenetrable. Skilled attackers with sufficient time, a good information leak, and patience can chain techniques together to bypass all three. The mitigations raise the bar; they do not build a ceiling.
+
+Fourth, fuzzing and automated vulnerability discovery have improved on both sides. Defenders use fuzzers — tools that generate enormous quantities of random and semi-random inputs and observe whether programs crash — to find memory corruption bugs in their own code before attackers do. Attackers use the same tools. The scale of automated testing means more bugs are discovered than ever before, even in code that has been reviewed.
+
+The Defender's Perspective.
+
+If you are responsible for a system that uses C or C++ code, your posture should combine several layers:
+
+Enable the mitigations. Compile with stack canary support (GCC's -fstack-protector-strong, for example). Require position-independent executables. Ensure ASLR is enabled on the operating system. Use DEP/NX. These are not optional niceties; they are standard hygiene.
+
+Keep software updated. Memory corruption bugs in well-known software are routinely found and patched. A patch that says "this release fixes a heap overflow" should be applied quickly. The window between public disclosure and active exploitation is short.
+
+Minimize attack surface. A service that is not exposed to the internet cannot receive malicious input over the internet. Network segmentation, firewalls (covered in Chapter 45), and the principle of least privilege (from Chapter 25) all help.
+
+Use memory-safe languages for new code. Where performance constraints allow, prefer Go, Rust, or other memory-safe alternatives to C and C++ for new development. For security-critical components — cryptographic primitives, parsers for attacker-controlled input, authentication logic — the investment in memory-safe implementation is almost always worthwhile.
+
+Fuzz your own code. Fuzzing tools like American Fuzzy Lop (AFL) and libFuzzer are free, widely used, and effective at finding buffer overflows and related bugs before attackers do. Building fuzzing into a security testing pipeline is one of the best investments in preventing this class of vulnerability. Chapter 50 discusses building security into the development process in more detail.
+
+Monitor for exploitation signatures. Stack canary violations, segmentation faults in production services, and abnormal process crashes are signs that exploitation may be occurring. Chapter 47 covers the logging and monitoring infrastructure needed to catch these signals.
+
+Key Terms.
+
+Buffer — A fixed-size region of memory allocated by a program to hold a specific piece of data, such as user input.
+
+Buffer overflow — A condition that occurs when more data is written to a buffer than it has space for, causing the excess to overwrite adjacent memory.
+
+Stack — A region of memory that grows and shrinks as functions are called and return; each function call creates a frame on the stack containing local variables and the return address.
+
+Stack frame — The block of memory on the stack associated with a single function call; contains local variables, function parameters, and the return address.
+
+Return address — The memory address stored in a function's stack frame that tells the CPU where to resume execution when the function returns.
+
+Heap — The region of memory used for dynamic allocation — memory that a program requests and releases at runtime as its needs change.
+
+Shellcode — Machine instructions (often injected through a buffer overflow) that an attacker causes a program to execute; traditionally named because it often opens a command shell.
+
+Return-Oriented Programming (ROP) — An exploitation technique that chains together short sequences of existing code (gadgets) ending in return instructions, bypassing non-executable memory protections.
+
+NX bit / DEP — A hardware and operating system feature that marks regions of memory as non-executable, preventing injected code from running. NX stands for No-eXecute; DEP is Windows' Data Execution Prevention.
+
+ASLR (Address Space Layout Randomization) — An operating system defense that randomizes the base addresses of the stack, heap, and loaded libraries each time a program starts, making it harder for an attacker to predict memory addresses.
+
+Stack canary — A random value placed between a buffer and the return address on the stack; if the canary changes, an overflow is detected before the corrupted return address is used.
+
+Use-after-free — A vulnerability where a program continues to use a pointer to memory that has already been freed, and an attacker causes new data to be placed at that address.
+
+Format string vulnerability — A bug where user input is passed directly as a format string to a function like printf, allowing attackers to read from or write to arbitrary memory locations using percent-sign directives.
+
+Memory-safe language — A programming language that prevents memory corruption bugs structurally, either through a garbage collector, static analysis at compile time, or explicit ownership rules.
+
+PIE (Position-Independent Executable) — A binary compiled so it can be loaded at any address, which is required for ASLR to fully randomize a program's code segment.
+
+Fuzzing — Automated testing that feeds random or semi-random inputs to a program to discover crashes and memory corruption bugs.
+
+Garbage collector — A runtime mechanism in languages like Python and Java that automatically tracks and frees memory no longer in use, preventing use-after-free and memory leak bugs.
+
+Recap.
+
+Buffer overflows and their cousins — heap overflows, use-after-free bugs, and format string vulnerabilities — all share a common root: programs that use C or C++ are responsible for managing their own memory, and when they get that wrong, attackers can subvert the program's behavior at the most fundamental level.
+
+We traced the mechanism in detail: stack frames hold local variables next to return addresses, and overflowing a buffer can overwrite that return address, redirecting execution to attacker-controlled code. We saw how the same idea applies to the heap and to use-after-free bugs. We walked through the arms race: NX bits stopped code injection, and attackers invented ROP. Stack canaries detected overflows, and attackers learned to bypass them with information leaks. ASLR randomized addresses, and attackers learned to leak addresses to defeat it.
+
+The deepest lesson is that patching around a dangerous activity — manual memory management in C and C++ — is a long-term losing proposition. The industry is increasingly moving toward memory-safe languages like Rust, Go, and Java for code that handles untrusted input. Where legacy C and C++ code must remain, layered mitigations and aggressive patching are the best available strategy.
+
+In the next chapter we leave the world of memory and move to the web, where a different set of vulnerabilities arise from the interaction between user data and the logic of web applications — the OWASP Top Ten and the world of SQL injection, cross-site scripting, and their friends.

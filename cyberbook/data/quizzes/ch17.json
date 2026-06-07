@@ -1,0 +1,157 @@
+{
+  "chapter": "ch17",
+  "questions": [
+    {
+      "id": "ch17-q01",
+      "type": "mcq",
+      "prompt": "A user submits a login form on a website. Which HTTP method is most appropriate for sending the username and password to the server?",
+      "choices": [
+        "GET, because it retrieves the user's session",
+        "POST, because it submits data that causes a state change on the server",
+        "PUT, because it replaces the user's credentials",
+        "HEAD, because it only sends headers without a body"
+      ],
+      "answer": 1,
+      "explanation": "POST is correct because it submits data in the request body and causes a state change — creating a session in this case. GET requests should not have side effects and would expose credentials in the URL (visible in browser history, server logs, and referrer headers). PUT is for replacing existing resources. HEAD returns only headers with no body."
+    },
+    {
+      "id": "ch17-q02",
+      "type": "mcq",
+      "prompt": "A server returns HTTP status code 403 when you try to access a page. What does this mean?",
+      "choices": [
+        "The page does not exist",
+        "The server is overloaded and temporarily unavailable",
+        "You are authenticated but do not have permission to access the resource",
+        "You need to log in before the server will tell you anything"
+      ],
+      "answer": 2,
+      "explanation": "403 Forbidden means the server understood the request and knows who you are (you may be authenticated), but it is refusing access due to insufficient permissions. 404 means the resource doesn't exist. 503 means the server is unavailable. 401 means authentication is required — the server is telling you to log in first."
+    },
+    {
+      "id": "ch17-q03",
+      "type": "mcq",
+      "prompt": "Which cookie attribute prevents JavaScript from reading a cookie's value, protecting it from XSS-based session theft?",
+      "choices": [
+        "Secure",
+        "SameSite=Strict",
+        "HttpOnly",
+        "Path=/"
+      ],
+      "answer": 2,
+      "explanation": "HttpOnly hides the cookie from JavaScript's document.cookie API. Even if an attacker injects malicious script that runs in the browser, it cannot read HttpOnly cookies. Secure limits cookies to HTTPS but does not hide them from JavaScript. SameSite restricts cross-site sending (protects against CSRF). Path=/ controls which paths the cookie is sent to."
+    },
+    {
+      "id": "ch17-q04",
+      "type": "mcq",
+      "prompt": "What key problem did HTTP/2's multiplexing solve compared to HTTP/1.1 pipelining?",
+      "choices": [
+        "HTTP/2 added cookie support, which HTTP/1.1 lacked",
+        "HTTP/2 eliminated head-of-line blocking by allowing responses to arrive in any order on a single connection",
+        "HTTP/2 encrypted traffic by default, while HTTP/1.1 sent plain text",
+        "HTTP/2 allowed the server to reject GET requests from untrusted clients"
+      ],
+      "answer": 1,
+      "explanation": "HTTP/1.1 pipelining required responses in the same order as requests — one slow response blocked everything behind it (head-of-line blocking). HTTP/2's multiplexing assigns each request its own stream and interleaves frames, so responses can arrive in any order without blocking each other. HTTP/2 did not add cookies (those came with HTTP/1.1). HTTP/2 does not encrypt by default in the spec, though browsers require it in practice."
+    },
+    {
+      "id": "ch17-q05",
+      "type": "mcq",
+      "prompt": "A developer builds an API where deleting a user account is triggered by visiting the URL '/deleteAccount?id=42' in a browser (a GET request). What is the primary security vulnerability this creates?",
+      "choices": [
+        "SQL injection, because the id parameter is in the URL",
+        "CSRF — an attacker can trick logged-in users into visiting the URL via a link or image tag, deleting their account without consent",
+        "Session hijacking, because GET requests expose cookies in the URL",
+        "Directory traversal, because '..' could be inserted into the path"
+      ],
+      "answer": 1,
+      "explanation": "Putting state-changing operations on GET endpoints enables CSRF: an attacker can embed a crafted URL in an email or page (e.g., as an img src). The victim's browser fetches the URL, sending the victim's cookies, and the account is deleted. GET requests are supposed to be safe and idempotent — state changes should require POST (with CSRF token protection). The other options are real vulnerabilities but are not the primary issue created specifically by using GET for a destructive action."
+    },
+    {
+      "id": "ch17-q06",
+      "type": "short",
+      "prompt": "Explain in your own words why HTTPS is necessary even for pages that do not collect passwords or personal data.",
+      "answer": "Even for publicly visible content, plain HTTP is unsafe because: (1) Attackers on the network path can inject malicious content into HTTP responses — adding malware download scripts or replacing content with attacker material — without the user knowing. (2) HTTP cookies (including session cookies) are transmitted in plain text and can be intercepted, enabling session hijacking. (3) Plain HTTP allows ISPs and network observers to monitor everything you read, which is a privacy violation even for public content. (4) Modern browser security features like HSTS, CSP, and secure cookies require HTTPS to function. HTTPS also provides authenticity — it confirms the response is really from the expected server, not from an interceptor.",
+      "explanation": "A complete answer should cover at least two or three reasons: content injection attacks, cookie/session theft over plain HTTP, ISP surveillance, and the dependency of security headers on HTTPS. Simply saying 'encryption is good' without specifics is insufficient."
+    },
+    {
+      "id": "ch17-q07",
+      "type": "lab",
+      "prompt": "Open your browser's developer tools (F12 in most browsers, or right-click anywhere and choose 'Inspect'). Go to the Network tab, then visit any major website (e.g., wikipedia.org). Click on the first HTML request in the list. Examine: (1) the request method and URL, (2) the response status code, (3) at least three request headers and what they tell the server, (4) at least three response headers and what they tell the browser, (5) any Set-Cookie headers and the attributes present on the cookies.",
+      "answer": "You should see a GET request to the page URL, a 200 OK status code, request headers including Host (the domain), User-Agent (your browser version), and Accept-Encoding (compression algorithms supported). Response headers should include Content-Type (text/html), possibly Cache-Control and ETag (caching), and security headers like Strict-Transport-Security. Cookie headers (if present) should show attributes like HttpOnly, Secure, and SameSite.",
+      "explanation": "The browser developer tools Network tab is the most important tool for understanding HTTP in practice and for web security analysis. This lab builds comfort with reading real request/response pairs — a skill needed for all web security work covered later in this book."
+    },
+    {
+      "id": "ch17-q08",
+      "type": "mcq",
+      "prompt": "What is the Content-Security-Policy (CSP) HTTP response header used for?",
+      "choices": [
+        "Encrypting the response body so only the browser can read it",
+        "Telling the browser which sources of scripts, styles, and other content are allowed to load on the page",
+        "Setting the session cookie's expiration time",
+        "Redirecting HTTP requests to HTTPS automatically"
+      ],
+      "answer": 1,
+      "explanation": "CSP tells the browser which origins are allowed as sources for scripts, stylesheets, images, and other content. If malicious JavaScript is injected via XSS, the browser checks its source against the policy and refuses to execute it if the origin is not whitelisted. Encryption of the body is TLS/HTTPS. Cookie expiration is set in Set-Cookie. HTTP-to-HTTPS redirection uses HSTS or a 301 redirect."
+    },
+    {
+      "id": "ch17-q09",
+      "type": "short",
+      "prompt": "Trace in your own words the full sequence of events from when a user types 'https://news.example.com/today' into a browser to when the page starts rendering. Include at least four distinct steps.",
+      "answer": "1. Browser parses the URL: scheme=HTTPS, host=news.example.com, path=/today. 2. Browser resolves the hostname via DNS — checks local cache, then asks the configured resolver, which walks root → TLD → authoritative servers and returns an IP address. 3. Browser opens a TCP connection to port 443 at that IP (three-way handshake). 4. Browser performs a TLS handshake over the TCP connection — negotiates encryption, verifies the server's certificate, establishes encrypted channel. 5. Browser sends an encrypted HTTP GET request for /today with Host and other headers. 6. Server processes the request and sends an HTTP 200 response with Content-Type text/html and the HTML body. 7. Browser parses HTML, discovers additional resources (CSS, JS, images), issues more HTTP GET requests for each. 8. Browser renders the page as resources arrive.",
+      "explanation": "A complete answer covers DNS resolution, TCP connection, TLS handshake, HTTP request, HTTP response, and sub-resource loading. Mentioning all protocol layers (DNS, TCP, TLS, HTTP) and the sub-resource discovery step demonstrates genuine understanding of the full stack."
+    },
+    {
+      "id": "ch17-q10",
+      "type": "mcq",
+      "prompt": "What transport protocol does HTTP/3 use, and why was this change made?",
+      "choices": [
+        "TCP with TLS — to standardize encryption for all web traffic",
+        "SCTP — a newer reliable transport designed for multimedia",
+        "QUIC over UDP — to eliminate TCP-level head-of-line blocking and reduce connection establishment time",
+        "Raw UDP without reliability — to maximize speed by eliminating retransmissions"
+      ],
+      "answer": 2,
+      "explanation": "HTTP/3 uses QUIC, which runs on UDP. QUIC implements its own reliability, but at the per-stream level — a lost packet only blocks its own stream, not the entire connection. This solves TCP-level head-of-line blocking that HTTP/2's multiplexing could not escape. QUIC also combines the transport and TLS handshake into fewer round trips. It is not raw UDP — QUIC provides reliability and encryption, just differently from TCP."
+    },
+    {
+      "id": "ch17-q11",
+      "type": "mcq",
+      "prompt": "A security analyst sees that a web application returns a 200 OK response when a non-existent username is entered on a login page, but returns 401 for an existing username with a wrong password. What security issue does this reveal?",
+      "choices": [
+        "SQL injection — the different responses indicate the application is querying a database",
+        "Username enumeration — the different status codes reveal whether a username exists in the system",
+        "Session fixation — the server is assigning different session IDs based on the username",
+        "CSRF — the response difference allows cross-site requests to leak information"
+      ],
+      "answer": 1,
+      "explanation": "When a server responds differently based on whether a username exists versus whether a password is wrong, an attacker can systematically test usernames and learn which ones are registered — username enumeration. This aids credential-stuffing and targeted attacks. The correct behavior is to return the same response (e.g., 'Invalid username or password') regardless of which field was wrong, preventing the attacker from learning anything."
+    },
+    {
+      "id": "ch17-q12",
+      "type": "lab",
+      "prompt": "Using the command-line tool 'curl' on your own machine, send an HTTP GET request to a website and view the full response headers. On any system with curl installed, run: curl -I https://wikipedia.org. The -I flag sends a HEAD request and displays only the headers. Identify: (1) the HTTP version and status code, (2) any security-related headers like Strict-Transport-Security or Content-Security-Policy, (3) the Server header (if present) — note whether it reveals server software, which could be useful for an attacker.",
+      "answer": "You should see a 200 OK or 301/302 redirect. Wikipedia typically returns Strict-Transport-Security (HSTS), X-Content-Type-Options: nosniff, and other security headers. The Server header may reveal the web server software and version. Exposing server version information in headers is a minor but real information disclosure that attackers use during reconnaissance to look up known vulnerabilities for that software version.",
+      "explanation": "curl -I is one of the most useful quick-inspection tools in both web development and security work. Seeing real security headers on a production site, and noting what server information is disclosed, connects the chapter's theoretical content to practical reconnaissance and hardening concepts covered in later chapters."
+    },
+    {
+      "id": "ch17-q13",
+      "type": "short",
+      "prompt": "Explain what a REST API is and give an example of how you would expect HTTP methods and paths to be used for a simple 'todo list' API with items that can be created, read, updated, and deleted.",
+      "answer": "A REST API is a web service design pattern that maps HTTP methods and URL paths to operations on data resources. For a todo-list API: GET /api/todos returns all todos; GET /api/todos/5 returns todo item #5; POST /api/todos with a JSON body creates a new todo; PUT /api/todos/5 with a JSON body replaces todo #5; PATCH /api/todos/5 updates specific fields of todo #5; DELETE /api/todos/5 deletes todo #5. Responses are typically JSON containing the affected item(s) or a success/error status.",
+      "explanation": "A strong answer correctly maps all four CRUD operations (Create→POST, Read→GET, Update→PUT/PATCH, Delete→DELETE) to appropriate HTTP methods and path patterns, and mentions JSON as the typical data format. Bonus for noting the difference between PUT (full replacement) and PATCH (partial update)."
+    },
+    {
+      "id": "ch17-q14",
+      "type": "mcq",
+      "prompt": "A website does not set the Secure attribute on its session cookie, and a user visits it over a coffee shop's unsecured Wi-Fi. What is the most direct threat?",
+      "choices": [
+        "An attacker can forge a certificate and impersonate the website's server",
+        "An attacker passively monitoring the Wi-Fi can capture the cookie from unencrypted HTTP requests and hijack the session",
+        "The server will reject the login because Secure cookies are required by modern browsers",
+        "The cookie's SameSite attribute will be bypassed, allowing CSRF"
+      ],
+      "answer": 1,
+      "explanation": "Without the Secure attribute, the browser sends the session cookie over both HTTPS and HTTP connections. On an open Wi-Fi network, HTTP traffic is visible to anyone on the same network. A passive attacker captures the cookie from an HTTP request, uses it in their own browser, and has full access to the victim's session — this is session hijacking. The Secure attribute prevents this by ensuring the cookie is only transmitted over encrypted HTTPS."
+    }
+  ]
+}

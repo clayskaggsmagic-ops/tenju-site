@@ -1,0 +1,291 @@
+Chapter 17. HTTP and the Web: How Web Pages Travel.
+
+When you click a link or type a URL, a remarkable chain of events unfolds in milliseconds: your browser resolves a domain name, opens a TCP connection, and conducts a structured conversation with a server using a protocol called HTTP — the HyperText Transfer Protocol. HTTP is the language of the web. It defines how browsers ask for pages, how servers respond, how cookies track sessions, and how modern applications exchange data. This chapter walks you through every step of that conversation, from the first byte of the request to the last byte of the response, and explains why HTTP is also one of the most common arenas for both attacks and defenses in security.
+
+What HTTP Is and Where It Sits.
+
+Before we follow a web page on its journey, let us locate HTTP in the architecture we have been building. In Chapters 10 through 14, we built up the layers of the network: physical bits over the wire, IP packets for routing, TCP for reliable, ordered delivery. In Chapter 15, we saw how DNS translates a name into an IP address. In Chapter 16, we saw how your home router manages the boundary between your private network and the public internet.
+
+HTTP — the HyperText Transfer Protocol — lives at the very top of this stack. It is an application-layer protocol that runs on top of TCP (or, in its newest version, on a different transport called QUIC, which we will get to). HTTP defines a language that browsers and servers speak to each other: how to ask for a resource, how to deliver it, how to signal success or failure. HTTP is what your browser uses when you visit a news site, download a file, log into an account, or use a web application of any kind.
+
+The word "HyperText" in the name is a historical artifact from the web's 1989 origins. Tim Berners-Lee, then a physicist at CERN, proposed the World Wide Web as a system of linked documents — hypertext meaning text that contains links to other text. HTTP was the protocol for fetching those documents. Today HTTP carries far more than documents: images, video, audio, application data in JSON format, streaming live events, and everything else the modern web needs. But the name stuck.
+
+The Request-Response Model.
+
+HTTP is built on a simple, powerful idea: the client makes a request, the server sends a response, and then the conversation is over (at least for that request). This is called the request-response model.
+
+Think of it like ordering at a restaurant. You (the browser, the client) tell the waiter (the server) what you want. The waiter brings your order (the response). Then you can ask for something else (another request), and the cycle repeats. Neither party holds an open, ongoing conversation — each request is handled independently, at least in the original design.
+
+Every HTTP interaction begins with a request from a client. The request contains at minimum three things: a method that says what action is being requested, a path that identifies which resource on the server is being requested, and a protocol version. The server's response contains at minimum: a status code and status message that say whether the request succeeded and why, and usually a body containing the actual content.
+
+URLs: Where Are We Asking?.
+
+Before we look at the request itself, we need to understand how the resource being requested is identified. The URL — Uniform Resource Locator — is the full address of a resource on the web.
+
+Picture a URL like this: "https://www.example.com:443/articles/network-basics?page=2#section-3". Breaking it down piece by piece:
+
+The "https" at the beginning is the scheme. It tells the browser which protocol to use. "https" means HTTP over TLS encryption, as we will explore more in Chapter 18. "http" would mean plain, unencrypted HTTP. Other schemes include "ftp" for file transfer and "mailto" for email links.
+
+The "www.example.com" part is the host — the domain name that gets resolved by DNS (Chapter 15) to find the server's IP address.
+
+The ":443" is the port number. When it is the default for the scheme (443 for HTTPS, 80 for HTTP), it is usually omitted from the URL. When a server runs on a non-standard port, the URL must include it — for example, "http://localhost:3000" when running a local development server.
+
+The "/articles/network-basics" is the path — the location of the specific resource within the server's file or application structure. The server interprets this path to decide what to return.
+
+The "?page=2" is the query string, beginning with a question mark. It carries extra parameters as key-value pairs separated by ampersands. The server uses these to customize its response — in this case, asking for page two of a multi-page article.
+
+The "#section-3" is the fragment identifier. This is handled entirely by the browser and never sent to the server — it tells the browser to scroll to a specific named anchor on the page after it loads.
+
+Understanding URLs at this level of detail is important for security work. Attack techniques like SQL injection and cross-site scripting are often delivered through query strings. URL encoding — a system for escaping special characters using percent signs followed by hexadecimal digits — is a common area for parsing bugs and injection attacks.
+
+HTTP Methods: What Are We Asking For?.
+
+Every HTTP request begins with a method — a verb that tells the server what action the client wants to perform on the resource. The methods are designed to be self-describing.
+
+GET asks the server to retrieve and return a resource. GET requests should not have any side effects — they should not change anything on the server. When you type a URL into your browser's address bar, your browser issues a GET request. When you follow a link, that is also a GET. Because GET requests have no side effects, browsers and intermediate caches can freely repeat them and store their results.
+
+POST asks the server to process some data the client is submitting. When you fill in a login form and click "Sign in," your browser sends a POST request with your username and password in the request body. When you submit a comment on a blog, you POST the comment text. POST requests typically cause a change on the server — a new record in a database, a session created, a payment processed.
+
+PUT asks the server to store the resource being sent, replacing whatever is currently at the given path. It is like saying "replace the content at this location with what I am sending."
+
+PATCH is similar to PUT but for partial updates: "change only these specific fields of the resource."
+
+DELETE asks the server to remove the resource at the given path.
+
+HEAD is exactly like GET but asks the server to return only the response headers, not the body. It is useful for checking whether a resource exists or has changed without downloading the full content.
+
+OPTIONS asks the server to describe what methods it supports for a given path. This is used by browsers as part of a security mechanism called CORS — Cross-Origin Resource Sharing — which controls which websites can make requests to which servers.
+
+The distinction between GET and POST matters deeply for security. A GET request should be safe to bookmark, share as a link, and repeat. A POST request should not be bookmarkable — it is an action that changes state. Web developers who accidentally put state-changing operations on GET endpoints create a class of vulnerability called CSRF — Cross-Site Request Forgery — where an attacker can trick your browser into making GET requests on your behalf by embedding a crafted URL in a page or email.
+
+Anatomy of an HTTP Request.
+
+Let us look at a real HTTP request in full. When your browser fetches the page at "https://www.example.com/index.html", it sends something like the following. The narrator can skip the code block, but here is what each line means and why it is there:
+
+The first line is the request line. It has three parts: the method (GET), the path (/index.html), and the HTTP version (HTTP/1.1). This line is all a server strictly needs to know what the client wants.
+
+The lines below the request line are headers — key-value pairs that carry metadata about the request. Each header has a name, a colon, and a value.
+
+The "Host" header specifies the domain name being requested. This is required in HTTP/1.1 because one server's IP address might serve many different websites (a technique called virtual hosting). Without the Host header, the server could not know which of its many websites you want.
+
+The "User-Agent" header identifies the browser and operating system. Servers use this to serve different content to mobile versus desktop browsers, or to log traffic. Importantly, this header is completely untrustworthy from a security perspective — any client can send any User-Agent string it wants.
+
+The "Accept" header tells the server which content types the browser can handle. It is a prioritized list — "text/html" first, then other XML formats, then anything else.
+
+The "Accept-Encoding" header tells the server it can compress the response body using gzip, deflate, or Brotli, which saves bandwidth.
+
+The "Cookie" header sends back any cookies that were previously set by this server — we will discuss cookies in detail shortly.
+
+There is no body in a GET request. POST and PUT requests would include a body after the headers, separated by a blank line, containing the data being submitted.
+
+Anatomy of an HTTP Response.
+
+The server processes the request and sends back a response. Here is an example:
+
+The first line is the status line: the HTTP version, the status code (200), and the reason phrase ("OK").
+
+Then come the response headers, followed by a blank line, and then the response body — in this case, the HTML content of the page.
+
+HTTP Status Codes: What Happened?.
+
+The status code is a three-digit number that tells the client at a glance whether the request succeeded and, if not, what went wrong. Status codes are grouped by their first digit.
+
+1xx codes are informational. They are rare in everyday use. A 100 Continue code tells the client that the server has received the request headers and is ready to receive the body.
+
+2xx codes mean success. The most common is 200 OK — the request worked, and here is the response. 201 Created means the request caused a new resource to be created (returned after a successful POST to create something). 204 No Content means the request succeeded but there is nothing to return in the body.
+
+3xx codes mean redirection. The server is telling the client to look somewhere else. 301 Moved Permanently means the resource has a new URL forever — browsers and search engines should update their records. 302 Found (sometimes called Temporary Redirect) means go here for now but keep using the original URL in the future. 304 Not Modified is returned when the browser sends a conditional GET and the resource has not changed — the browser can use its cached copy.
+
+4xx codes mean the client made an error. 400 Bad Request means the request was malformed or missing required information. 401 Unauthorized means authentication is required — the user must log in. 403 Forbidden means the server understood the request but refuses to fulfill it — the user is authenticated but does not have permission. 404 Not Found is the most famous: the requested resource does not exist. 429 Too Many Requests means the client has exceeded a rate limit.
+
+5xx codes mean the server made an error. 500 Internal Server Error is a generic "something went wrong on our end." 502 Bad Gateway means the server was acting as a proxy and got an invalid response from upstream. 503 Service Unavailable means the server is temporarily overloaded or down for maintenance.
+
+Understanding status codes is practical knowledge for both development and security. A 401 versus a 403 response tells you different things about an authorization model. A stream of 404s might indicate reconnaissance activity. A flood of 5xx errors might indicate a system under stress or attack.
+
+HTTP Headers in Depth: The Rich Metadata Layer.
+
+HTTP headers carry an enormous amount of information and are central to many security mechanisms. Beyond the request headers we already saw, there are important response headers worth understanding.
+
+Content-Type tells the browser what kind of data is in the body: "text/html" for an HTML page, "application/json" for JSON data, "image/png" for a PNG image, "application/pdf" for a PDF. If the Content-Type is wrong, browsers can misinterpret the content — a security issue called MIME type confusion. The "X-Content-Type-Options: nosniff" response header tells browsers not to try to guess the content type but to use exactly what the server says.
+
+Cache-Control controls how the response may be cached by the browser and by intermediate proxy caches. "public, max-age=3600" means the response can be cached by anyone for up to an hour. "private, no-store" means the response contains personal information and must not be cached at all.
+
+ETag is a fingerprint of the resource's content. On subsequent requests, the browser can send back the ETag in an "If-None-Match" header; if the resource has not changed, the server responds with 304 Not Modified and the browser uses its cached copy instead of downloading again.
+
+Location is used in 3xx responses to specify where the browser should redirect.
+
+Content-Security-Policy, often abbreviated CSP, is a powerful security header that instructs the browser about which sources of scripts, images, styles, and other resources are allowed on a page. A well-configured CSP dramatically reduces the impact of cross-site scripting attacks, because even if an attacker injects malicious JavaScript, the browser refuses to execute it if it comes from a disallowed source.
+
+Strict-Transport-Security, often abbreviated HSTS, tells the browser that this website should only ever be accessed over HTTPS, never plain HTTP. The first time you visit an HSTS site over HTTPS, the browser caches this instruction for the specified duration. For the rest of that duration, even if you type "http://", the browser automatically upgrades to "https://" before sending any request.
+
+X-Frame-Options and its modern replacement, the "frame-ancestors" directive in Content-Security-Policy, control whether a page can be embedded in an iframe on another website. This prevents clickjacking attacks — where an attacker embeds a legitimate site invisibly inside their own page and tricks users into clicking on buttons they cannot see.
+
+Cookies: Remembering Who You Are.
+
+HTTP is, by design, stateless. Each request stands alone; the server has no built-in memory of previous requests from the same client. This design makes servers simpler and more scalable — they do not have to track every ongoing conversation — but it creates a practical problem: if HTTP is stateless, how does a website remember that you are logged in?
+
+The answer is cookies. A cookie is a small piece of data that the server sends to the browser, asking it to store the data and send it back on future requests to the same site. The browser dutifully includes stored cookies in every subsequent request.
+
+Setting a cookie is done through the "Set-Cookie" response header. Looking back at our response example, we saw:
+
+This breaks down into the cookie name and value ("session_id=abc123") followed by several attributes.
+
+Path=/ means the cookie is sent with requests to any path on this site, not just a specific subdirectory.
+
+HttpOnly is a security attribute that tells the browser never to expose this cookie to JavaScript running on the page. This is critical because it means that if an attacker injects malicious JavaScript into the page (a cross-site scripting attack), that code cannot read the session cookie and steal the session. HttpOnly cookies are only sent by the browser in HTTP requests; they are invisible to the JavaScript "document.cookie" API.
+
+Secure means the browser must only send this cookie over HTTPS connections, never over plain HTTP. This prevents the cookie from being intercepted by an attacker observing unencrypted network traffic.
+
+SameSite=Lax is a protection against CSRF — Cross-Site Request Forgery — attacks. It tells the browser not to send the cookie when the request is initiated by a third-party site. The Lax setting allows cookies to be sent on top-level navigation (following a link to the site) but not on cross-site subrequests like form posts initiated by another site.
+
+A session cookie — one without an "Expires" or "Max-Age" attribute — is deleted when the browser is closed. A persistent cookie has an explicit expiration time and survives browser restarts.
+
+Cookies are one of the most security-sensitive data structures in web browsing. A stolen session cookie means an attacker can impersonate you to that website without knowing your password. This is called session hijacking. The HttpOnly and Secure attributes, HTTPS, and strong session management on the server are the primary defenses.
+
+Keep-Alive and Connection Management in HTTP/1.1.
+
+The original HTTP design — HTTP/1.0 — opened a new TCP connection for every single request and closed it after the response. A typical web page loads dozens of resources: the HTML, dozens of images, CSS stylesheets, JavaScript files, fonts. In HTTP/1.0, each of these required its own TCP three-way handshake, which added significant latency and overhead.
+
+HTTP/1.1, released in 1997, introduced persistent connections as the default: after a request-response cycle, the TCP connection stays open ("keep-alive") and can be reused for subsequent requests. This dramatically reduced the overhead for multi-resource pages.
+
+HTTP/1.1 also added pipelining, a mechanism that allows the client to send multiple requests back to back without waiting for each response in turn. However, responses must come back in the same order as requests — a single slow response blocks all the ones behind it, a problem called head-of-line blocking.
+
+HTTP/2: Multiplexing and Performance.
+
+By the mid-2000s, the web had grown so complex — a page routinely loading hundreds of resources — that HTTP/1.1's performance limitations were becoming painful. Google developed a protocol called SPDY as an experiment, and this work was formalized as HTTP/2 in 2015.
+
+HTTP/2's central innovation is multiplexing. Instead of one request at a time per connection, or pipelined-but-ordered requests, HTTP/2 breaks everything into small frames and interleaves them on a single TCP connection. Think of HTTP/1.1 as a one-lane road where cars must follow each other in order, versus HTTP/2 as a single road that has been virtually divided into many simultaneous lanes — each request gets its own stream, and they all make progress simultaneously without blocking each other.
+
+HTTP/2 also added header compression. HTTP/1.1 sends headers as plain text with every single request, and on a site that sets many cookies and headers, those headers can be larger than the actual content. HTTP/2 uses a compression scheme called HPACK that dramatically reduces header overhead by encoding common headers efficiently and not retransmitting headers that have not changed.
+
+HTTP/2 also introduced server push, which allows the server to proactively send resources to the client before they are requested. If the server knows that every HTML page will be followed by requests for the same CSS file and JavaScript bundle, it can push those files alongside the HTML response, eliminating the round trips needed to discover and request them.
+
+HTTP/2 requires TLS encryption in practice (all major browsers refuse to use HTTP/2 over plain HTTP), which is an interesting case of a performance protocol effectively mandating a security property.
+
+HTTP/3: Solving Head-of-Line Blocking at the Transport Layer.
+
+HTTP/2's multiplexing eliminated head-of-line blocking at the HTTP layer. But there remained a subtler problem: HTTP/2 still runs on top of TCP. If a single TCP packet is lost, TCP's reliability guarantees mean the entire connection stalls while the lost packet is retransmitted — even for streams that have nothing to do with the lost data. This is TCP-level head-of-line blocking, and no amount of HTTP multiplexing can escape it.
+
+HTTP/3, finalized in 2022, solves this by abandoning TCP entirely in favor of a new transport protocol called QUIC. QUIC, which stands for Quick UDP Internet Connections, runs on top of UDP rather than TCP. It implements its own reliability, ordering, and flow control — but at the level of individual streams rather than the whole connection. If a single QUIC packet is lost, only the stream carrying that data is affected; all other streams continue making progress.
+
+QUIC also builds TLS encryption directly into the connection handshake, combining what TCP and TLS did as separate layers into a single, faster process. A QUIC connection can typically be established in fewer round trips than a TCP connection followed by a TLS handshake.
+
+To a listener: HTTP/3 looks identical to earlier versions from the application's perspective. Your browser still sends a GET request and gets back an HTML response. The differences are all in the plumbing beneath — faster, more robust, less vulnerable to packet loss, and with encryption built in rather than bolted on.
+
+REST APIs: HTTP as a Data Transport.
+
+Modern web applications do not just fetch HTML pages. They exchange structured data — often in a format called JSON (JavaScript Object Notation) — between browsers and servers, and between servers and other servers. The architecture most commonly used for this is REST — Representational State Transfer.
+
+A REST API is a convention for using HTTP methods and paths to represent operations on data. The general idea is that resources (articles, users, orders, messages) are represented as URLs, and HTTP methods express what to do with them:
+
+A GET request to "/api/users/42" means "give me the data for user 42." A POST request to "/api/users" with a JSON body means "create a new user using this data." A PUT request to "/api/users/42" means "replace user 42's data with what I'm sending." A PATCH request to "/api/users/42" means "update only these fields of user 42." A DELETE request to "/api/users/42" means "delete user 42."
+
+Responses come back as JSON: a structured text format using key-value pairs and arrays that both JavaScript and most other languages can parse easily. A response to our GET request might look like: an opening curly brace, then "id" colon 42, "name" colon "Alice", "email" colon "alice at example dot com", "created_at" colon "2024-01-15", closing curly brace.
+
+REST APIs are how almost every mobile app, single-page web application, and service-to-service integration works. When you use a banking app, its client code is issuing REST API calls to the bank's servers. When a website shows you weather data from a third-party service, that page is making REST API calls to the weather service's API. Understanding HTTP is therefore understanding the plumbing of essentially all modern software.
+
+HTTPS: HTTP Over TLS.
+
+A chapter on HTTP would be incomplete without addressing HTTPS. HTTPS is simply HTTP running inside a TLS — Transport Layer Security — encrypted tunnel. We will dedicate all of Chapter 18 to TLS, but a preview here is important.
+
+When you connect to a site over HTTPS, your browser and the server first perform a TLS handshake: they negotiate which encryption algorithm to use, verify the server's identity using a digital certificate, and establish a shared encryption key. All subsequent HTTP requests and responses are encrypted using that key. An observer on the network can see that you are connecting to a particular server's IP address, but they cannot read your requests, your responses, your cookies, your login credentials, or any of the content.
+
+The padlock icon in your browser's address bar indicates that the connection is HTTPS — that the certificate has been validated and the traffic is encrypted. However, a padlock does not mean the website itself is safe or trustworthy — it only means the connection between you and the server is private. Phishing sites routinely obtain valid certificates and display padlocks, so the padlock is a necessary but not sufficient indicator of safety.
+
+HTTP (plain, unencrypted) should be considered completely insecure for any content involving authentication, personal data, or session cookies. Any observer on the network path — at a coffee shop, at an ISP, at a network tap — can read all HTTP traffic verbatim. This is why the industry has largely moved to HTTPS-everywhere: every modern website should use HTTPS even for publicly visible content, because HTTPS also prevents attackers from injecting malicious content into the response.
+
+The Full Journey of a Web Page.
+
+Let us synthesize everything in this chapter, and in the preceding networking chapters, into a complete end-to-end trace of what happens when you type "https://www.example.com/news" into your browser and press Enter.
+
+One: Your browser parses the URL. Scheme: HTTPS. Host: www.example.com. Path: /news.
+
+Two: Your browser checks its DNS cache for the IP address of www.example.com. If absent, it queries the configured DNS resolver (Chapter 15), which walks through the DNS hierarchy and returns an IP address — say, ninety-three, dot, one hundred eighty-four, dot, two hundred sixteen, dot, thirty-four.
+
+Three: Your browser initiates a TCP connection to port 443 at that IP address using the TCP three-way handshake (Chapter 14). Your home router's NAT (Chapter 16) substitutes your private IP address for the router's public IP in the outgoing packets.
+
+Four: On top of the TCP connection, your browser and the server perform a TLS handshake (Chapter 18 forthcoming). They negotiate encryption, verify the server's certificate, and establish encrypted communication.
+
+Five: Over the encrypted TLS connection, your browser sends an HTTP/1.1 or HTTP/2 GET request for "/news" with headers including Host, User-Agent, Accept, and any cookies for example.com.
+
+Six: The server's software processes the request — looking up the content in a database, running application code, assembling the HTML — and sends back an HTTP response: status 200 OK, Content-Type text/html, followed by the HTML body.
+
+Seven: Your browser receives the HTML and begins parsing it. It discovers references to other resources: a CSS stylesheet, several JavaScript files, images. It issues additional HTTP GET requests for each of these, potentially in parallel using HTTP/2 streams.
+
+Eight: As resources arrive, the browser renders the page — building the document structure from HTML, applying styles from CSS, executing JavaScript, placing images. The page appears on your screen.
+
+Nine: Your browser stores any cookies sent by "Set-Cookie" headers. Any subsequent requests to www.example.com will include those cookies automatically.
+
+The whole process — from pressing Enter to a fully rendered page — typically takes somewhere between a few hundred milliseconds and a few seconds, depending on network speed, server performance, and page complexity. Dozens of protocols cooperate invisibly in that time: DNS, TCP, TLS, HTTP, HTML parsing, JavaScript execution, and rendering.
+
+Why HTTP Security Matters.
+
+HTTP is the arena where most modern cyberattacks play out. Cross-site scripting exploits the browser's trust in content from a server. SQL injection exploits the server's trust in content from a client. Session hijacking steals cookies to impersonate users. CSRF tricks browsers into making unwanted requests. Directory traversal exploits poorly constructed paths. HTTP response splitting injects false headers. API authentication flaws expose data to unauthorized callers. Man-in-the-middle attacks on plain HTTP intercept credentials and session tokens.
+
+We will explore all of these attacks in depth in Part V of this book, particularly in Chapter 30 (Web Application Vulnerabilities) and Chapter 40 (Web Attacks in Practice). Everything you learned in this chapter — requests, responses, headers, cookies, status codes, REST APIs — is the foundation you need to understand those attacks and defenses at a mechanistic level. You cannot understand how SQL injection works without understanding how HTTP requests carry query parameters. You cannot understand CSRF without understanding cookies and the same-site attribute. You cannot understand CSP without understanding where scripts come from and how the browser decides to execute them.
+
+HTTP is not just a technical protocol — it is the foundation on which almost all of modern internet commerce, communication, and software is built. Understanding it thoroughly is one of the most practical things this book can teach you.
+
+Key Terms.
+
+HTTP (HyperText Transfer Protocol): The application-layer protocol that defines how browsers and servers communicate to transfer web content.
+
+HTTPS: HTTP running inside a TLS encrypted tunnel, providing confidentiality and server authentication.
+
+URL (Uniform Resource Locator): The full address of a web resource, containing scheme, host, port, path, query string, and optional fragment.
+
+Request-response model: The pattern where a client sends a request and waits for the server's response before the exchange is complete.
+
+HTTP method: A verb in an HTTP request indicating the desired action — GET (retrieve), POST (submit), PUT (replace), PATCH (partial update), DELETE (remove), HEAD (retrieve headers only), OPTIONS (query supported methods).
+
+HTTP status code: A three-digit number in an HTTP response indicating the outcome: 2xx success, 3xx redirect, 4xx client error, 5xx server error.
+
+HTTP headers: Key-value pairs in requests and responses that carry metadata about the message — content type, caching instructions, authentication, security policies.
+
+Request body: Data sent from the client to the server, used in POST and PUT requests.
+
+Response body: The actual content returned by the server — an HTML page, JSON data, an image file, etc.
+
+Cookie: A small piece of data set by the server and stored by the browser, sent back automatically on future requests to enable stateful sessions.
+
+Session cookie: A cookie with no expiration date that is deleted when the browser is closed.
+
+Persistent cookie: A cookie with an explicit expiration date that survives browser restarts.
+
+HttpOnly (cookie attribute): Prevents JavaScript from accessing the cookie; protects against cross-site scripting-based session theft.
+
+Secure (cookie attribute): Ensures the cookie is only sent over HTTPS connections.
+
+SameSite (cookie attribute): Restricts when cookies are sent cross-site; defends against CSRF attacks.
+
+Keep-alive: A feature of HTTP/1.1 that reuses a TCP connection for multiple sequential request-response cycles.
+
+HTTP/2: A major revision adding multiplexed streams, header compression, and server push over a single connection.
+
+HTTP/3: The newest HTTP version, running on QUIC (over UDP) instead of TCP, eliminating TCP-level head-of-line blocking.
+
+QUIC: Quick UDP Internet Connections — the transport protocol underlying HTTP/3, building reliability and TLS encryption into a single layer.
+
+REST API: A convention for using HTTP methods and paths to create, read, update, and delete resources in a structured, predictable way.
+
+JSON (JavaScript Object Notation): A text format for structured data commonly used in REST API requests and responses.
+
+Virtual hosting: The practice of serving multiple websites from a single server using the HTTP Host header to distinguish between them.
+
+Content-Security-Policy (CSP): An HTTP response header that restricts which sources of scripts, styles, and media the browser may load.
+
+HSTS (HTTP Strict Transport Security): An HTTP response header that instructs the browser to use only HTTPS for a site for a specified period.
+
+Session hijacking: An attack where a stolen session cookie is used to impersonate an authenticated user.
+
+CSRF (Cross-Site Request Forgery): An attack where a malicious site tricks a user's browser into making unintended requests to another site using the user's cookies.
+
+Recap.
+
+HTTP is the language of the web: a request-response protocol where clients ask for resources and servers deliver them. Every request carries a method (GET to read, POST to write, DELETE to remove), a URL identifying the resource, and headers with metadata. Every response carries a status code (200 for success, 404 for not found, 500 for server error) and usually a body containing the content.
+
+Cookies are the mechanism that turns stateless HTTP into stateful sessions. A server sets a cookie via a response header; the browser stores it and sends it back on every subsequent request. The HttpOnly attribute hides cookies from JavaScript; the Secure attribute limits them to HTTPS; SameSite protects against cross-site request forgery.
+
+HTTP has evolved through three major versions: HTTP/1.1 introduced persistent connections; HTTP/2 added multiplexed streams that let many requests share one connection without blocking each other; HTTP/3 moved to the QUIC transport built on UDP, eliminating even deeper head-of-line blocking and baking in encryption.
+
+REST APIs use HTTP as a data transport, mapping methods and paths to create, read, update, and delete operations on resources, with JSON as the common data format. HTTPS — HTTP over TLS encryption — is essential for any authenticated or personal data, and increasingly mandatory everywhere. Everything you have learned in this chapter underpins the web attack and defense chapters later in this book: you cannot understand XSS, CSRF, session hijacking, or API vulnerabilities without knowing how HTTP requests, responses, cookies, and headers actually work.

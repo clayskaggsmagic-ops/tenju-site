@@ -1,0 +1,113 @@
+{
+  "chapter": "ch31",
+  "cards": [
+    {
+      "id": "ch31-c01",
+      "front": "What is the kernel, and what is its primary security role?",
+      "back": "The kernel is the core of the operating system — the only software that runs with full hardware access. Its security role is to mediate every request from user programs to hardware and other resources, enforcing access control on every operation.",
+      "tags": ["kernel", "os-security"]
+    },
+    {
+      "id": "ch31-c02",
+      "front": "What is the difference between kernel mode and user mode?",
+      "back": "Kernel mode (ring zero) allows code to perform any CPU instruction and access any hardware. User mode (ring three) forbids privileged instructions; the hardware itself enforces this. The OS kernel runs in kernel mode; all ordinary programs run in user mode.",
+      "tags": ["kernel-mode", "user-mode", "privilege-rings"]
+    },
+    {
+      "id": "ch31-c03",
+      "front": "What is a system call, and why is it important for security?",
+      "back": "A system call is a controlled, well-defined mechanism by which user-mode code asks the kernel to perform a privileged operation. It is the only legitimate way for user-mode code to cross into kernel mode, so the kernel can validate every request before executing it.",
+      "tags": ["syscall", "kernel-mode", "os-security"]
+    },
+    {
+      "id": "ch31-c04",
+      "front": "Why should you not perform everyday computing as root (or Administrator)?",
+      "back": "Any program you run inherits your privileges. If you run a malicious program as root, it gains root's unrestricted access to every file, process, and system resource. Running as a normal user limits damage to only what that user account can reach.",
+      "tags": ["root", "least-privilege", "accounts"]
+    },
+    {
+      "id": "ch31-c05",
+      "front": "What is privilege escalation?",
+      "back": "Privilege escalation is the act of gaining a higher level of privilege than originally granted, typically by exploiting a bug in a setuid program, a kernel vulnerability, or a misconfiguration — for example, moving from a normal user account to root.",
+      "tags": ["privilege-escalation", "attacks"]
+    },
+    {
+      "id": "ch31-c06",
+      "front": "What does the setuid permission bit do, and why is it a security concern?",
+      "back": "The setuid bit causes an executable to run with the permissions of its owner rather than the user who launched it. This allows ordinary users to perform specific privileged tasks (like changing their own password), but a bug in a setuid program can be exploited to gain the owner's (often root's) privileges.",
+      "tags": ["setuid", "privilege-escalation", "unix-permissions"]
+    },
+    {
+      "id": "ch31-c07",
+      "front": "How does process isolation prevent one program from reading another's data?",
+      "back": "Each process has its own virtual address space. The kernel maps virtual addresses to different physical memory locations for each process. If a process tries to access memory outside its mapped range, the CPU raises a fault and the kernel kills the process rather than allowing the access.",
+      "tags": ["process-isolation", "virtual-address-space"]
+    },
+    {
+      "id": "ch31-c08",
+      "front": "What is a sandbox in the context of OS security?",
+      "back": "A sandbox is a constrained execution environment that intercepts system calls and allows only a pre-approved subset. This limits what damage a compromised or malicious program can do even if it exploits a bug, because dangerous operations like opening network connections or writing to sensitive files are blocked.",
+      "tags": ["sandbox", "isolation"]
+    },
+    {
+      "id": "ch31-c09",
+      "front": "What is seccomp?",
+      "back": "seccomp (secure computing mode) is a Linux kernel feature that lets a program declare upfront which system calls it is allowed to make. All other system calls are blocked. This confines a compromised program to a narrow set of allowed operations.",
+      "tags": ["seccomp", "sandbox", "linux"]
+    },
+    {
+      "id": "ch31-c10",
+      "front": "How do containers differ from virtual machines in terms of isolation strength?",
+      "back": "Containers use Linux namespaces and cgroups to isolate groups of processes while sharing the host kernel. VMs simulate entire hardware environments and run separate kernels, providing stronger isolation. A kernel vulnerability on the host can affect containers but generally not VMs.",
+      "tags": ["containers", "virtual-machines", "isolation"]
+    },
+    {
+      "id": "ch31-c11",
+      "front": "What is mandatory access control (MAC), and how does it differ from standard Unix permissions?",
+      "back": "MAC systems like SELinux attach security labels to everything — processes, files, network sockets — and enforce a system-wide policy about what may interact with what, regardless of file ownership or standard permission bits. Standard Unix permissions depend only on UID/GID; MAC adds a second, independent enforcement layer.",
+      "tags": ["mac", "selinux", "access-control"]
+    },
+    {
+      "id": "ch31-c12",
+      "front": "What is Secure Boot, and what threat does it address?",
+      "back": "Secure Boot is a UEFI firmware feature that verifies the cryptographic signature of the bootloader and kernel before executing them. It prevents attackers from replacing the boot process with malicious code (a bootkit) that loads before the OS and can hide from all OS-level security tools.",
+      "tags": ["secure-boot", "bootkits", "firmware"]
+    },
+    {
+      "id": "ch31-c13",
+      "front": "What is a rootkit?",
+      "back": "A rootkit is malware that achieves kernel-mode execution, allowing it to hide its presence from the OS, intercept system calls, disable security tools, read any process's memory, and maintain persistent control. Its name comes from 'root' (the Unix superuser) and 'kit' (a set of tools).",
+      "tags": ["rootkit", "malware", "kernel-mode"]
+    },
+    {
+      "id": "ch31-c14",
+      "front": "Why should audit logs be shipped to a separate, hardened system?",
+      "back": "Attackers who gain access to a system often try to delete or modify local logs to cover their tracks. If logs are sent in real time to a separate logging server, the attacker cannot erase the remote copy, preserving the evidence needed for incident response.",
+      "tags": ["audit-logging", "defense", "monitoring"]
+    },
+    {
+      "id": "ch31-c15",
+      "front": "What is the principle of least privilege, and how does it apply to service accounts?",
+      "back": "Least privilege means granting only the minimum permissions needed for a task. Service accounts embody this: a web server runs as a dedicated account that can only read web files and use network ports — not access home directories or install software — limiting damage if the service is compromised.",
+      "tags": ["least-privilege", "service-accounts", "defense"]
+    },
+    {
+      "id": "ch31-c16",
+      "front": "What is PAM (Pluggable Authentication Modules)?",
+      "back": "PAM is a framework on Linux and macOS that makes authentication configurable and extensible. It allows administrators to chain authentication methods — local passwords, hardware tokens, directory lookups — without modifying individual programs.",
+      "tags": ["pam", "authentication", "linux"]
+    },
+    {
+      "id": "ch31-c17",
+      "front": "What does OS hardening mean in practice?",
+      "back": "OS hardening means reducing the system's attack surface: performing a minimal installation, applying security patches promptly, running services as least-privilege accounts, disabling unused features and protocols, enabling host-based firewalls, and deploying integrity monitoring and mandatory access control.",
+      "tags": ["hardening", "defense", "os-security"]
+    },
+    {
+      "id": "ch31-c18",
+      "front": "What is integrity monitoring, and how does it detect rootkits?",
+      "back": "Integrity monitoring tools (like Tripwire or AIDE) take a cryptographic fingerprint of system files when the system is in a known-good state. If any file changes — including kernel modules or binaries — the tool detects the mismatch and alerts, catching rootkits that modify system files.",
+      "tags": ["integrity-monitoring", "rootkits", "defense"]
+    }
+  ]
+}

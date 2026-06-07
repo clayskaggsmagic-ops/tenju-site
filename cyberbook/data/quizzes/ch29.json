@@ -1,0 +1,137 @@
+{
+  "chapter": "ch29",
+  "questions": [
+    {
+      "id": "ch29-q01",
+      "type": "mcq",
+      "prompt": "In a classic stack-based buffer overflow, what does an attacker overwrite to redirect execution?",
+      "choices": [
+        "The program's source code file on disk",
+        "The return address stored in the function's stack frame",
+        "The operating system's page table",
+        "The program's global variable segment"
+      ],
+      "answer": 1,
+      "explanation": "The key insight of a classic stack overflow is that local buffers and return addresses sit adjacent in the same stack frame. By overflowing a buffer with more data than it can hold, the attacker overwrites the return address — the value the CPU uses to determine where to go when the function ends. By controlling that address, the attacker controls the next instruction executed."
+    },
+    {
+      "id": "ch29-q02",
+      "type": "mcq",
+      "prompt": "What was Return-Oriented Programming (ROP) invented to bypass?",
+      "choices": [
+        "Stack canaries",
+        "ASLR on 64-bit systems",
+        "Non-executable memory protections (NX/DEP)",
+        "Garbage collection in Java"
+      ],
+      "answer": 2,
+      "explanation": "NX/DEP prevents an attacker from injecting new machine code and running it, because data regions are marked non-executable. ROP responds to this by not injecting code at all — instead, it chains together short sequences (gadgets) of machine instructions already present in the program's executable memory, each ending with a return that transfers control to the next gadget."
+    },
+    {
+      "id": "ch29-q03",
+      "type": "mcq",
+      "prompt": "A stack canary protects against buffer overflows by:",
+      "choices": [
+        "Encrypting the contents of the stack",
+        "Placing a random value between the buffer and the return address, and checking it before the function returns",
+        "Randomizing the address of the stack each time the program runs",
+        "Preventing any write to the stack during function execution"
+      ],
+      "answer": 1,
+      "explanation": "A canary is a sentinel value — random and unknown to the attacker — placed between the buffer and the return address. Before returning, the program checks whether the canary still matches the original value. An overflow that reaches the return address must pass through the canary, changing it — which triggers detection and program termination."
+    },
+    {
+      "id": "ch29-q04",
+      "type": "short",
+      "prompt": "Explain in your own words what a use-after-free vulnerability is and describe the general sequence of events an attacker must engineer to exploit one.",
+      "answer": "Use-after-free happens when a program frees (deallocates) heap memory but retains a pointer to that address and later accesses it again. The attacker must: (1) trigger the free, so the memory is returned to the allocator; (2) cause a new allocation to land at that same address, filling it with attacker-controlled data; and (3) trigger the program's use of the stale pointer, which now reads or writes the attacker's data instead of the original object. If the old object contained a function pointer, the attacker can redirect execution.",
+      "explanation": "A strong answer identifies all three phases — free, reallocate with controlled data, trigger use — and explains why the stale pointer is the key element. Browser bugs are a natural example since they frequently involve complex heap-allocated object graphs."
+    },
+    {
+      "id": "ch29-q05",
+      "type": "mcq",
+      "prompt": "Why does ASLR provide weaker protection on 32-bit systems compared to 64-bit systems?",
+      "choices": [
+        "32-bit systems do not support the NX bit",
+        "32-bit systems always use fixed stack addresses for performance",
+        "The 32-bit address space is small enough that an attacker may be able to brute-force the randomized address",
+        "ASLR is not implemented in 32-bit operating systems"
+      ],
+      "answer": 2,
+      "explanation": "ASLR selects a random base address from the available address space. On a 32-bit system with a four-gigabyte address space, the number of possible positions is limited enough that brute-forcing (trying many times until one lands correctly) can be feasible — especially for services that restart automatically on crash. The 64-bit address space is astronomically larger, making brute-force completely impractical."
+    },
+    {
+      "id": "ch29-q06",
+      "type": "short",
+      "prompt": "Describe the key difference between how Rust achieves memory safety and how Python or Java achieve it. What advantage does Rust's approach offer?",
+      "answer": "Python and Java use garbage collectors — runtime mechanisms that track live objects and automatically free memory no longer referenced. The garbage collector adds runtime overhead and introduces non-deterministic pauses. Rust instead uses a compile-time ownership and borrowing system that statically proves, before the program ever runs, that no use-after-free, double-free, or out-of-bounds access can occur. Code violating these rules does not compile. Because there is no garbage collector, Rust programs have predictable, low-latency performance comparable to C — making it suitable for systems programming where GC pauses are unacceptable.",
+      "explanation": "The key distinction is compile-time versus runtime enforcement. A strong answer explains both approaches and identifies the practical implication: Rust gets C-like performance without C's memory safety hazards, which is why it has been adopted for browsers, OS kernels, and security-critical components."
+    },
+    {
+      "id": "ch29-q07",
+      "type": "mcq",
+      "prompt": "Which of the following is the correct description of a format string vulnerability?",
+      "choices": [
+        "An attacker overflows a buffer by sending an unusually long format string",
+        "An attacker passes user input directly as the format argument to a function like printf, allowing them to read or write arbitrary memory using format specifiers",
+        "An attacker forges a date and time stamp to bypass logging",
+        "An attacker causes the program to format its hard drive by sending a specific command"
+      ],
+      "answer": 1,
+      "explanation": "Format string vulnerabilities arise when a function like C's printf receives user-controlled input as the format string itself, rather than as a separately provided value. The attacker embeds format specifiers (like %x to read stack values or %n to write to memory) in their input. The function interprets them as formatting instructions, not data, enabling memory reads and writes."
+    },
+    {
+      "id": "ch29-q08",
+      "type": "mcq",
+      "prompt": "What is the purpose of compiling a binary as a PIE (Position-Independent Executable)?",
+      "choices": [
+        "To make the binary run faster by optimizing memory accesses",
+        "To allow ASLR to also randomize the code segment's base address, preventing gadget address prediction",
+        "To prevent the binary from being copied or pirated",
+        "To enable the binary to run on both 32-bit and 64-bit systems"
+      ],
+      "answer": 1,
+      "explanation": "Without PIE, a program's code segment is linked to load at a fixed address. An attacker can use gadgets from that fixed-address code segment in a ROP chain, even when ASLR randomizes the stack and heap. PIE allows the code segment to also be randomized by ASLR, eliminating this reliable anchor point."
+    },
+    {
+      "id": "ch29-q09",
+      "type": "lab",
+      "prompt": "Hands-on (safe, isolated environment only): Install OWASP's WebGoat or a similar deliberately vulnerable practice application on your own machine or in a local VM. Look for any challenge related to buffer overflows or memory issues. Observe what happens when you submit unexpectedly long input to a form — does the application crash, return an error, or silently truncate the input? Note how the application differs from one that properly validates input length. Do NOT attempt this on any real system you do not own.",
+      "answer": "You should observe different behaviors depending on how the application handles over-length input. A vulnerable application may crash or behave unexpectedly. A secure application will either reject the input with an error message or silently truncate it to the maximum allowed length. The difference illustrates the importance of input validation on the server side.",
+      "explanation": "This exercise builds intuition for what happens at the application level when input validation is absent. Deliberately vulnerable applications like WebGoat, DVWA, or OWASP Juice Shop are specifically designed for this kind of learning and are legal and safe to use on your own machine. Never probe real production systems."
+    },
+    {
+      "id": "ch29-q10",
+      "type": "mcq",
+      "prompt": "Which combination of defenses best describes a modern layered approach to memory corruption mitigation?",
+      "choices": [
+        "Firewall only",
+        "Stack canaries + ASLR + DEP/NX + PIE",
+        "Input length limits in the user interface only",
+        "Running all programs as root to simplify permissions"
+      ],
+      "answer": 1,
+      "explanation": "No single mitigation is sufficient. Stack canaries detect sequential overflows of the return address. ASLR randomizes memory layout to defeat hardcoded addresses. DEP/NX prevents injected code from executing. PIE ensures the code segment is also randomized. Used together, these mitigations force attackers to chain multiple bypass techniques — raising the cost and reducing the reliability of exploitation. Firewall rules and UI-level input limits help but do not address the underlying memory safety issue."
+    },
+    {
+      "id": "ch29-q11",
+      "type": "short",
+      "prompt": "An information disclosure vulnerability that reveals a memory address from a running process is considered extremely valuable to an attacker. Explain why, in the context of modern memory protections.",
+      "answer": "ASLR makes exploitation difficult by randomizing memory addresses — the attacker cannot predict where the stack, heap, or libraries are loaded. An information disclosure that reveals any runtime address breaks this protection: from a single known address, the attacker can calculate the base address of the relevant memory region and then compute all other addresses within it, including the locations of useful ROP gadgets. A memory leak essentially hands the attacker the map that ASLR was designed to hide.",
+      "explanation": "The key insight is that ASLR made addresses the scarce resource. Any vulnerability that leaks an address defeats ASLR's core protection. This is why modern exploits frequently chain a 'leak primitive' (an information disclosure) with a 'write primitive' (the overflow or corruption) — the leak provides the address needed to make the write succeed reliably."
+    },
+    {
+      "id": "ch29-q12",
+      "type": "mcq",
+      "prompt": "Which historic event demonstrated to the broad computing world that buffer overflows could be weaponized at scale?",
+      "choices": [
+        "The Y2K bug of 1999",
+        "The Heartbleed vulnerability of 2014",
+        "The Morris Worm of 1988",
+        "The Stuxnet worm of 2010"
+      ],
+      "answer": 2,
+      "explanation": "The Morris Worm, released in 1988, was the first self-replicating program to spread widely across the internet. One of the mechanisms it used was a buffer overflow in the Unix fingerd program. It infected thousands of machines, caused significant disruption, and was the first major demonstration that memory corruption bugs were not merely theoretical — they could be exploited reliably at scale."
+    }
+  ]
+}

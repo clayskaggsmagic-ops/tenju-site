@@ -1,0 +1,151 @@
+{
+  "chapter": "ch37",
+  "questions": [
+    {
+      "id": "ch37-q01",
+      "type": "mcq",
+      "prompt": "Which three conditions must all be true for a vulnerability to be exploitable?",
+      "choices": [
+        "The vulnerability must be recent, public, and unpatched",
+        "The attacker must be able to trigger it, control the outcome, and reach the target from their position",
+        "The software must be open-source, network-facing, and running as root",
+        "A CVE must exist, a Metasploit module must be available, and ASLR must be disabled"
+      ],
+      "answer": 1,
+      "explanation": "Exploitability requires three independent engineering challenges: triggering the bug reliably, controlling what happens after it fires, and producing a useful outcome. Newness, CVE assignment, and specific protections being disabled are not requirements."
+    },
+    {
+      "id": "ch37-q02",
+      "type": "mcq",
+      "prompt": "Why do attackers often prefer a reverse shell over a bind shell?",
+      "choices": [
+        "Reverse shells are faster to set up",
+        "Bind shells require root privileges to work",
+        "Reverse shells bypass firewalls that block inbound connections by initiating the connection from the victim outward",
+        "Reverse shells encrypt the traffic automatically"
+      ],
+      "answer": 2,
+      "explanation": "Most firewalls are configured to block unsolicited inbound connections to servers. A reverse shell has the victim initiate the outbound connection to the attacker, which typically is allowed. Bind shells, which open a listening port on the victim, are often blocked by the same firewalls."
+    },
+    {
+      "id": "ch37-q03",
+      "type": "mcq",
+      "prompt": "What does ASLR stand for, and what does it protect against?",
+      "choices": [
+        "Advanced System Logging and Reporting — it logs exploitation attempts",
+        "Address Space Layout Randomization — it randomizes memory region locations to defeat hard-coded addresses in exploits",
+        "Automated Shellcode Limitation and Restriction — it blocks shellcode execution",
+        "Application Security Layer Requirement — it enforces application sandboxing"
+      ],
+      "answer": 1,
+      "explanation": "ASLR randomizes where the stack, heap, and libraries are loaded in memory each time a process runs. This makes exploits that rely on jumping to a specific fixed address fail, because that address now contains something different. It does not block shellcode execution — that is DEP/NX."
+    },
+    {
+      "id": "ch37-q04",
+      "type": "mcq",
+      "prompt": "Return-oriented programming (ROP) is primarily used to bypass which defense?",
+      "choices": [
+        "ASLR, because ROP does not need to know memory addresses",
+        "DEP/NX, because ROP reuses existing executable code rather than injecting new code",
+        "Stack canaries, because ROP chains do not overflow the stack",
+        "Firewalls, because ROP packets appear legitimate"
+      ],
+      "answer": 1,
+      "explanation": "DEP/NX marks data memory (stack, heap) as non-executable, blocking injected shellcode. ROP bypasses this by chaining small sequences of code that already exist in executable memory regions — the program's own code and its libraries. No new code is injected, so DEP/NX cannot block it."
+    },
+    {
+      "id": "ch37-q05",
+      "type": "mcq",
+      "prompt": "In Metasploit's module architecture, what is the role of a payload module?",
+      "choices": [
+        "To find open ports and services on the target",
+        "To trigger the vulnerability in the target software",
+        "To execute on the target system after a successful exploit and give the attacker their desired capability",
+        "To generate the CVE report after testing is complete"
+      ],
+      "answer": 2,
+      "explanation": "In Metasploit, exploits trigger the vulnerability and payloads are what actually run on the target afterward. Payloads are separate modules that can be swapped — the same exploit can deliver a simple shell, Meterpreter, or other payload. Port scanning and enumeration are done by auxiliary modules."
+    },
+    {
+      "id": "ch37-q06",
+      "type": "short",
+      "prompt": "Explain in your own words why the existence of a zero-day vulnerability is less dangerous to most organizations than n-days (already-known, patchable vulnerabilities).",
+      "answer": "Zero-days require rare, expensive research to find and use, so they are mostly used in targeted, nation-state-level attacks. N-days have patches available, but organizations that have not applied those patches remain fully vulnerable. Because most organizations have significant patch backlogs, attackers with public n-day exploits have an enormous pool of unpatched targets. The practical risk to average organizations comes overwhelmingly from unpatched known vulnerabilities.",
+      "explanation": "A good answer should distinguish the rarity and cost of zero-day usage from the prevalence and scale of n-day exploitation, and connect it to the reality of patch management in most organizations."
+    },
+    {
+      "id": "ch37-q07",
+      "type": "short",
+      "prompt": "Describe two behavioral indicators — one network-based and one endpoint-based — that a defender should treat as signs of successful exploitation.",
+      "answer": "Network-based: unexpected outbound connections from a server to an external IP address on an unusual port (consistent with a reverse shell). Endpoint-based: a web server process (like Apache or nginx) spawning an interactive shell process (like bash or cmd.exe) as a child — normal web servers never do this, so this parent-child relationship almost always indicates compromise.",
+      "explanation": "Good answers should be specific about what is unusual. 'Unexpected network traffic' is too vague; 'outbound connection from a server that normally does not initiate outbound connections' is specific and useful. The process parent-child relationship answer shows understanding of behavioral detection."
+    },
+    {
+      "id": "ch37-q08",
+      "type": "mcq",
+      "prompt": "What is a stack canary, and at what point in program execution does it protect against exploitation?",
+      "choices": [
+        "A memory address randomization value checked when the process starts",
+        "A sentinel value placed between local variables and the return address, checked just before the function returns",
+        "A hardware register that stores the top-of-stack address and is validated by the CPU on every push",
+        "An encryption key stored on the stack that protects function arguments"
+      ],
+      "answer": 1,
+      "explanation": "A stack canary is a random value inserted by the compiler between a function's local variables and its saved return address. Just before the function returns (and uses the return address), the canary is checked. If a buffer overflow overwrote the canary en route to the return address, the mismatch is detected and the program aborts, preventing the hijacked return."
+    },
+    {
+      "id": "ch37-q09",
+      "type": "mcq",
+      "prompt": "A web application logs this pattern every two seconds for ten minutes: POST /login HTTP/1.1 with a body of approximately 5,000 random characters. What is the most likely explanation?",
+      "choices": [
+        "A legitimate user testing form validation",
+        "An automated scanner fuzzing the login endpoint, possibly looking for buffer overflows or injection flaws",
+        "A web crawler indexing the site's content",
+        "A CDN health check verifying the endpoint"
+      ],
+      "answer": 1,
+      "explanation": "Repeated, automated, high-volume requests with oversized or malformed input are the signature of fuzzing — sending semi-random data to trigger unexpected behavior. Crawlers and health checks send predictable, small requests and do not repeat the same endpoint at high frequency. A legitimate user would not send 5,000-character POST bodies."
+    },
+    {
+      "id": "ch37-q10",
+      "type": "lab",
+      "prompt": "On a Linux system you control, open a terminal and run: 'cat /proc/self/maps'. Read the output and look at the addresses for the stack region (labeled [stack]) and library regions (lines referencing .so files). Then terminate the process and run the same command again. Do the addresses change between runs? What does this tell you about ASLR on your system?",
+      "answer": "Each run of 'cat /proc/self/maps' will show different base addresses for the stack and shared libraries if ASLR is enabled (the default on modern Linux). The addresses for text segments within a library (the relative offsets) remain consistent, but the base address where each library is loaded changes. You should observe different hexadecimal addresses for [stack] and library regions between the two runs.",
+      "explanation": "This safe, read-only command shows the memory layout of the running process. Seeing different addresses confirms ASLR is active and illustrates concretely why exploits with hard-coded addresses fail on modern systems. This is entirely safe and only reads information about the reader's own process."
+    },
+    {
+      "id": "ch37-q11",
+      "type": "short",
+      "prompt": "How does the principle of least privilege reduce the damage caused by a successful exploit, even when prevention has failed?",
+      "answer": "If the exploited process runs with minimal permissions — only what it needs for its legitimate function — a successful exploit gives the attacker only those limited privileges. They cannot access the password database, modify system files, or reach adjacent network segments without an additional privilege escalation step. This limits the blast radius: instead of immediately owning the entire system, the attacker has a restricted foothold that is harder to pivot from and easier for defenders to contain.",
+      "explanation": "The key insight is that exploitation being 'successful' is not a binary all-or-nothing event. Containment through privilege separation limits what a successful exploit achieves, giving defenders more time and limiting damage."
+    },
+    {
+      "id": "ch37-q12",
+      "type": "mcq",
+      "prompt": "What is the primary risk a new Metasploit exploit module release represents for defenders?",
+      "choices": [
+        "The module may contain malware that infects the penetration tester's machine",
+        "The module's existence means the underlying vulnerability now has working, accessible exploit code, sharply shortening the time organizations have to patch before mass exploitation begins",
+        "Metasploit modules require purchasing a commercial license, creating budget risk for security teams",
+        "New modules always target zero-day vulnerabilities, making patching impossible"
+      ],
+      "answer": 1,
+      "explanation": "When Metasploit publishes a new exploit module, it transforms a vulnerability from something requiring specialized research into something any user of the framework can execute with a few commands. This dramatically lowers the skill bar for attackers and signals that mass, automated exploitation is imminent. Defenders should treat new module releases as an urgent patching signal."
+    },
+    {
+      "id": "ch37-q13",
+      "type": "lab",
+      "prompt": "On a deliberately vulnerable virtual machine (such as Metasploitable2 running in an isolated local VM network), use Metasploit's msfconsole to search for modules using the command 'search type:exploit platform:linux'. Do not launch any exploit. Simply read the output and note: how are modules organized, what information is shown for each, and what does the 'rank' field indicate?",
+      "answer": "Metasploit will display a table of exploit modules with columns including Name, Disclosure Date, Rank, Check, and Description. The Rank field rates exploit reliability and impact: Excellent means it rarely crashes the service and is highly reliable; Great means reliable but may have minor side effects; Good, Normal, Average, Low, and Manual indicate decreasing reliability or increased risk of crashing the target. Browsing this list shows how organized and searchable the public exploit knowledge base is.",
+      "explanation": "This lab uses only the search command — no exploit is launched, no target is touched. The goal is to see Metasploit's organization and reliability rating system, understanding the framework as a defender without conducting any attack. Metasploitable2 should be run in an isolated local network with no internet access."
+    },
+    {
+      "id": "ch37-q14",
+      "type": "short",
+      "prompt": "Why do attackers use 'patterned strings' (sequences like AAAABBBBCCCC) rather than identical repeated characters when probing a buffer overflow vulnerability?",
+      "answer": "When a crash occurs after a buffer overflow, the attacker needs to know exactly which bytes of their input landed in the return address slot. With identical characters (all 'A'), every byte looks the same and it is impossible to determine the offset. With a patterned string where every four-byte group is unique, the attacker examines the value in the return address register at the time of crash and immediately identifies which group occupies that slot, revealing the exact offset at which to place their redirect address.",
+      "explanation": "This tests understanding of the offset-finding stage of exploit development — a critical mechanical detail that shows why exploitation is an engineering discipline, not magic."
+    }
+  ]
+}

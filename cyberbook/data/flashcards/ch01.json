@@ -1,0 +1,95 @@
+{
+  "chapter": "ch01",
+  "cards": [
+    {
+      "id": "ch01-c01",
+      "front": "What is the core promise of 'The Ground Up' as a textbook?",
+      "back": "To start from the very foundations — bits, bytes, the CPU — and build a complete, connected mental model of how digital systems work and how they fail, so the reader can understand any more advanced security topic.",
+      "tags": ["book-overview", "foundations"]
+    },
+    {
+      "id": "ch01-c02",
+      "front": "What does 'spaced repetition' mean, and why is it more effective than re-reading?",
+      "back": "Spaced repetition is reviewing material at increasing time intervals — one day, then three days, then a week, then a month. Each retrieval from memory strengthens the memory trace far more than passively re-reading the same material.",
+      "tags": ["learning", "spaced-repetition"]
+    },
+    {
+      "id": "ch01-c03",
+      "front": "What is 'active recall' and why do learning scientists recommend it?",
+      "back": "Active recall means retrieving information from memory without looking at the source material. The act of retrieval itself is what strengthens the memory — it forces the brain to reconstruct the knowledge rather than simply recognize familiar text.",
+      "tags": ["learning", "active-recall"]
+    },
+    {
+      "id": "ch01-c04",
+      "front": "What is 'responsible disclosure' in cybersecurity?",
+      "back": "Responsible disclosure (also called coordinated disclosure) is the practice of reporting a discovered vulnerability privately to the affected organization, giving them enough time to fix it before making the vulnerability publicly known.",
+      "tags": ["ethics", "disclosure"]
+    },
+    {
+      "id": "ch01-c05",
+      "front": "What are the five ethical principles for using security knowledge described in Chapter 1?",
+      "back": "Consent — only test with explicit permission. Proportionality — stay within authorized scope. Transparency — report vulnerabilities responsibly. Humility — acknowledge the limits of your authorization. And a commitment to leaving systems more secure than you found them.",
+      "tags": ["ethics", "principles"]
+    },
+    {
+      "id": "ch01-c06",
+      "front": "What does 'dual-use knowledge' mean, and why is cybersecurity knowledge described this way?",
+      "back": "Dual-use knowledge is information that can be applied for both constructive and destructive purposes. Security knowledge is dual-use because the same understanding that lets a defender recognize an attack also lets an attacker execute one.",
+      "tags": ["ethics", "dual-use"]
+    },
+    {
+      "id": "ch01-c07",
+      "front": "What is a penetration test, and what is its key distinguishing feature from an actual attack?",
+      "back": "A penetration test (pen test) is an authorized, intentional attempt to find vulnerabilities in a system before malicious attackers do. Its distinguishing feature is explicit permission from the system's owner — without that, it is unauthorized access, which is illegal.",
+      "tags": ["ethics", "penetration-testing"]
+    },
+    {
+      "id": "ch01-c08",
+      "front": "What is DVWA and why is it used for security labs?",
+      "back": "DVWA stands for Damn Vulnerable Web Application. It is a deliberately insecure web application you install on your own computer to practice web security techniques in a completely isolated, intentional sandbox — without risking harm to any real system.",
+      "tags": ["labs", "practice-environments"]
+    },
+    {
+      "id": "ch01-c09",
+      "front": "Name the seven parts of 'The Ground Up' and briefly describe what each covers.",
+      "back": "Part I: Computer and internet foundations. Part II: Networking from the ground up. Part III: Security fundamentals (cryptography, authentication). Part IV: Where vulnerabilities come from. Part V: How attacks work. Part VI: Defensive security. Part VII: The bigger picture (privacy, cloud, law, careers).",
+      "tags": ["book-overview", "structure"]
+    },
+    {
+      "id": "ch01-c10",
+      "front": "Why does the book start with bits and the CPU before covering security topics?",
+      "back": "Because security vulnerabilities — like buffer overflows and memory corruption — arise from how hardware and software actually work at a low level. Without that foundation, security topics feel like magic rather than logic, making them impossible to reason about independently.",
+      "tags": ["foundations", "book-overview"]
+    },
+    {
+      "id": "ch01-c11",
+      "front": "What are TryHackMe and HackTheBox, and why does the book recommend them for labs?",
+      "back": "TryHackMe and HackTheBox are online platforms that provide purpose-built, legal, isolated environments for learning security through hands-on practice. Because they are designed to be attacked, using them carries no legal or ethical risk.",
+      "tags": ["labs", "practice-environments"]
+    },
+    {
+      "id": "ch01-c12",
+      "front": "What is the difference between reading a flashcard answer and actively recalling it?",
+      "back": "Reading the answer is passive recognition — the information feels familiar. Actively recalling it means covering the answer and trying to reconstruct it from memory. Only the active effort of retrieval strengthens the memory enough to produce long-term retention.",
+      "tags": ["learning", "flashcards"]
+    },
+    {
+      "id": "ch01-c13",
+      "front": "What does the book mean when it says 'this is a simplification'?",
+      "back": "It means the explanation given is accurate but incomplete — special cases or deeper nuances exist. The book signals this explicitly so the reader develops an incomplete mental model rather than a wrong one, with a promise to fill in the full picture in a later chapter.",
+      "tags": ["book-overview", "learning"]
+    },
+    {
+      "id": "ch01-c14",
+      "front": "What is the OSI model, and in which chapter is it covered in depth?",
+      "back": "The OSI model — Open Systems Interconnection model — is a framework for thinking about how different layers of a network communicate with each other. It is covered in depth in Chapter Ten.",
+      "tags": ["networking", "osi-model"]
+    },
+    {
+      "id": "ch01-c15",
+      "front": "What single habit does the book identify as probably the most beneficial for long-term retention?",
+      "back": "Retrieval practice — actively recalling information from memory rather than re-reading it. Even a few minutes of self-testing right after finishing a chapter produces dramatically better long-term retention than spending the same time re-reading.",
+      "tags": ["learning", "active-recall"]
+    }
+  ]
+}

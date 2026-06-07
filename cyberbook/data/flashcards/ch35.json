@@ -1,0 +1,101 @@
+{
+  "chapter": "ch35",
+  "cards": [
+    {
+      "id": "ch35-c01",
+      "front": "What is footprinting in the context of cybersecurity?",
+      "back": "Footprinting is the process of building a complete map of a target's digital presence — including IP address ranges, domain names, DNS records, internet-facing services, employee information, and technology stack — during the reconnaissance phase of an attack.",
+      "tags": ["reconnaissance", "footprinting"]
+    },
+    {
+      "id": "ch35-c02",
+      "front": "What is the key difference between passive and active reconnaissance?",
+      "back": "Passive reconnaissance gathers publicly available information without contacting the target's systems — leaving no trace. Active reconnaissance sends packets or queries directly to the target's systems, which can appear in server and firewall logs and potentially be detected.",
+      "tags": ["reconnaissance", "passive", "active"]
+    },
+    {
+      "id": "ch35-c03",
+      "front": "What is a Google Dork?",
+      "back": "A Google Dork is an advanced search query using Google's special operators (like site:, filetype:, intitle:) crafted to find specific types of information — including misconfigured web servers, exposed configuration files, or documents that organizations didn't intend to make publicly discoverable.",
+      "tags": ["osint", "google-dork", "search-engines"]
+    },
+    {
+      "id": "ch35-c04",
+      "front": "What information does WHOIS data typically reveal about a domain?",
+      "back": "WHOIS data can reveal the domain's registrant organization name, registration and expiration dates, the registrar used, the name servers configured for the domain, and (unless redacted by a privacy service) the contact name, address, phone, and email of the domain's owner.",
+      "tags": ["whois", "osint", "dns"]
+    },
+    {
+      "id": "ch35-c05",
+      "front": "What is a DNS MX record and why is it useful for reconnaissance?",
+      "back": "An MX (Mail Exchange) record specifies which servers handle email for a domain. Querying it reveals the IP addresses and names of the target's email servers — high-value targets that often run specific software with known vulnerabilities, and that contain sensitive communications.",
+      "tags": ["dns", "reconnaissance", "osint"]
+    },
+    {
+      "id": "ch35-c06",
+      "front": "What is a DNS zone transfer and why is it a security risk?",
+      "back": "A zone transfer is a DNS feature meant to synchronize records between primary and secondary servers. When misconfigured to allow transfers from any IP address, it lets anyone request a complete dump of all DNS records for a zone — revealing every hostname, IP address, and service the organization has configured.",
+      "tags": ["dns", "zone-transfer", "vulnerability"]
+    },
+    {
+      "id": "ch35-c07",
+      "front": "What is subdomain takeover?",
+      "back": "Subdomain takeover is a vulnerability where a DNS CNAME record points to a cloud service the organization no longer uses. If the attacker registers the same service (e.g., a GitHub Pages site, an S3 bucket), they gain control of the subdomain and can serve malicious content from the organization's own domain name.",
+      "tags": ["subdomain-takeover", "dns", "vulnerability"]
+    },
+    {
+      "id": "ch35-c08",
+      "front": "What is Shodan and what does it reveal?",
+      "back": "Shodan is a search engine that continuously scans all public IP addresses on the internet, recording which ports are open, what software responds, version information, SSL certificate details, and device type. It lets defenders (and attackers) query what an organization's internet-facing systems are broadcasting to the world.",
+      "tags": ["shodan", "osint", "attack-surface"]
+    },
+    {
+      "id": "ch35-c09",
+      "front": "Why are job postings a useful reconnaissance source for attackers?",
+      "back": "Job postings often list specific technologies, security products, and software platforms that the organization uses. An attacker reading that a company wants a 'Cisco ASA and CrowdStrike EDR administrator' learns exactly which firewall and endpoint security tools they'll need to evade.",
+      "tags": ["osint", "social-engineering", "osint"]
+    },
+    {
+      "id": "ch35-c10",
+      "front": "What is certificate transparency and how does it help reconnaissance?",
+      "back": "Certificate transparency is a system where all SSL/TLS certificates issued by trusted authorities are logged in publicly searchable logs (e.g., crt.sh). An attacker can search these logs for any domain to find all subdomains for which the organization has ever obtained a certificate — revealing infrastructure they may not publicly advertise.",
+      "tags": ["certificate-transparency", "dns", "osint"]
+    },
+    {
+      "id": "ch35-c11",
+      "front": "What is EXIF data and why does it matter for security?",
+      "back": "EXIF (Exchangeable Image File Format) data is metadata embedded in image files that can include GPS coordinates of where the photo was taken, camera make and model, and timestamp. Photos shared by employees or posted on a company website can leak precise office locations or even employee home addresses.",
+      "tags": ["metadata", "exif", "osint"]
+    },
+    {
+      "id": "ch35-c12",
+      "front": "What is credential stuffing and what reconnaissance technique feeds into it?",
+      "back": "Credential stuffing is using username-and-password pairs from one data breach to attempt logins to other services, exploiting people's tendency to reuse passwords. It's fed by OSINT reconnaissance using services like Have I Been Pwned, which tracks whether an organization's email addresses appear in known breach dumps.",
+      "tags": ["credential-stuffing", "password-reuse", "osint"]
+    },
+    {
+      "id": "ch35-c13",
+      "front": "What is Attack Surface Management (ASM)?",
+      "back": "Attack Surface Management is the ongoing practice of discovering and reducing an organization's exposure to potential attackers — by regularly self-assessing public information using attacker tools, minimizing unnecessary public exposure, auditing DNS records, and monitoring for credential exposure in breach databases.",
+      "tags": ["attack-surface", "asm", "defense"]
+    },
+    {
+      "id": "ch35-c14",
+      "front": "Why do developer GitHub repositories present a reconnaissance risk?",
+      "back": "Developers sometimes accidentally commit credentials (API keys, database passwords, SSH private keys) to public repositories. Even after the credential is removed, git's commit history preserves it. Attackers run automated tools to scan public repositories for credential patterns, and a single exposed key can grant access to production systems.",
+      "tags": ["github", "credentials", "osint"]
+    },
+    {
+      "id": "ch35-c15",
+      "front": "What is the Wayback Machine and why should defenders care about it?",
+      "back": "The Wayback Machine (web.archive.org) stores historical snapshots of websites. Even after an organization removes sensitive content from their current site, if it was indexed previously, it may still be accessible in archived snapshots — giving attackers access to old employee directories, configuration files, or internal documents.",
+      "tags": ["wayback-machine", "osint", "information-minimization"]
+    },
+    {
+      "id": "ch35-c16",
+      "front": "How does SPF or DMARC in a DNS TXT record help an attacker during reconnaissance?",
+      "back": "SPF (Sender Policy Framework) and DMARC records list the IP addresses and services authorized to send email on behalf of a domain. An attacker reading these records learns which cloud services, email providers, and third-party platforms the organization uses — filling in the technology stack picture without touching the target's systems.",
+      "tags": ["dns", "spf", "dmarc", "osint"]
+    }
+  ]
+}

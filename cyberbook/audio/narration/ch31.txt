@@ -1,0 +1,221 @@
+Chapter 31. Operating System Security: Users, Kernels, and Isolation.
+
+Your operating system is not just a convenient place to launch apps — it is the security boundary that keeps every program on your machine from trampling every other program, and keeps ordinary users from accidentally or maliciously breaking the whole system. In this chapter we peel back the layers of the OS: the kernel at the core, the ring-based privilege model that separates trusted from untrusted code, user accounts and groups, the file-permission system you met in Chapter 4, process isolation, sandboxing, and containers. We then look at the ways attackers try to break those boundaries — privilege escalation, kernel exploits, rootkits — and at the defenses defenders use to make those attacks much harder.
+
+The Operating System as a Security Device.
+
+Most people think of their operating system — Windows, macOS, Linux, Android — as a convenience layer. It gives you a desktop, a file manager, a place to run your browser. That mental model is not wrong, but it leaves out the most important job the operating system has: being the referee.
+
+Every program running on your computer wants things. Your browser wants to open a network connection. Your text editor wants to write a file. A game wants to read the GPU. An attacker's malicious script wants to read your password database and send it somewhere. The operating system's job is to decide, for every one of those requests, whether the program asking is allowed to do what it wants — and to enforce that decision in a way that cannot be bypassed by the program itself.
+
+To do that job, the OS is built around a single insight that dates back to the earliest multi-user computers of the 1960s: not all code should be trusted equally, and therefore not all code should be able to do the same things. The mechanism that enforces this insight is the kernel, and the way it enforces it is through privilege rings.
+
+The Kernel: The Most Trusted Software on Your Machine.
+
+When you install an operating system, the first thing that loads — before any apps, before the login screen, before anything you see — is the kernel. The kernel is the core of the operating system. Think of it as the manager of all physical resources: the CPU, RAM, storage drives, network cards, USB ports. Every piece of hardware on your machine is controlled by the kernel, through small programs called device drivers that the kernel loads.
+
+The kernel is the only software that talks directly to hardware. Everything else — your browser, your media player, your terminal, even the parts of the OS that draw the desktop — goes through the kernel when it needs hardware access. A program that wants to read a file does not poke at the storage drive directly; it asks the kernel, and the kernel performs the operation on its behalf.
+
+This design is not just about organization. It is the foundation of security. Because every hardware access flows through the kernel, the kernel can check every request: Who is asking? Are they allowed to do this? Does this request make sense? If any of those checks fail, the kernel can refuse the request and, if necessary, kill the offending program.
+
+The kernel also manages memory. We touched on memory in Chapter 5 when we talked about processes. The key security implication is that the kernel partitions memory so that each process can only see its own address space. Your browser cannot read the memory of your password manager, not because the password manager asked nicely, but because the kernel has built walls between them at the hardware level.
+
+Privilege Rings: The Hardware Enforces the Rules.
+
+Here is the elegant part: the boundary between the kernel and everything else is not just a software convention. It is enforced by the CPU itself.
+
+Modern processors operate in modes, often called privilege rings, numbered from zero (most privileged) outward to three (least privileged). Imagine a series of concentric circles. At the very center, ring zero, sits the kernel. At the outermost ring, ring three, sit ordinary programs. The CPU hardware literally prevents code running in ring three from performing certain instructions — instructions that would let a program talk directly to hardware, manipulate memory mappings, or disable security checks. If a ring-three program tries to execute a ring-zero instruction, the CPU raises a fault, the kernel catches it, and the program is stopped.
+
+In common usage, people collapse these into two categories. Code running at ring zero is called kernel mode (or supervisor mode, or privileged mode). Code running at ring three is called user mode. Most of the OS itself — device drivers, kernel subsystems — runs in kernel mode. Everything you launch from your desktop — browsers, games, office apps, your own programs — runs in user mode.
+
+When a user-mode program needs something from the kernel — reading a file, opening a network connection, allocating more memory — it makes a system call, sometimes shortened to syscall. A syscall is a controlled crossing from user mode to kernel mode. The program says "I'd like to do X" using a well-defined interface, the CPU switches to kernel mode, the kernel performs the operation (or refuses it), and then control returns to user mode. The program never actually runs in kernel mode; the kernel does the work on its behalf.
+
+Why does this matter for security? Because if an attacker can get code running in kernel mode, the game is over. Kernel-mode code can read any process's memory, hide files, disable security tools, intercept every network packet, and more. A piece of malware that achieves kernel-mode execution is called a rootkit (we will meet these properly in Chapter 32). Preventing code from reaching kernel mode — and detecting it when it does — is one of the most important tasks in system security.
+
+User Accounts: Identity at the Operating System Level.
+
+We talked about authentication in Chapter 24 — proving who you are. But authentication is only useful if the OS actually does something different based on who you are. That is the job of user accounts.
+
+Every user account on an OS has a unique identifier. On Linux and macOS, this is a number called a UID, for User IDentifier. On Windows, it is a long unique string called a SID, for Security IDentifier. When you log in, the OS notes your identity and attaches it to every process you start. When one of your processes tries to do something — open a file, send a network packet, spawn a new process — the OS checks: does this UID have permission to do this?
+
+This is how multi-user systems have always worked. On a shared Unix server from the 1970s, one machine might have dozens of people logged in at once. The OS used UIDs to make sure that Alice's files were invisible to Bob, and that neither Alice nor Bob could touch the system files that belonged to the administrator.
+
+That administrator is a special account. On Unix-like systems (Linux, macOS), the all-powerful administrator account is called root, and it has UID zero. On Windows, the equivalent is the Administrator account. Root or Administrator can do anything: read any file, kill any process, install software into system directories, change system-wide settings. There are no permission checks that stop root, because root is the account that is supposed to be able to do anything.
+
+This is also exactly why you should not do your everyday computing as root, and why well-designed systems make it inconvenient to be root all the time. If you are logged in as root and you accidentally run a malicious program, that program inherits your root privileges and can do anything your session can do. If you are logged in as a normal user and you run the same malicious program, the damage is limited to what your user account can reach: your own files, your running processes, but not system files, not other users' data, not the ability to install a rootkit.
+
+Groups are a way to extend this model. A group is a named collection of users. Files and other resources can grant permissions not just to individual users but to groups. On Linux, a file might be readable by the group called "developers" but not by anyone else. On Windows, groups like "Remote Desktop Users" or "Backup Operators" grant specific capabilities to all members. Groups let administrators give many people a shared set of permissions without tracking each person individually.
+
+The Principle of Least Privilege, In Practice.
+
+We introduced the principle of least privilege in Chapter 27 as an abstract security idea: every component should have only the permissions it actually needs, and no more. Operating system design is where this principle becomes concrete.
+
+Consider a web server. It needs to read HTML files and send them over the network. It does not need to read your home directory, install software, or create new user accounts. On a well-configured system, the web server runs as a dedicated user account — often literally called "www-data" or "nginx" — that has only the permissions the web server needs. If an attacker exploits a bug in the web server (Chapter 30 covers many of those), they gain access to that limited account, not to everything on the machine.
+
+This is called service account isolation: every service, daemon, or background process runs as its own minimal account. It is one of the most powerful defensive practices in system administration, and it costs almost nothing to set up.
+
+The same logic applies to ordinary users. Many organizations give employees a standard user account and a separate, harder-to-use elevated account for administrative tasks. The employee uses the standard account all day. When they need to install something or change a system setting, they explicitly switch to the elevated account — or, on Linux, they use a command called sudo (short for "substitute user, do") that temporarily grants specific privileged commands without fully switching to root.
+
+File Permissions and the Access Control Model.
+
+We covered file permissions in detail in Chapter 4, but let us revisit them through the security lens. Every file and directory on a Unix-like system has three sets of permissions — read, write, and execute — for three audiences: the owner of the file, the group the file belongs to, and everyone else. These permissions are not suggestions; they are enforced by the kernel.
+
+Imagine you have a file containing your personal notes. The kernel marks it as owned by your UID. It is readable and writable by you, and readable by no one else. When a program running as a different UID tries to open that file, the kernel checks the UID and the permission bits, finds that the program's user is "everyone else" with no read permission, and denies the request. The program sees an error message saying "permission denied."
+
+Windows uses a richer model called ACLs, or Access Control Lists. Instead of three audiences with three bits each, an ACL can grant or deny specific permissions to any number of individual users or groups. "Alice can read this file. Bob can read and write it. The Accounting group can only list the directory, not open individual files." ACLs are more flexible and also more complex — and complexity, as we will keep seeing throughout this book, tends to create room for mistakes.
+
+Both systems share the same underlying idea: access decisions are made by the kernel based on the identity of the requester, stored with the resource, and enforced before any access happens.
+
+The setuid Bit and Privilege Escalation Through Design.
+
+There is one more permission concept worth understanding: setuid (set-user-ID). On Unix-like systems, you can mark an executable file so that when it runs, it runs with the permissions of the file's owner rather than the permissions of whoever launched it. This sounds odd until you see why it exists.
+
+Think about the passwd program, which lets you change your own password. Your password is stored (as a hash — see Chapter 22) in a system file that only root can write. If ordinary users could write to that file directly, they could overwrite anyone else's password. But ordinary users should be able to change their own password. The solution: the passwd executable is owned by root and marked with the setuid bit. When you, an ordinary user, run passwd, it briefly gains root's write permission — but only to do the specific thing it is programmed to do.
+
+The security implication is significant. A setuid program is a door between user privilege and root privilege. If that program has a bug — if an attacker can trick it into doing something it was not designed to do — they may be able to use that bug to gain root access. This technique is called privilege escalation: starting with low-privilege access and finding a path to higher privilege.
+
+Privilege escalation is one of the most common techniques in real-world attacks. An attacker might get a foothold on a system through a phishing email (Chapter 33), gain access as a low-privilege user, and then hunt for a misconfigured setuid program, a kernel vulnerability, or a service running as root that has a known bug. We will study this in detail in Chapter 42. For now, understand that setuid programs are trusted, sensitive, and need to be written very carefully.
+
+Process Isolation: How Programs Stay in Their Lanes.
+
+When you run two programs simultaneously — say, a browser and a music player — they coexist in memory. The browser does not interfere with the music player. The music player cannot read the browser's memory and steal your session cookies. This is process isolation, and it is enforced by the combination of the CPU's memory management hardware and the kernel.
+
+Each process on a modern OS lives in its own virtual address space. The process sees a large, contiguous range of memory addresses and can use them freely. But those addresses do not map directly to physical RAM. The kernel maintains a page table — a translation table between virtual addresses and physical memory locations. Two processes might both "use" virtual address 1000, but the kernel maps them to completely different physical locations. Neither process ever sees the other's data.
+
+The CPU enforces this. If a process tries to access a virtual address that is not mapped to anything in its page table, or tries to write to a read-only region, the CPU raises a fault called a segmentation fault or access violation, and the kernel kills the process rather than allowing the access. This is why the infamous "segfault" error message means a program tried to touch memory it was not allowed to touch.
+
+This isolation is incredibly valuable. Think about the alternative: a world where any program could read any memory location. A single buggy game crashing would be able to corrupt your email client's data. A malicious app would be able to read the memory of your banking app. The entire multi-tasking model we take for granted depends on the kernel enforcing these boundaries.
+
+Sandboxing: Isolation Within a Program.
+
+Process isolation separates programs from each other. But modern software is complex — browsers routinely run untrusted JavaScript from thousands of different websites inside the same process. Sandboxing is the technique of isolating code even within a single process, or of giving a process an artificially restricted environment.
+
+A sandbox is a constrained execution environment. The program inside the sandbox thinks it has access to a full system, but the sandbox intercepts every system call and allows only a pre-approved subset. If the program tries to open a network connection that is not on the allowed list, the sandbox blocks it. If it tries to read files outside a specified directory, blocked. If it tries to spawn a new process, blocked.
+
+Modern web browsers use multi-process sandboxing. Each browser tab runs in its own separate process with a restrictive sandbox. If a malicious website finds a bug in the JavaScript engine (a class of vulnerability covered in Chapter 30), the worst it can do — in a properly sandboxed browser — is escape within that tab's sandboxed process. To actually attack the underlying OS, it would need a second bug that breaks out of the sandbox, a much harder task.
+
+On Linux, sandboxing is commonly implemented using a kernel feature called seccomp (secure computing mode). Seccomp lets a program declare upfront which system calls it is allowed to make. All other system calls are refused. A media player that only needs to read files and push audio to the sound system does not need to open network connections; seccomp enforces this. Even if an attacker exploits a bug in the media player, the sandbox prevents most malicious actions because the system calls needed to do damage — spawning shells, opening new network connections, writing to sensitive files — are blocked.
+
+Other OS-level isolation mechanisms include namespaces on Linux (which let you give a process its own private view of the file system, network stack, process list, and more) and mandatory access control systems like SELinux (Security-Enhanced Linux) and AppArmor. These go beyond the standard user/group permission model to attach security labels to everything — processes, files, sockets — and enforce a policy of what may interact with what. SELinux was originally developed by the US National Security Agency and is used on many high-security Linux systems.
+
+Containers and Virtual Machines: Isolation at a Larger Scale.
+
+We can extend the isolation idea further. What if instead of isolating one process, you want to isolate an entire application stack — its own libraries, its own configuration files, its own set of services?
+
+Containers (Docker and similar technology) use Linux namespaces and another kernel feature called cgroups (control groups, which limit how much CPU and memory a group of processes can use) to give a group of processes the illusion of running on their own private Linux system. A containerized application can have its own file system layout, its own network addresses, its own process IDs starting from one. It cannot see the host system's files or processes unless the container is explicitly configured to share them.
+
+Containers are widely used in cloud computing (Chapter 52) and software development, partly for convenience — you can package an application with all its dependencies — and partly for security. If a containerized service is compromised, the attacker is (ideally) trapped inside the container rather than free to roam the host.
+
+Virtual machines, or VMs, provide even stronger isolation. A VM uses a hypervisor — software that acts like a kernel-for-kernels — to simulate an entire computer, including virtual hardware. An OS running inside a VM thinks it has a real CPU and real disk drives, but everything is simulated. The hypervisor mediates every hardware access. Even if the OS inside the VM is completely compromised, the hypervisor can (in most cases) keep the compromise from affecting the host machine or other VMs.
+
+The tradeoff between containers and VMs is isolation strength versus overhead. VMs are more isolated but require more resources because they run a full OS stack. Containers are lighter but share the host kernel, which means a kernel-level exploit on the host can potentially affect containers too.
+
+Authentication and PAM: Pluggable Authentication Modules.
+
+On Linux and macOS, the system for authenticating users is modular. Rather than baking password checking directly into the OS, these systems use PAM, the Pluggable Authentication Modules framework. PAM lets an administrator configure the authentication stack: first check a local password file, then check a hardware token, then check a corporate LDAP directory if needed, all in a configurable sequence.
+
+PAM is why organizations can add multi-factor authentication (Chapter 24) to any PAM-aware service — SSH, the login screen, sudo — without modifying the underlying programs. The programs just ask PAM "is this person authenticated?" and PAM handles the details.
+
+Windows uses a different but conceptually similar architecture, where the Local Security Authority, or LSA, manages authentication and access tokens. When you log in, the LSA verifies your credentials and issues an access token — a secure object that every process you start inherits. The OS checks your access token against the permissions on resources to make decisions. Mimikatz, a well-known security research tool, became famous for being able to extract these access tokens and cleartext credentials from the LSA process's memory, demonstrating that even in-memory credentials need to be protected.
+
+Audit Logging: Watching What Happens.
+
+Security is not just about preventing bad things. It is also about detecting them and understanding what happened after the fact (we cover this in depth in Chapter 47). The OS plays a key role by recording important events in audit logs.
+
+On Linux, the auditd daemon can be configured to log every system call, every file access, every user login, every privilege escalation. On Windows, the Security Event Log records authentication attempts, policy changes, process creation, and more. On macOS, the Unified Log captures system-wide events in a searchable stream.
+
+These logs are the raw material of security monitoring. When a defender spots suspicious activity — an unusual login at three in the morning, a process trying to read the shadow password file, a service account launching a command shell — they can trace it through the audit logs to understand what happened and when.
+
+Attackers know this, and one of the first things a sophisticated attacker does after gaining access is try to disable or tamper with logging. A defender's response is to ship logs to a separate, hardened system in real time (a practice called log aggregation or centralized logging) so that even if the attacker tampers with the local logs, the centralized copy is intact. We will return to this in Chapter 47 and Chapter 48.
+
+Common OS-Level Attack Techniques.
+
+Let us look at a handful of specific attack techniques that target the boundaries we have been discussing, so you can recognize them when you encounter them.
+
+Privilege escalation exploits target programs or kernel features that run with elevated privileges and have bugs. A common category is SUID abuse: finding a setuid program with a vulnerability and exploiting it to gain root. Another category is kernel exploits: finding a bug in the kernel itself — a buffer overflow in a device driver, a race condition in a system call handler — and using it to execute arbitrary code in kernel mode.
+
+Credential theft attacks target the OS's storage of authentication credentials. On Windows, password hashes (and sometimes cleartext credentials) are stored in memory and on disk in locations that administrators need but attackers want. Tools like Mimikatz extract these. On Linux, the /etc/shadow file stores hashed passwords — if an attacker gets root, they can read all the hashes and try to crack them offline (Chapter 38 covers password attacks).
+
+Token impersonation on Windows: because processes inherit access tokens, a process running as a low-privilege user that can interact with a process running as a high-privilege user may be able to borrow or steal the higher-privilege token. This is why Windows has rules about which accounts can impersonate others.
+
+Dirty Pipe, Dirty COW: these are real names for real Linux kernel vulnerabilities discovered in 2016 and 2022 respectively. Both involved race conditions — timing bugs where two things happen simultaneously in a way the programmer did not anticipate — in the kernel's memory management code. They allowed ordinary users to write to files they should only be able to read, including overwriting the root password. These vulnerabilities illustrate that even the most carefully written kernels, maintained by large teams, can have subtle security bugs.
+
+Container escapes: even though containers are isolated, misconfigurations or kernel vulnerabilities can let a process inside a container affect the host. Running a container in "privileged mode" — a mode where the container has near-full access to the host's hardware and namespaces — largely defeats the isolation. A misconfigured Docker socket mounted inside a container lets the container create new containers on the host with arbitrary configuration, which is effectively full host access.
+
+Defending the OS: Hardening in Practice.
+
+Now for the defensive side. OS hardening is the practice of configuring a system to reduce its attack surface — disabling what is not needed, enabling protections, and monitoring what is left.
+
+Minimal installation: install only the software the system needs. Every additional package is a potential attack surface — more code means more possible bugs. A web server does not need a GUI, a media player, or a development toolchain. Start minimal and add only what is required.
+
+Patch management: kernel and OS vulnerabilities are found and fixed constantly. Applying security patches promptly is one of the highest-impact defensive practices. Many successful attacks — including some of the largest ransomware outbreaks in history — exploited vulnerabilities for which patches had been available for months or years, on systems that simply had not been updated.
+
+Service hardening: every service (web server, database, SSH daemon) should run as a minimal service account, be confined by a sandbox or mandatory access control policy, and listen only on the network interfaces it actually needs to. A database that only needs to serve the local application server should not be accessible from the public internet.
+
+Disable unused accounts and features: remove or disable accounts that are no longer needed. Disable protocols that are not used — if you do not need Telnet (an old, unencrypted remote access protocol), disable it. Disable features like USB autorun on Windows systems in sensitive environments.
+
+Host-based firewalls: the OS itself can enforce network rules (we cover firewalls deeply in Chapter 45). A host-based firewall restricts which programs can make or accept network connections, adding a layer of defense even inside the network perimeter.
+
+Integrity monitoring: tools like Tripwire and AIDE (Advanced Intrusion Detection Environment) take a cryptographic fingerprint of every important system file when the system is in a known-good state. If any file changes — even a kernel module — the tool alerts. If a rootkit modifies the kernel or system binaries, integrity monitoring catches it.
+
+Secure boot: modern computers support a feature called Secure Boot, part of the UEFI firmware specification. Secure Boot verifies the cryptographic signature of every piece of software in the boot chain — the bootloader, the kernel, kernel modules — before executing it. This prevents an attacker from replacing the bootloader with a malicious one that loads before the OS and hides from all OS-level security tools. We will see why this matters in Chapter 32 when we discuss bootkits.
+
+Mandatory access control: deploying SELinux or AppArmor adds a second layer of access control enforcement that operates independently of the standard Unix permission system. Even if a service account is somehow compromised, the MAC policy can prevent the compromised service from doing things it is not supposed to do.
+
+Putting It All Together: Layered OS Security.
+
+The picture that emerges is one of layered defenses. The CPU enforces the ring-based privilege boundary between kernel and user mode. The kernel enforces process isolation using page tables. User accounts and groups enforce identity-based access control. File permissions and ACLs enforce resource-level access. Sandboxes and mandatory access control add additional confinement. Containers and VMs add coarser-grained isolation for whole application stacks. Audit logging provides visibility. And hardening practices reduce the surface area that all of those defenses must protect.
+
+No single layer is perfect. Kernel exploits can bypass the ring boundary. ACL misconfigurations can expose files to the wrong users. Container escapes can break out of isolation. Audit logs can be tampered with. But attackers who must break through five or six layers are far less likely to succeed — and far more likely to be detected — than attackers who face only one.
+
+This is exactly the principle of defense in depth, which we will revisit as a full architectural framework in Chapter 44. For now, remember that OS security is not one thing you turn on. It is a collection of interlocking mechanisms, each catching what the others miss.
+
+Key Terms.
+
+Kernel: The core of the operating system; the only software that runs with full hardware access and manages all resources on behalf of other programs.
+
+Kernel mode: The CPU execution mode in which code has full hardware access, used by the OS kernel. Also called supervisor mode or ring zero.
+
+User mode: The CPU execution mode in which ordinary programs run; certain privileged instructions are forbidden, enforced by hardware.
+
+System call (syscall): A controlled mechanism by which user-mode code requests a service from the kernel, crossing from user mode to kernel mode in a managed way.
+
+UID (User IDentifier): The numeric identifier the OS uses to represent a user account on Unix-like systems.
+
+Root: The all-powerful administrator account on Unix-like systems (UID zero), subject to no permission checks.
+
+Privilege escalation: The act of gaining a higher level of privilege than one was originally granted, often by exploiting a bug in a privileged program or the kernel.
+
+Setuid: A Unix file permission bit that causes an executable to run with the permissions of its owner rather than the user who launched it.
+
+Process isolation: The kernel-enforced separation of each process's memory so that one process cannot read or write another's data.
+
+Virtual address space: The range of memory addresses a process believes it has access to; the kernel maps these to physical memory, enforcing isolation.
+
+Sandbox: A constrained execution environment that restricts what system calls, file accesses, or network connections a program can make.
+
+seccomp: A Linux kernel feature that lets a program declare in advance which system calls it is allowed to make, enforcing a syscall allowlist.
+
+Container: An isolated execution environment, using Linux namespaces and cgroups, that gives a group of processes their own private view of the system.
+
+Hypervisor: Software that simulates complete hardware, allowing a full operating system to run inside a virtual machine.
+
+PAM (Pluggable Authentication Modules): A framework on Linux and macOS that makes the authentication process configurable and extensible.
+
+Audit log: A system-generated record of security-relevant events, used to detect attacks and understand what happened.
+
+Secure Boot: A firmware feature that verifies cryptographic signatures of bootloaders and kernels before executing them, preventing boot-level malware.
+
+Mandatory access control (MAC): An access control model in which a system-wide policy enforces access rules regardless of individual file permissions; implemented by SELinux and AppArmor.
+
+Rootkit: Malware that achieves kernel-mode execution and uses it to hide its presence from the OS and security tools.
+
+Recap.
+
+The operating system is not just the software that runs your apps — it is the fundamental security boundary between programs, between users, and between ordinary code and the raw hardware beneath. At the center sits the kernel, the only software the CPU grants full hardware access. The CPU itself enforces this boundary through privilege rings: kernel mode at the center, user mode at the edge, with system calls as the only controlled crossing point.
+
+On top of that hardware boundary, the OS builds identity: user accounts with unique identifiers, groups that share permissions, and a root or administrator account that bypasses all checks. The principle of least privilege says that every program and every user should operate with only the minimum privilege needed. Process isolation — enforced by the kernel's management of virtual address spaces — ensures that programs stay in their own lanes. Sandboxing and mandatory access control add further confinement. Containers and virtual machines extend isolation to whole application stacks.
+
+Attackers target this system through privilege escalation, kernel exploits, credential theft, and misconfigurations. Defenders respond with minimal installations, prompt patching, service hardening, integrity monitoring, Secure Boot, and audit logging that ships to a separate system.
+
+The key insight to carry forward: security at the OS level is not one mechanism but many, each catching what the others miss. Layers reinforce each other. We will build on everything in this chapter when we look at malware in Chapter 32, attacker techniques in Chapter 42, and defensive architecture in Chapter 44.

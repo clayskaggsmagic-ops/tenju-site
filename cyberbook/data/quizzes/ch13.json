@@ -1,0 +1,112 @@
+{
+  "chapter": "ch13",
+  "questions": [
+    {
+      "id": "ch13-q01",
+      "type": "mcq",
+      "prompt": "What does the prefix length in CIDR notation (the number after the slash) represent?",
+      "choices": [
+        "The number of usable host addresses",
+        "The number of bits in the network portion of the address",
+        "The number of subnets in the network",
+        "The maximum number of routers on the path"
+      ],
+      "answer": 1,
+      "explanation": "The prefix length is the count of leading one-bits in the subnet mask — it tells you how many bits of the IP address are the network portion. The remaining bits (32 minus prefix length for IPv4) are the host portion."
+    },
+    {
+      "id": "ch13-q02",
+      "type": "mcq",
+      "prompt": "A network is described as 10.0.0.0/8. How many usable host addresses does it contain?",
+      "choices": ["254", "65,534", "16,777,214", "4,294,967,294"],
+      "answer": 2,
+      "explanation": "A slash eight has 24 host bits. Two to the twenty-fourth power is 16,777,216 total addresses. Subtract two (network address and broadcast) = 16,777,214 usable hosts. The ten-slash-eight range is the largest private address range."
+    },
+    {
+      "id": "ch13-q03",
+      "type": "mcq",
+      "prompt": "A router has these table entries: 192.168.1.0/24 via eth0, 192.168.0.0/16 via eth1, and 0.0.0.0/0 via eth2. A packet arrives for 192.168.1.55. Which entry does the router use?",
+      "choices": [
+        "0.0.0.0/0 via eth2, because it matches all addresses",
+        "192.168.0.0/16 via eth1, because it is the larger network",
+        "192.168.1.0/24 via eth0, because it is the most specific match",
+        "The router drops the packet because multiple entries match"
+      ],
+      "answer": 2,
+      "explanation": "Longest-prefix matching always selects the most specific entry — the one with the most network bits. All three entries match 192.168.1.55, but the slash twenty-four is more specific than the slash sixteen, which is more specific than slash zero. So eth0 wins."
+    },
+    {
+      "id": "ch13-q04",
+      "type": "mcq",
+      "prompt": "What is the broadcast address of the subnet 172.16.0.0/24?",
+      "choices": ["172.16.0.0", "172.16.0.1", "172.16.0.254", "172.16.0.255"],
+      "answer": 3,
+      "explanation": "In a slash twenty-four, the last eight bits are host bits. The broadcast address has all host bits set to one, making the last octet 255. So the broadcast address is one seventy-two dot sixteen dot zero dot two fifty-five. One seventy-two dot sixteen dot zero dot zero is the network address; the others are usable host addresses."
+    },
+    {
+      "id": "ch13-q05",
+      "type": "short",
+      "prompt": "Your computer's IP address is 192.168.10.50 with a subnet mask of 255.255.255.0. You want to send a packet to 192.168.10.200 and another to 10.0.0.1. Explain step by step how your computer decides whether each destination is on the same subnet.",
+      "answer": "For each destination, the OS applies the subnet mask to extract the network portion. The computer's own network: AND of 192.168.10.50 with 255.255.255.0 = 192.168.10.0. For 192.168.10.200: AND with 255.255.255.0 = 192.168.10.0 — same network, so deliver directly. For 10.0.0.1: AND with 255.255.255.0 = 10.0.0.0 — different network, so send to the default gateway.",
+      "explanation": "A good answer applies the mask to both addresses, compares the resulting network addresses, and draws the correct conclusion for each destination. The key insight is that the comparison is on the network portion only, not the full address."
+    },
+    {
+      "id": "ch13-q06",
+      "type": "mcq",
+      "prompt": "Which routing protocol is responsible for routing packets between different ISPs and organizations across the global Internet?",
+      "choices": ["OSPF", "EIGRP", "BGP", "RIP"],
+      "answer": 2,
+      "explanation": "BGP — the Border Gateway Protocol — is the exterior gateway protocol used between autonomous systems (organizations, ISPs) on the public Internet. OSPF and EIGRP are interior gateway protocols used inside a single organization. RIP is an older interior protocol rarely used today."
+    },
+    {
+      "id": "ch13-q07",
+      "type": "lab",
+      "prompt": "On your own computer, open a terminal and run the following commands (without quotes): on Windows, 'route print'; on macOS, 'netstat -rn'; on Linux, 'ip route'. Find the default route entry (destination 0.0.0.0 on IPv4, or the entry with 'default' on macOS/Linux) and identify your default gateway IP address. Then compare it to the gateway shown by 'ipconfig' (Windows) or 'ip addr' (Linux/macOS).",
+      "answer": "The routing table should contain a default route with destination 0.0.0.0/0 (or 'default') with a gateway IP address that matches the default gateway shown in your interface configuration. This is your router's address — usually something like 192.168.1.1 or 10.0.0.1 on a home network.",
+      "explanation": "This lab makes the routing table a concrete, visible thing rather than an abstraction. The student sees their actual default route, connects it to their gateway address, and can verify the slash-zero concept. Safe, legal, read-only, no special software needed."
+    },
+    {
+      "id": "ch13-q08",
+      "type": "mcq",
+      "prompt": "What is the primary security benefit of network segmentation?",
+      "choices": [
+        "It encrypts all traffic between subnets automatically",
+        "It makes packets travel faster between devices",
+        "It limits an attacker's ability to reach other parts of the network after compromising one device",
+        "It prevents IP spoofing at the subnet boundary"
+      ],
+      "answer": 2,
+      "explanation": "Network segmentation places different groups of devices in separate subnets with controlled crossing points. An attacker who compromises one device cannot freely reach devices in other segments — they must pass through a router or firewall that enforces access controls. Segmentation does not automatically encrypt traffic or prevent spoofing."
+    },
+    {
+      "id": "ch13-q09",
+      "type": "short",
+      "prompt": "Explain the difference between static and dynamic routing. Give one situation where each is appropriate.",
+      "answer": "Static routing uses manually typed routing table entries that do not change unless a human updates them. It is simple and predictable — appropriate for a small office or home network with a single uplink where the topology never changes. Dynamic routing uses protocols (like OSPF or BGP) that allow routers to automatically share route information and adapt when links fail or new networks appear. It is appropriate for large enterprise networks or the Internet, where manual management is impossible.",
+      "explanation": "A complete answer contrasts the two on adaptability and scale, and provides at least one appropriate use case for each. The key trade-off is simplicity vs. adaptability."
+    },
+    {
+      "id": "ch13-q10",
+      "type": "mcq",
+      "prompt": "How many usable host addresses does a /30 subnet provide?",
+      "choices": ["0", "2", "6", "14"],
+      "answer": 1,
+      "explanation": "A slash thirty has two host bits. Two to the second power is four total addresses. Subtract two for the network address and broadcast address = two usable hosts. This is the smallest subnet used for a point-to-point link between two routers."
+    },
+    {
+      "id": "ch13-q11",
+      "type": "mcq",
+      "prompt": "You are given the subnet 192.168.4.0/22. Which of the following addresses is the broadcast address for this subnet?",
+      "choices": ["192.168.4.255", "192.168.5.255", "192.168.6.255", "192.168.7.255"],
+      "answer": 3,
+      "explanation": "A slash twenty-two has ten host bits. The third octet of 192.168.4.0 contributes the last two bits of the network prefix (since 22 - 16 = 6 bits cover the third octet's upper six bits, leaving two). Setting all ten host bits to one gives a third octet of seven and fourth octet of two fifty-five. Broadcast = 192.168.7.255."
+    },
+    {
+      "id": "ch13-q12",
+      "type": "short",
+      "prompt": "Trace in plain English the journey of a packet from your home laptop to a web server in another country, naming every type of device or decision the packet encounters along the way.",
+      "answer": "The OS checks if the server's IP is on the same subnet — it is not, so the packet goes to the default gateway (home router). The home router checks its table, finds a default route toward the ISP, decrements TTL, and forwards. ISP routers have BGP-learned routes and forward toward the destination network, each decrementing TTL and choosing the longest-prefix match. Eventually a router directly connected to the server's subnet delivers it via the link layer. The server receives and processes it, then the response travels back by the same mechanism.",
+      "explanation": "A good answer includes: same-subnet check by the host, role of the default gateway, TTL decrement at each hop, longest-prefix matching at each router, BGP routing across organizational boundaries, and final link-layer delivery to the server."
+    }
+  ]
+}

@@ -1,0 +1,138 @@
+{
+  "chapter": "ch12",
+  "questions": [
+    {
+      "id": "ch12-q01",
+      "type": "mcq",
+      "prompt": "An IPv4 address is how many bits long?",
+      "choices": ["8 bits", "16 bits", "32 bits", "128 bits"],
+      "answer": 2,
+      "explanation": "IPv4 addresses are 32 bits long, split into four octets of eight bits each and written as four decimal numbers separated by dots. 128 bits is the size of an IPv6 address."
+    },
+    {
+      "id": "ch12-q02",
+      "type": "mcq",
+      "prompt": "What is the maximum decimal value any single octet in an IPv4 address can hold?",
+      "choices": ["127", "255", "256", "512"],
+      "answer": 1,
+      "explanation": "Eight bits can represent values from zero to two fifty-five (two to the eighth power minus one = 255). 256 would require nine bits. Each of the four octets in a dotted-decimal address therefore ranges from zero to two fifty-five."
+    },
+    {
+      "id": "ch12-q03",
+      "type": "mcq",
+      "prompt": "A router receives a packet with a TTL of 1. What does it do?",
+      "choices": [
+        "Forwards the packet normally and sets TTL to 0",
+        "Decrements the TTL to 0, drops the packet, and sends an ICMP Time Exceeded message to the sender",
+        "Holds the packet and waits for the TTL to refresh",
+        "Forwards the packet with TTL unchanged"
+      ],
+      "answer": 1,
+      "explanation": "Every router decrements TTL by one before forwarding. If the result is zero, the router discards the packet and sends an ICMP Time Exceeded message back to the original sender. The packet is not held or retransmitted — IP is best-effort."
+    },
+    {
+      "id": "ch12-q04",
+      "type": "mcq",
+      "prompt": "Which of the following IPv4 addresses is in a private (RFC 1918) range?",
+      "choices": ["8.8.8.8", "17.253.144.10", "192.168.50.25", "203.0.113.1"],
+      "answer": 2,
+      "explanation": "One ninety-two dot one sixty-eight dot zero dot zero through one ninety-two dot one sixty-eight dot two fifty-five dot two fifty-five is one of the three private address ranges. Eight dot eight is a public Google address; the others are also public or documentation addresses."
+    },
+    {
+      "id": "ch12-q05",
+      "type": "mcq",
+      "prompt": "What does the Protocol field in an IPv4 header contain?",
+      "choices": [
+        "The version of IP being used",
+        "The total length of the packet",
+        "A number identifying what type of data is in the payload (e.g., TCP=6, UDP=17)",
+        "The source port number"
+      ],
+      "answer": 2,
+      "explanation": "The Protocol field is an eight-bit number identifying the upper-layer protocol carried in the payload. Common values are six for TCP, seventeen for UDP, and one for ICMP. The version field (not the Protocol field) identifies the IP version. Port numbers live in the transport-layer header, not the IP header."
+    },
+    {
+      "id": "ch12-q06",
+      "type": "short",
+      "prompt": "Explain in your own words why IP is described as a 'best-effort' protocol and what this means for applications that need reliable delivery.",
+      "answer": "IP makes no promises about whether a packet arrives, arrives only once, arrives in order, or arrives within any time limit. It just tries. Applications that need guaranteed, ordered delivery — like a file transfer or a web page — must use a higher-layer protocol (TCP) on top of IP, which adds its own acknowledgment and retransmission logic.",
+      "explanation": "A good answer identifies: (1) what best-effort means (no guarantees of delivery, ordering, or duplication prevention), (2) that IP itself does not retry or acknowledge, and (3) that TCP or the application must provide reliability when needed."
+    },
+    {
+      "id": "ch12-q07",
+      "type": "mcq",
+      "prompt": "You see that your laptop has the IP address 169.254.43.7. What does this most likely mean?",
+      "choices": [
+        "Your laptop has a valid public IP address",
+        "Your laptop is on an IPv6 network",
+        "Your laptop could not reach a DHCP server and assigned itself a link-local address",
+        "Your laptop is using the loopback interface"
+      ],
+      "answer": 2,
+      "explanation": "One sixty-nine dot two fifty-four dot zero dot zero slash sixteen is the link-local (APIPA) range. Windows assigns an address here automatically when DHCP fails. It is a sign that network configuration is broken. The loopback range starts with one twenty-seven, not one sixty-nine dot two fifty-four."
+    },
+    {
+      "id": "ch12-q08",
+      "type": "mcq",
+      "prompt": "How many bits long is an IPv6 address?",
+      "choices": ["32 bits", "64 bits", "96 bits", "128 bits"],
+      "answer": 3,
+      "explanation": "IPv6 uses 128-bit addresses, four times the size of IPv4's 32 bits. This provides approximately three hundred forty undecillion unique addresses — enough to give billions of addresses to every person on Earth."
+    },
+    {
+      "id": "ch12-q09",
+      "type": "short",
+      "prompt": "What is IP spoofing and why does it work? Name one type of attack that relies on it.",
+      "answer": "IP spoofing is putting a false source IP address in a packet's header. It works because IP does not authenticate the source address — it trusts the sender to fill in their real address. One attack that relies on it is a DDoS amplification attack, where an attacker sends requests with a spoofed source address (the victim's address) to many servers, which then flood the victim with large responses.",
+      "explanation": "A good answer covers: (1) what spoofing is, (2) why IP does not prevent it (no source verification), and (3) at least one attack type. Other acceptable attacks include SYN floods with spoofed addresses or reflected attacks."
+    },
+    {
+      "id": "ch12-q10",
+      "type": "mcq",
+      "prompt": "What is the primary purpose of NAT (Network Address Translation)?",
+      "choices": [
+        "To encrypt IP packets as they cross the public Internet",
+        "To allow many devices with private IP addresses to share a single public IP address",
+        "To convert IPv4 packets into IPv6 packets",
+        "To speed up routing by caching frequently visited addresses"
+      ],
+      "answer": 1,
+      "explanation": "NAT lets a router rewrite source addresses on outgoing packets so that many internal private-addressed devices appear to the outside world as a single public IP. It was invented primarily to extend IPv4 address space. It does not encrypt traffic or convert protocol versions."
+    },
+    {
+      "id": "ch12-q11",
+      "type": "lab",
+      "prompt": "On your own computer, open a terminal (Command Prompt on Windows, Terminal on macOS or Linux) and run the command 'ping 127.0.0.1' (type it exactly as shown, without quotes). Observe the output. Then run 'ping 8.8.8.8'. Compare the two results. What do you notice about the round-trip times and what does each test prove?",
+      "answer": "The ping to one twenty-seven dot zero dot zero dot one should succeed with very low round-trip times (often under one millisecond) because data never leaves the machine — the operating system handles it internally. The ping to eight dot eight dot eight dot eight tests your actual Internet connection; if it succeeds, your network is working and the round-trip time reflects your real Internet latency. If the second ping fails, your Internet connectivity is broken.",
+      "explanation": "This lab exercises the loopback concept (one twenty-seven dot zero dot zero dot one) and real IP connectivity. It also gives the reader hands-on experience with ICMP Echo — the mechanism underneath ping. Both targets are legal and safe to ping. No accounts, permissions, or special software are needed."
+    },
+    {
+      "id": "ch12-q12",
+      "type": "mcq",
+      "prompt": "Which of the following is NOT a reason IPv6 was designed to replace IPv4?",
+      "choices": [
+        "IPv4's 32-bit address space was exhausted",
+        "IPv6 eliminates most need for NAT by giving every device a global address",
+        "IPv6 is backward-compatible with IPv4, making the transition seamless",
+        "IPv6 has a simpler, fixed-length header that routers can process faster"
+      ],
+      "answer": 2,
+      "explanation": "IPv6 is NOT backward-compatible with IPv4 — this is one reason the transition has been slow and complex. IPv4 and IPv6 are separate protocols requiring dual-stack, tunneling, or translation to coexist. The other three statements are accurate advantages and motivations for IPv6."
+    },
+    {
+      "id": "ch12-q13",
+      "type": "short",
+      "prompt": "Explain what fragmentation is and why modern networks try to avoid it.",
+      "answer": "Fragmentation is the splitting of an IP packet into smaller pieces so it can pass through a network link with a smaller MTU. The destination must reassemble the pieces. Modern networks avoid it because fragmentation adds overhead (extra headers per fragment), requires the destination to buffer fragments and wait for all of them, increases the chance of partial loss, and can be exploited in certain attacks. Path MTU Discovery is used instead to find the largest packet size that will fit the entire path.",
+      "explanation": "A good answer defines fragmentation, identifies why it is needed (MTU limits), and explains why it is undesirable (overhead, reassembly complexity, attack surface) and what the alternative is (Path MTU Discovery)."
+    },
+    {
+      "id": "ch12-q14",
+      "type": "mcq",
+      "prompt": "What is the loopback IP address used to test that a machine's own TCP/IP stack is working?",
+      "choices": ["0.0.0.0", "10.0.0.1", "127.0.0.1", "255.255.255.255"],
+      "answer": 2,
+      "explanation": "One twenty-seven dot zero dot zero dot one is the standard loopback address (localhost). Packets sent here never leave the machine; the OS handles them internally. Zero dot zero dot zero dot zero means 'unspecified' or 'any address'; two fifty-five dot two fifty-five dot two fifty-five dot two fifty-five is the broadcast address."
+    }
+  ]
+}

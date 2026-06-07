@@ -1,0 +1,113 @@
+{
+  "chapter": "ch16",
+  "cards": [
+    {
+      "id": "ch16-c01",
+      "front": "What are the two network sides of a home router, and what distinguishes them?",
+      "back": "The WAN (Wide Area Network) side faces the public internet and has one publicly routable IP address assigned by the ISP. The LAN (Local Area Network) side faces your private devices and uses private IP addresses in reserved ranges. The router acts as the gateway between these two worlds.",
+      "tags": ["networking", "router", "wan", "lan"]
+    },
+    {
+      "id": "ch16-c02",
+      "front": "What are the three private IPv4 address ranges, and why do they exist?",
+      "back": "The three private ranges are: 10.0.0.0/8 (10.x.x.x), 172.16.0.0/12 (172.16–31.x.x), and 192.168.0.0/16 (192.168.x.x). They exist because IPv4 only has ~4 billion addresses — not enough for every device — so these ranges are reused in private networks worldwide and kept off the public internet.",
+      "tags": ["networking", "ipv4", "private-addresses", "nat"]
+    },
+    {
+      "id": "ch16-c03",
+      "front": "What does DHCP stand for and what problem does it solve?",
+      "back": "DHCP stands for Dynamic Host Configuration Protocol. It solves the problem of manually configuring every device's IP address, subnet mask, default gateway, and DNS server by automatically delivering this configuration when a device joins a network.",
+      "tags": ["dhcp", "networking", "configuration"]
+    },
+    {
+      "id": "ch16-c04",
+      "front": "What are the four steps of the DHCP exchange (the DORA process)?",
+      "back": "D — Discover: the new device broadcasts 'Is there a DHCP server?' O — Offer: the DHCP server proposes an IP address and configuration. R — Request: the device accepts the offer. A — Acknowledge: the server confirms the assignment. The device now has its IP address and is ready to communicate.",
+      "tags": ["dhcp", "dora", "networking"]
+    },
+    {
+      "id": "ch16-c05",
+      "front": "What four pieces of information does DHCP deliver to a device?",
+      "back": "1. IP address — the device's address on the local network. 2. Subnet mask — defines which part of the address is the network vs. host. 3. Default gateway — the router's IP, where to send non-local traffic. 4. DNS resolver address — where to send name lookup queries.",
+      "tags": ["dhcp", "configuration", "networking"]
+    },
+    {
+      "id": "ch16-c06",
+      "front": "What is a DHCP lease?",
+      "back": "A DHCP lease is a temporary assignment of an IP address to a device, valid for a specified duration (e.g., 24 hours). The device must renew before the lease expires or it will lose the address. If the device leaves the network and does not renew, the address returns to the pool.",
+      "tags": ["dhcp", "lease", "networking"]
+    },
+    {
+      "id": "ch16-c07",
+      "front": "What is NAT and what problem does it solve?",
+      "back": "NAT (Network Address Translation) allows many devices with private IP addresses to share a single public IP address. The router rewrites the source address of outbound packets to its own public address and keeps a translation table to match responses back to the correct internal device.",
+      "tags": ["nat", "networking", "ipv4"]
+    },
+    {
+      "id": "ch16-c08",
+      "front": "How does a NAT router know which internal device an incoming response packet belongs to?",
+      "back": "The router maintains a NAT translation table (conntrack table) that records: internal IP and port, the external destination, and the public-side source port used. When a response arrives from the internet, the router matches it to the table entry using the destination port and forwards it to the correct internal device.",
+      "tags": ["nat", "conntrack", "networking"]
+    },
+    {
+      "id": "ch16-c09",
+      "front": "What security benefit does NAT provide for home networks, and why is it incomplete?",
+      "back": "NAT drops all unsolicited inbound traffic by default — if no internal device initiated a connection, there is no NAT table entry, so the packet is silently discarded. This gives implicit firewall-like protection. However, it is incomplete because it is a side effect of the mechanism, not a real firewall; it does not inspect traffic content or enforce application-level rules.",
+      "tags": ["nat", "security", "firewall"]
+    },
+    {
+      "id": "ch16-c10",
+      "front": "What is a port in networking, and what range of values can it have?",
+      "back": "A port is a 16-bit number (0–65535) that identifies a specific application or conversation on a device. The IP address identifies the machine; the port identifies which service or connection on that machine the packet is destined for. Common services have reserved well-known ports (e.g., HTTP on 80, HTTPS on 443, SSH on 22).",
+      "tags": ["ports", "networking"]
+    },
+    {
+      "id": "ch16-c11",
+      "front": "What is a socket pair (connection tuple) and why is it important?",
+      "back": "A socket pair is the four values that uniquely identify every network connection: source IP address, source port, destination IP address, destination port. No two active connections share the same four-tuple. This is what allows NAT to correctly demultiplex many simultaneous connections from different devices through a single public IP.",
+      "tags": ["ports", "sockets", "nat", "networking"]
+    },
+    {
+      "id": "ch16-c12",
+      "front": "What is port forwarding and when do you need it?",
+      "back": "Port forwarding is a rule configured on a router that instructs it to forward incoming connections on a specific port to a designated internal device and port. It is needed when you want to host a server (game server, web server, camera system) behind NAT, because NAT drops unsolicited inbound connections by default.",
+      "tags": ["nat", "port-forwarding", "networking"]
+    },
+    {
+      "id": "ch16-c13",
+      "front": "What is UPnP, and why is it considered a security risk?",
+      "back": "UPnP (Universal Plug and Play) allows devices on a local network to automatically request port forwarding rules from the router without authentication. The security risk: any application — including malware — can silently open inbound ports, bypassing NAT's default protection. Security recommendation: disable UPnP unless specifically needed.",
+      "tags": ["upnp", "security", "nat", "home-network"]
+    },
+    {
+      "id": "ch16-c14",
+      "front": "What is a rogue DHCP server attack?",
+      "back": "A rogue DHCP server is an attacker-controlled server that responds to DHCP Discover broadcasts before the legitimate server. It can hand out malicious configuration: a fake DNS resolver (redirecting name lookups to attacker-controlled answers) or a fake gateway (routing all traffic through the attacker's machine). This enables DNS hijacking and man-in-the-middle attacks.",
+      "tags": ["dhcp", "security", "rogue-dhcp", "attack"]
+    },
+    {
+      "id": "ch16-c15",
+      "front": "What well-known ports should every security professional have memorized?",
+      "back": "Port 20/21 — FTP (file transfer). Port 22 — SSH (secure shell). Port 25 — SMTP (email sending). Port 53 — DNS. Port 80 — HTTP. Port 110 — POP3 (email retrieval). Port 143 — IMAP (email). Port 443 — HTTPS. Port 3306 — MySQL. Port 3389 — RDP (Remote Desktop Protocol).",
+      "tags": ["ports", "well-known-ports", "networking"]
+    },
+    {
+      "id": "ch16-c16",
+      "front": "Why does changing IPv6 networking affect the home network security model compared to IPv4 with NAT?",
+      "back": "With IPv4+NAT, every device has a private address and unsolicited inbound traffic is blocked by the NAT table. With IPv6, devices can have globally routable public addresses — meaning they may be directly reachable from the internet unless an explicit IPv6 firewall blocks inbound connections. IPv6 requires deliberate firewall configuration where NAT once provided implicit protection.",
+      "tags": ["ipv6", "nat", "security", "networking"]
+    },
+    {
+      "id": "ch16-c17",
+      "front": "What are ephemeral ports, and what is their role in NAT?",
+      "back": "Ephemeral ports are temporary, high-numbered ports (roughly 32768–65535) that an OS randomly assigns as the source port for outbound connections. In NAT, each outbound connection gets a unique ephemeral source port, allowing the router to tell multiple simultaneous connections apart in its translation table even when they come from different internal devices.",
+      "tags": ["ports", "ephemeral", "nat", "networking"]
+    },
+    {
+      "id": "ch16-c18",
+      "front": "What are the practical security steps every home router user should take?",
+      "back": "Change the default admin password to a strong, unique one. Disable remote WAN-side admin access if unneeded. Keep router firmware updated. Disable UPnP unless you need it. Use WPA3 or WPA2 with a strong passphrase for Wi-Fi. Audit port forwarding rules periodically and remove unknown ones.",
+      "tags": ["home-network", "security", "router", "hardening"]
+    }
+  ]
+}

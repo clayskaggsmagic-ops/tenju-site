@@ -1,0 +1,107 @@
+{
+  "chapter": "ch32",
+  "cards": [
+    {
+      "id": "ch32-c01",
+      "front": "What distinguishes a virus from a worm?",
+      "back": "A virus replicates by attaching copies of itself to other files; it spreads when a human moves the infected file. A worm spreads autonomously across networks by exploiting vulnerabilities, requiring no human to carry it from machine to machine.",
+      "tags": ["virus", "worm", "taxonomy"]
+    },
+    {
+      "id": "ch32-c02",
+      "front": "What is a Trojan horse in malware terms, and why does it bypass many technical defenses?",
+      "back": "A Trojan is malware disguised as a legitimate or desirable program that the user willingly installs. It bypasses technical defenses because there is no exploit — the user executes it voluntarily. The vulnerability being exploited is the human's judgment, not a software bug.",
+      "tags": ["trojan", "social-engineering", "taxonomy"]
+    },
+    {
+      "id": "ch32-c03",
+      "front": "How does ransomware prevent victims from recovering their files without paying?",
+      "back": "Ransomware uses strong asymmetric or symmetric encryption (the same mathematics as legitimate secure communication) to lock files. Without the attacker's decryption key, there is no practical way to recover the data. This is why offline or immutable backups are the primary defense.",
+      "tags": ["ransomware", "encryption", "defense"]
+    },
+    {
+      "id": "ch32-c04",
+      "front": "What is 'double extortion' in ransomware attacks?",
+      "back": "Double extortion means attackers both encrypt the victim's files AND steal (exfiltrate) a copy beforehand. The ransom demand has two components: pay to get a decryption key, and pay to prevent the stolen data from being published. This eliminates the leverage of having good backups.",
+      "tags": ["ransomware", "double-extortion", "exfiltration"]
+    },
+    {
+      "id": "ch32-c05",
+      "front": "What is a rootkit, and how does kernel-mode execution enable its hiding capabilities?",
+      "back": "A rootkit achieves kernel-mode execution and modifies the OS's own data structures to hide its presence. Because the kernel controls what the OS reports — file lists, process lists, network connections — a rootkit can intercept and falsify those reports, making itself invisible to all user-mode security tools.",
+      "tags": ["rootkit", "kernel-mode", "evasion"]
+    },
+    {
+      "id": "ch32-c06",
+      "front": "What is a botnet, and what kinds of attacks can it be used for?",
+      "back": "A botnet is a network of compromised machines (bots) controlled by an attacker through command-and-control infrastructure. Botnets are used for spam campaigns, distributed denial-of-service attacks, credential stuffing, cryptocurrency mining, and renting access to other criminals.",
+      "tags": ["botnet", "bot", "c2"]
+    },
+    {
+      "id": "ch32-c07",
+      "front": "What is the 3-2-1 backup rule, and why does it matter for ransomware defense?",
+      "back": "The 3-2-1 rule: keep three copies of data, on two different types of media, with one copy off-site. Ransomware encrypts any storage reachable from the infected system. An off-site or offline copy cannot be reached and encrypted, ensuring a path to recovery without paying the ransom.",
+      "tags": ["backup", "ransomware", "defense"]
+    },
+    {
+      "id": "ch32-c08",
+      "front": "What is signature-based detection, and what is its main weakness?",
+      "back": "Signature-based detection identifies malware by matching known patterns of bytes (signatures) in files against a database. Its weakness is that it only detects known malware — a new variant or completely new malware whose signature is not in the database will not be detected until the database is updated.",
+      "tags": ["antivirus", "signature-detection", "defense"]
+    },
+    {
+      "id": "ch32-c09",
+      "front": "What is EDR, and how does it differ from traditional antivirus?",
+      "back": "EDR (Endpoint Detection and Response) platforms deeply instrument the OS, continuously recording every process, file access, network connection, and registry change. This historical record enables investigation of how a breach occurred and detection of behavioral anomalies. Traditional antivirus mainly scans files for known signatures without that continuous behavioral telemetry.",
+      "tags": ["edr", "defense", "endpoint-security"]
+    },
+    {
+      "id": "ch32-c10",
+      "front": "What is 'living off the land' (LOTL) and why does it challenge traditional security tools?",
+      "back": "Living off the land means using tools already present on the system — like PowerShell, WMI, or built-in shells — rather than dropping new malware files. Because these tools are used legitimately by administrators every day, their presence alone does not trigger file-based detection. Defenders must rely on behavioral analysis and anomaly detection instead.",
+      "tags": ["lotl", "evasion", "defense"]
+    },
+    {
+      "id": "ch32-c11",
+      "front": "What is polymorphic malware?",
+      "back": "Polymorphic malware changes its own code with each copy or execution — perhaps by re-encrypting itself with a different key or reordering instructions — so that each instance has a different byte-level signature. This defeats databases of exact byte patterns while the malware's behavior remains the same.",
+      "tags": ["polymorphism", "evasion", "antivirus"]
+    },
+    {
+      "id": "ch32-c12",
+      "front": "What vulnerability did WannaCry exploit, and why were so many systems affected?",
+      "back": "WannaCry exploited EternalBlue, a vulnerability in Windows's SMB file-sharing protocol. Microsoft had released a patch two months before the outbreak. Affected systems had simply not applied the available patch. This illustrates why prompt patch management is a critical defense against worms.",
+      "tags": ["wannacry", "eternalblue", "patching"]
+    },
+    {
+      "id": "ch32-c13",
+      "front": "What is Ransomware-as-a-Service (RaaS)?",
+      "back": "RaaS is a criminal business model where a ransomware gang builds and maintains the malware and payment infrastructure, then recruits affiliates — other criminals who perform the actual attacks. The proceeds are split. This lowers the technical barrier for attackers and industrializes ransomware deployment.",
+      "tags": ["raas", "ransomware", "criminal-ecosystem"]
+    },
+    {
+      "id": "ch32-c14",
+      "front": "What is a DNS sinkhole, and how does it disrupt botnets?",
+      "back": "A DNS sinkhole redirects the domain names used for command-and-control to a harmless server controlled by defenders or researchers. When bots try to check in with their C2 server, they connect to the sinkhole instead. This prevents attackers from sending commands, reveals the infected machines, and can be used to measure botnet size.",
+      "tags": ["dns-sinkhole", "botnet", "defense"]
+    },
+    {
+      "id": "ch32-c15",
+      "front": "What is a Remote Access Trojan (RAT)?",
+      "back": "A RAT is a type of Trojan that gives the attacker full remote control over the infected machine: they can view the screen, use the keyboard and mouse, browse the file system, activate the microphone or camera, and run arbitrary commands — all without the user's knowledge.",
+      "tags": ["rat", "trojan", "taxonomy"]
+    },
+    {
+      "id": "ch32-c16",
+      "front": "Why do the six stages of the malware lifecycle matter for defenders?",
+      "back": "Each stage (delivery, execution, persistence, defense evasion, command-and-control, objective) offers a different opportunity to disrupt the attack. Blocking delivery prevents infection; preventing persistence limits damage after initial compromise; detecting C2 traffic catches malware before it achieves its goal. Defenders who understand the lifecycle can intervene at multiple points.",
+      "tags": ["kill-chain", "malware-lifecycle", "defense"]
+    },
+    {
+      "id": "ch32-c17",
+      "front": "What is application allowlisting (application control), and how does it stop malware?",
+      "back": "Application allowlisting only permits pre-approved programs to execute; anything not on the list is blocked. Unlike blocklisting (blocking known-bad programs), allowlisting stops unknown malware by default because it has not been approved. It is particularly effective in managed enterprise environments.",
+      "tags": ["allowlisting", "defense", "endpoint-security"]
+    }
+  ]
+}

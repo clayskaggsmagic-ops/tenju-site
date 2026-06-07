@@ -1,0 +1,113 @@
+{
+  "chapter": "ch09",
+  "cards": [
+    {
+      "id": "ch09-c01",
+      "front": "What is a network?",
+      "back": "A network is two or more devices (nodes) connected by links and communicating according to shared rules (protocols). Networks let devices share information and resources.",
+      "tags": ["fundamentals", "definition"]
+    },
+    {
+      "id": "ch09-c02",
+      "front": "What is a protocol in networking?",
+      "back": "A protocol is a formal set of rules that both sides of a communication agree to follow — covering message format, order of events, error handling, and how a conversation ends. Without shared protocols, devices cannot understand each other.",
+      "tags": ["fundamentals", "protocol"]
+    },
+    {
+      "id": "ch09-c03",
+      "front": "What is a packet?",
+      "back": "A packet is a small, self-contained chunk of data consisting of a header (metadata: addresses, sequence numbers, error-check codes) and a payload (the actual content). The Internet moves all data as packets.",
+      "tags": ["packet", "fundamentals"]
+    },
+    {
+      "id": "ch09-c04",
+      "front": "What is the difference between bandwidth and latency?",
+      "back": "Bandwidth is the capacity of a link — how much data it can carry per second. Latency is the delay — how long a single piece of data takes to travel from source to destination. High bandwidth helps with large transfers; low latency matters for interactive, real-time communication.",
+      "tags": ["bandwidth", "latency", "performance"]
+    },
+    {
+      "id": "ch09-c05",
+      "front": "What is a LAN, and how does it differ from a WAN?",
+      "back": "A LAN (Local Area Network) covers a small area such as a room or building and is usually owned by one organization. A WAN (Wide Area Network) spans large distances — cities or countries — usually over leased infrastructure. LANs typically have higher bandwidth and lower latency than WANs.",
+      "tags": ["LAN", "WAN", "network-types"]
+    },
+    {
+      "id": "ch09-c06",
+      "front": "How is the Internet different from a single network?",
+      "back": "The Internet is a network of networks — millions of independently owned networks all interconnected and using shared protocols so any node on any of them can reach any other node.",
+      "tags": ["internet", "network-types"]
+    },
+    {
+      "id": "ch09-c07",
+      "front": "What is circuit switching, and what was its main drawback?",
+      "back": "Circuit switching dedicates a fixed path through the network to each conversation for the entire duration of the call, even during silences. The main drawback is inefficiency: reserved capacity sits idle when not actively used, limiting how many simultaneous conversations the network can support.",
+      "tags": ["circuit-switching", "history"]
+    },
+    {
+      "id": "ch09-c08",
+      "front": "What is packet switching, and why did the Internet choose it?",
+      "back": "Packet switching breaks data into independent packets, each of which finds its own route through the network and shares capacity with all other traffic. The Internet chose it because it is vastly more efficient than circuit switching — many users share the same links simultaneously, making the system scale to billions of users.",
+      "tags": ["packet-switching", "design"]
+    },
+    {
+      "id": "ch09-c09",
+      "front": "What does a router do?",
+      "back": "A router is a specialized device that forwards packets toward their destinations. It reads the destination IP address in each packet's header, consults its routing table, and sends the packet out the appropriate link — closer to the destination, one hop at a time.",
+      "tags": ["router", "routing"]
+    },
+    {
+      "id": "ch09-c10",
+      "front": "What is a routing table?",
+      "back": "A routing table is a router's database that maps destination IP address ranges to outgoing links. When a packet arrives, the router looks up the destination in this table and picks the best next hop.",
+      "tags": ["router", "routing-table"]
+    },
+    {
+      "id": "ch09-c11",
+      "front": "What is network topology?",
+      "back": "Topology is the physical or logical shape of a network — how nodes and links are arranged. Common topologies include bus, star, ring, mesh, and tree. Topology determines resilience to failures and affects how attacks propagate.",
+      "tags": ["topology"]
+    },
+    {
+      "id": "ch09-c12",
+      "front": "What is a star topology, and what is its main weakness?",
+      "back": "A star topology connects all devices to a central device (a switch or hub). If one cable fails, only that device is affected. But if the central device fails, the entire network goes down — it is a single point of failure.",
+      "tags": ["topology", "star"]
+    },
+    {
+      "id": "ch09-c13",
+      "front": "What is the difference between throughput and bandwidth?",
+      "back": "Bandwidth is the theoretical maximum data rate of a link. Throughput is the actual rate achieved in practice, which is always lower because of overhead from headers, retransmissions, protocol handshakes, and shared use of the link.",
+      "tags": ["throughput", "bandwidth", "performance"]
+    },
+    {
+      "id": "ch09-c14",
+      "front": "What is IP spoofing?",
+      "back": "IP spoofing is forging the source IP address in a packet header so the recipient (or an observer) believes the packet came from a different machine. It is possible because IP headers are not authenticated by default.",
+      "tags": ["security", "ip-spoofing", "attack"]
+    },
+    {
+      "id": "ch09-c15",
+      "front": "What is the difference between client-server and peer-to-peer network architecture?",
+      "back": "In client-server architecture, dedicated servers provide services and clients consume them. In peer-to-peer (P2P) architecture, every node acts as both a provider and a consumer — there are no dedicated servers. P2P is more resilient to takedown but harder to secure.",
+      "tags": ["client-server", "p2p", "architecture"]
+    },
+    {
+      "id": "ch09-c16",
+      "front": "What is attenuation, and why does it matter?",
+      "back": "Attenuation is the weakening of a signal as it travels through a medium. In copper cables, electrical signals degrade over distance, limiting how long a cable can be without a signal repeater. Fiber-optic cables suffer less attenuation than copper.",
+      "tags": ["physical", "attenuation", "signal"]
+    },
+    {
+      "id": "ch09-c17",
+      "front": "Why was the Internet designed without built-in security?",
+      "back": "The early Internet (ARPANET) was designed for resilience and openness among a small community of trusted academic and government researchers. Security was not a design goal. As the Internet grew to include billions of users and bad actors, security had to be layered on top of a foundation not designed for adversaries.",
+      "tags": ["security", "history", "design"]
+    },
+    {
+      "id": "ch09-c18",
+      "front": "What is hop-by-hop routing?",
+      "back": "Hop-by-hop routing is the way packets traverse the Internet: each router makes a local forwarding decision based on the destination address, moving the packet one step closer. No single router knows the full path — the packet is guided incrementally from one router to the next.",
+      "tags": ["routing", "hop-by-hop"]
+    }
+  ]
+}

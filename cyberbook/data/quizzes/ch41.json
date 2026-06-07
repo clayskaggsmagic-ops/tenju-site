@@ -1,0 +1,137 @@
+{
+  "chapter": "ch41",
+  "questions": [
+    {
+      "id": "ch41-q01",
+      "type": "mcq",
+      "prompt": "An attacker is parked outside a coffee shop and captures a WPA2 handshake when a customer connects to the shop's Wi-Fi. The attacker then drives home and runs cracking software for several hours. What determines whether the attack succeeds?",
+      "choices": [
+        "The strength of the AES-256 encryption algorithm used by WPA2",
+        "The distance between the attacker and the access point during capture",
+        "The complexity and length of the network's Wi-Fi passphrase",
+        "Whether the coffee shop uses WPA2 Personal or WPA2 Enterprise"
+      ],
+      "answer": 2,
+      "explanation": "Once the handshake is captured, cracking success depends entirely on the passphrase. AES itself is not the target — the attack guesses passphrase candidates and tests whether they produce the correct cryptographic output. Distance matters for capture but not for the offline cracking phase. Enterprise mode with 802.1X eliminates the shared passphrase, making this attack inapplicable — but the question specifies a WPA2 handshake was captured, implying Personal mode."
+    },
+    {
+      "id": "ch41-q02",
+      "type": "mcq",
+      "prompt": "A wireless intrusion detection system logs a sudden spike in 802.11 deauthentication frames targeting several clients on the corporate Wi-Fi. What is the most likely explanation?",
+      "choices": [
+        "The access point is experiencing a hardware failure",
+        "An attacker is performing a deauthentication attack, possibly to capture reconnection handshakes",
+        "The clients are roaming between access points normally",
+        "A firmware update is being pushed to client devices"
+      ],
+      "answer": 1,
+      "explanation": "A spike in deauthentication frames targeting multiple clients is the signature of a deauthentication attack — forcing disconnections to either capture WPA2 handshakes on reconnection or create a denial-of-service. Normal roaming generates individual deauth frames, not spikes targeting many clients. Hardware failure and firmware updates don't generate deauthentication frame floods."
+    },
+    {
+      "id": "ch41-q03",
+      "type": "mcq",
+      "prompt": "Which physical control makes tailgating mechanically impossible, regardless of social pressure on employees?",
+      "choices": [
+        "Security cameras at all entrances",
+        "A mantrap (double-door airlock) entry system",
+        "A sign reminding employees to challenge strangers",
+        "Proximity card readers on all doors"
+      ],
+      "answer": 1,
+      "explanation": "A mantrap physically allows only one person to pass at a time — the second door won't open until the first closes. This is a technical control, not a policy control, so it works regardless of whether employees feel comfortable challenging others. Cameras deter but don't prevent. Signs are policies, not technical controls. Card readers prevent unauthorized solo entry but don't stop someone from following an authorized person through an open door."
+    },
+    {
+      "id": "ch41-q04",
+      "type": "mcq",
+      "prompt": "An employee finds a USB drive in the parking lot labeled 'Payroll Data — Confidential.' She plugs it into her work laptop. The drive silently types commands into a terminal window at high speed, creating a backdoor account. What type of attack is this?",
+      "choices": [
+        "RFID cloning",
+        "BadUSB attack",
+        "Bluetooth bluesnarfing",
+        "Firmware bootkit injection"
+      ],
+      "answer": 1,
+      "explanation": "A BadUSB attack uses a USB device that presents itself as a keyboard (Human Interface Device) to the OS and types commands at machine speed. The label exploited curiosity — a classic USB drop social engineering component. RFID cloning duplicates access cards. Bluesnarfing attacks Bluetooth devices. A bootkit targets firmware, not a USB keyboard presentation attack."
+    },
+    {
+      "id": "ch41-q05",
+      "type": "mcq",
+      "prompt": "A security researcher extracts firmware from a router by connecting test probes to pads on the circuit board, halting the processor, and reading the flash memory contents directly. Which hardware interface is this?",
+      "choices": [
+        "HDMI",
+        "PCIe",
+        "JTAG",
+        "UART (serial console)"
+      ],
+      "answer": 2,
+      "explanation": "JTAG is the hardware debugging interface that allows halting the processor and directly accessing memory and flash chips. UART (serial console) is also common on embedded devices but provides a command-line interface rather than deep processor control. HDMI is video output; PCIe is a high-speed peripheral bus, not a debugging interface."
+    },
+    {
+      "id": "ch41-q06",
+      "type": "mcq",
+      "prompt": "Why does a bootkit survive an operating system reinstallation?",
+      "choices": [
+        "It hides itself in the operating system's swap space",
+        "It stores itself in the system firmware flash chip, which reinstalling the OS does not touch",
+        "It uses rootkit techniques to hide its files from the OS installer",
+        "It reinfects the system through an always-on network connection during reinstall"
+      ],
+      "answer": 1,
+      "explanation": "A bootkit lives in the firmware (UEFI flash) or master boot record — storage that is entirely separate from the OS partition. Wiping and reinstalling Windows or Linux doesn't overwrite the firmware chip. The bootkit runs at every boot before the OS loads, reinfecting it. The other answers describe behaviors of different malware types, not the specific persistence mechanism of a firmware bootkit."
+    },
+    {
+      "id": "ch41-q07",
+      "type": "short",
+      "prompt": "Explain what forward secrecy means in the context of WPA3 and why it defeats the offline cracking attack used against WPA2.",
+      "answer": "Forward secrecy means that each session uses a unique session key derived from an interactive exchange. In WPA3's SAE handshake, the session key is ephemeral — it doesn't come from the passphrase directly, and capturing the handshake doesn't reveal enough information to derive it offline. Even if an attacker captures all traffic and later learns the passphrase, they cannot reconstruct past session keys and decrypt old traffic. In contrast, WPA2's handshake contains enough information to test passphrase candidates offline, because the session key is derived directly from the passphrase in a way that can be verified by anyone who tries the right passphrase.",
+      "explanation": "A good answer explains the per-session uniqueness of the key, why captured handshake data is insufficient for offline cracking in WPA3, and why the same attack works on WPA2."
+    },
+    {
+      "id": "ch41-q08",
+      "type": "short",
+      "prompt": "A small company stores its servers in a locked room but the room has a drop ceiling with removable tiles, and the server room shares a wall with an unmonitored storage closet accessible to all employees. How would you characterize the physical security posture, and what should be fixed?",
+      "answer": "The lock on the server room door creates a false sense of security — a motivated attacker can bypass it by removing ceiling tiles or coming through the shared wall, neither of which triggers any lock or alarm. Physical security must be holistic: the actual perimeter of the space matters, not just its doors. Fixes include: installing a solid ceiling (not drop tiles) in the server room, securing or monitoring the adjacent closet, adding motion sensors and cameras inside the server room, and considering cage-style enclosures for the servers themselves if a full room rebuild isn't feasible.",
+      "explanation": "A good answer identifies that a single point of control (the door lock) is insufficient when the physical perimeter has other entry paths, and proposes layered controls rather than just a better lock."
+    },
+    {
+      "id": "ch41-q09",
+      "type": "mcq",
+      "prompt": "What MITRE ATT&CK technique covers supply chain compromise via tampered hardware or software?",
+      "choices": [
+        "T1078 (Valid Accounts)",
+        "T1195 (Supply Chain Compromise)",
+        "T1190 (Exploit Public-Facing Application)",
+        "T1542 (Pre-OS Boot)"
+      ],
+      "answer": 1,
+      "explanation": "T1195 — Supply Chain Compromise — specifically covers attacks that tamper with hardware, software, or software dependencies before they reach the target. T1078 involves stolen credentials. T1190 exploits internet-facing applications. T1542 covers bootkit and firmware-level persistence (a different but related technique)."
+    },
+    {
+      "id": "ch41-q10",
+      "type": "lab",
+      "prompt": "On your own home Wi-Fi router's admin panel (accessible at 192.168.1.1 or similar), find the wireless security settings. Check: (1) What security protocol is enabled — WEP, WPA, WPA2, or WPA3? (2) Is Management Frame Protection (PMF) enabled or available? (3) What is the current Wi-Fi passphrase length? If the passphrase is fewer than 12 characters or uses common words, generate a new random passphrase using a password manager and update it. Do not probe any other networks.",
+      "answer": "A well-configured home router should show WPA2 or WPA3, with PMF enabled if available. A strong passphrase is at least 12 characters, random, and not a dictionary word. If your router only shows WEP or WPA (not WPA2), updating the firmware or replacing the router is warranted.",
+      "explanation": "This exercise grounds the WPA2 cracking theory in practical self-assessment. Evaluating and improving your own network's security settings is entirely legal, safe, and directly applicable to the concepts in this chapter."
+    },
+    {
+      "id": "ch41-q11",
+      "type": "mcq",
+      "prompt": "A company wants to prevent employees from using personal USB drives on corporate laptops, while still allowing use of company-issued USB drives. What is the most technically enforceable approach?",
+      "choices": [
+        "Post a policy notice reminding employees not to use personal USB drives",
+        "Use endpoint management software to whitelist only approved USB device identifiers and block all others",
+        "Install physical USB port blockers on all laptops",
+        "Encrypt the hard drives so malware from USB drives can't run"
+      ],
+      "answer": 1,
+      "explanation": "Endpoint management software (like Windows Group Policy or a modern MDM/EDR solution) can allowlist specific USB device IDs and block all others — technically enforced, not dependent on employee compliance. Policy notices are easy to ignore. Physical port blockers prevent all USB use including approved devices and are impractical on laptops. Disk encryption doesn't prevent code execution from removable media."
+    },
+    {
+      "id": "ch41-q12",
+      "type": "short",
+      "prompt": "Explain how a power analysis side-channel attack extracts a secret key without ever seeing the algorithm's inputs or outputs.",
+      "answer": "Every operation a processor performs — including cryptographic operations — causes measurable fluctuations in the chip's power consumption. Different operations consume different amounts of power in predictable ways. By measuring power consumption thousands of times while the chip processes different inputs, an attacker can use statistical analysis to correlate power patterns with specific internal computations. In differential power analysis (DPA), comparing many traces for the same operation averages out noise and reveals the signal corresponding to specific key bits. Over enough measurements, the full key can be reconstructed — without ever accessing the algorithm's source code, inputs, or outputs.",
+      "explanation": "A good answer explains the physical mechanism (power fluctuations), the statistical method (many measurements to distinguish signal from noise), and the key insight that the attack bypasses the algorithm's cryptographic strength entirely."
+    }
+  ]
+}

@@ -1,0 +1,113 @@
+{
+  "chapter": "ch36",
+  "cards": [
+    {
+      "id": "ch36-c01",
+      "front": "What is a port scan and what does it tell an attacker?",
+      "back": "A port scan systematically probes each port on a target host and records which ports are open (a service is running), closed (the host exists but nothing is listening), or filtered (a firewall is silently dropping probes). Open ports reveal what services are running, which are potential targets for exploitation.",
+      "tags": ["scanning", "ports"]
+    },
+    {
+      "id": "ch36-c02",
+      "front": "In a TCP SYN scan, what do these three responses mean: SYN-ACK, RST, and no response?",
+      "back": "SYN-ACK means the port is open — a service is running and accepted the connection request. RST (reset) means the port is closed — the host is alive but nothing is listening on that port. No response (silence) means the port is filtered — a firewall is dropping the probe before it reaches the host.",
+      "tags": ["scanning", "tcp", "syn-scan"]
+    },
+    {
+      "id": "ch36-c03",
+      "front": "What is the difference between a SYN scan and a TCP connect scan?",
+      "back": "A SYN (half-open) scan sends only the initial SYN packet and resets the connection if it receives SYN-ACK, never completing the handshake — making it faster and harder to log on older systems. A TCP connect scan completes the full three-way handshake, making it more detectable in server logs but not requiring administrator privileges to run.",
+      "tags": ["scanning", "syn-scan", "connect-scan"]
+    },
+    {
+      "id": "ch36-c04",
+      "front": "Why is UDP scanning more difficult and less precise than TCP scanning?",
+      "back": "UDP is connectionless — there's no three-way handshake. A probe to a closed UDP port elicits an ICMP 'port unreachable' response, but an open UDP port may not respond to a generic probe at all. This means scanners often can't distinguish open-and-silent UDP ports from firewall-filtered ones, producing 'open|filtered' results.",
+      "tags": ["scanning", "udp"]
+    },
+    {
+      "id": "ch36-c05",
+      "front": "What does nmap's -sV flag do?",
+      "back": "The -sV flag enables version detection: nmap sends service-specific probes to each open port and analyzes the response (including banner messages) to identify exactly which software and version number is running — for example, 'OpenSSH 7.4' rather than just 'SSH'. This helps identify specific unpatched software versions.",
+      "tags": ["nmap", "version-detection"]
+    },
+    {
+      "id": "ch36-c06",
+      "front": "What is OS fingerprinting and how does nmap accomplish it?",
+      "back": "OS fingerprinting identifies the operating system of a target host by analyzing subtle differences in how different operating systems implement the TCP/IP stack — their responses to unusual packets vary in predictable ways. nmap (with the -O flag) compares these responses to a database of known OS fingerprints to identify the likely OS and version.",
+      "tags": ["nmap", "os-fingerprinting"]
+    },
+    {
+      "id": "ch36-c07",
+      "front": "What is banner grabbing?",
+      "back": "Banner grabbing means connecting to a network service and reading the greeting message (banner) it sends when a client connects. Many services — web servers, SSH servers, FTP servers — include their software name and version in this banner, giving the attacker version information without running a full version detection scan.",
+      "tags": ["enumeration", "banner-grabbing"]
+    },
+    {
+      "id": "ch36-c08",
+      "front": "What is directory enumeration on a web server and what does it discover?",
+      "back": "Directory enumeration involves systematically requesting common directory and file names from a web server to discover resources not linked from the main navigation. It can reveal admin interfaces, backup files with credentials, test pages left in production, and API endpoints — things the developer didn't intend to be publicly discoverable.",
+      "tags": ["enumeration", "web", "directory-enumeration"]
+    },
+    {
+      "id": "ch36-c09",
+      "front": "Why is SNMP with a default 'public' community string a serious security finding?",
+      "back": "SNMPv1 and SNMPv2c use a community string as a password. The factory default on many devices is 'public'. An attacker who can query SNMP with this string gets read access to the device's complete configuration: routing tables, interface information, running processes, installed software, and sometimes user accounts — a comprehensive intelligence windfall.",
+      "tags": ["snmp", "enumeration", "default-credentials"]
+    },
+    {
+      "id": "ch36-c10",
+      "front": "What is a CVE number and why is it important in vulnerability scanning?",
+      "back": "CVE stands for Common Vulnerabilities and Exposures — an industry-standard identifier for individual, documented software flaws. Vulnerability scanners test discovered services against CVE databases to find known unpatched issues. CVE numbers let teams, vendors, and tools speak a common language about specific vulnerabilities and their severity.",
+      "tags": ["vulnerability-scanning", "cve"]
+    },
+    {
+      "id": "ch36-c11",
+      "front": "What is a honeypot and how does it help defenders detect scanning?",
+      "back": "A honeypot is a deliberately exposed fake system or service with no legitimate use. Because no legitimate user should ever connect to it, any connection is by definition suspicious. Honeypots detect both scanning activity and post-compromise exploration, and they provide intelligence about attacker techniques without risking real systems.",
+      "tags": ["honeypot", "defense", "detection"]
+    },
+    {
+      "id": "ch36-c12",
+      "front": "How does traceroute work and what does it reveal?",
+      "back": "Traceroute sends packets with increasing TTL (Time to Live) values. When a packet's TTL reaches zero, the router discards it and sends back an ICMP 'time exceeded' message identifying itself. By recording which router responds at each TTL increment, traceroute maps the sequence of hops between the scanner and the target — revealing network topology and the number and location of routers.",
+      "tags": ["traceroute", "network-topology", "scanning"]
+    },
+    {
+      "id": "ch36-c13",
+      "front": "What is the difference between scanning and enumeration?",
+      "back": "Scanning discovers which ports are open and which services are running on a target host. Enumeration goes deeper: it interacts with discovered services to extract specific information — such as software versions, user account names, file shares, and configuration details. Scanning finds the doors; enumeration looks through them.",
+      "tags": ["scanning", "enumeration"]
+    },
+    {
+      "id": "ch36-c14",
+      "front": "Why is SMB enumeration particularly valuable in Windows environments?",
+      "back": "SMB (Server Message Block) enumeration can reveal Windows user account names, file share names, Windows version and patch level, and Active Directory domain membership — all without authentication in many cases. This information directly enables password attacks against known accounts and informs lateral movement strategies.",
+      "tags": ["smb", "enumeration", "windows"]
+    },
+    {
+      "id": "ch36-c15",
+      "front": "What is a 'low-and-slow' scan and why do attackers use it?",
+      "back": "A low-and-slow scan spreads port scan probes over hours, days, or weeks rather than sending them rapidly. This evades rate-based IDS rules that trigger on many connection attempts per second from a single source. The tradeoff is that it takes much longer to complete a scan — but it significantly reduces the risk of detection.",
+      "tags": ["scanning", "evasion", "ids"]
+    },
+    {
+      "id": "ch36-c16",
+      "front": "Why should port 3389 (RDP) almost never be open to the public internet?",
+      "back": "RDP (Remote Desktop Protocol) is an administrative service for managing Windows systems. Exposing it to the internet means anyone can attempt to log in — enabling brute-force password attacks. It has also had critical remote vulnerabilities (like BlueKeep) that allowed unauthenticated attackers to take full control without any password at all. RDP should be accessible only through a VPN.",
+      "tags": ["rdp", "scanning", "network-security", "defense"]
+    },
+    {
+      "id": "ch36-c17",
+      "front": "What does the Nmap Scripting Engine (NSE) add to basic port scanning?",
+      "back": "The NSE allows nmap to run specialized scripts against discovered services — checking for specific known vulnerabilities, testing for default credentials, extracting additional service information, and performing targeted vulnerability checks. It extends nmap from a port discovery tool into a lightweight vulnerability assessment platform.",
+      "tags": ["nmap", "nse", "vulnerability-scanning"]
+    },
+    {
+      "id": "ch36-c18",
+      "front": "What is decoy scanning and what problem does it create for defenders?",
+      "back": "Decoy scanning sends port scan probes from multiple spoofed source IP addresses simultaneously alongside the real scanner. When a defender sees scan traffic appearing to come from many different sources at once, it's harder to identify the actual attacker's IP address among the decoys — complicating attribution and blocking.",
+      "tags": ["scanning", "evasion", "decoy"]
+    }
+  ]
+}

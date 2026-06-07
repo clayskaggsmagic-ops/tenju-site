@@ -1,0 +1,101 @@
+{
+  "chapter": "ch34",
+  "cards": [
+    {
+      "id": "ch34-c01",
+      "front": "What is the Cyber Kill Chain and who developed it?",
+      "back": "The Cyber Kill Chain is a seven-phase model describing the lifecycle of a structured cyberattack. It was developed by Lockheed Martin in 2011, borrowing the term 'kill chain' from military doctrine.",
+      "tags": ["kill-chain", "frameworks"]
+    },
+    {
+      "id": "ch34-c02",
+      "front": "Name the seven phases of the Cyber Kill Chain in order.",
+      "back": "1. Reconnaissance, 2. Weaponization, 3. Delivery, 4. Exploitation, 5. Installation, 6. Command and Control (C2), 7. Actions on Objectives.",
+      "tags": ["kill-chain", "phases"]
+    },
+    {
+      "id": "ch34-c03",
+      "front": "What happens during the Reconnaissance phase of the Kill Chain?",
+      "back": "The attacker gathers intelligence about the target before making contact — researching systems, people, email addresses, software versions, and public infrastructure. It can be passive (using public sources) or active (probing the target's systems).",
+      "tags": ["kill-chain", "reconnaissance"]
+    },
+    {
+      "id": "ch34-c04",
+      "front": "What is the difference between passive and active reconnaissance?",
+      "back": "Passive reconnaissance uses publicly available information (websites, social media, job boards) and leaves no trace on the target's systems. Active reconnaissance involves sending probes or queries directly to the target's systems, which can be detected in logs.",
+      "tags": ["reconnaissance", "osint"]
+    },
+    {
+      "id": "ch34-c05",
+      "front": "What is the Weaponization phase and why can't defenders stop it directly?",
+      "back": "Weaponization is when the attacker combines an exploit with a payload to create an attack instrument — entirely on their own systems. Because no contact with the target occurs during this phase, defenders have no direct opportunity to detect or block it.",
+      "tags": ["kill-chain", "weaponization"]
+    },
+    {
+      "id": "ch34-c06",
+      "front": "What is the difference between an exploit and a payload?",
+      "back": "An exploit is the code or technique that triggers a software vulnerability. A payload is what gets executed as a result — for example, a program that opens a back door or steals data. The exploit is the key; the payload is what the key lets in.",
+      "tags": ["exploit", "payload", "concepts"]
+    },
+    {
+      "id": "ch34-c07",
+      "front": "What does Command and Control (C2) mean in the context of an attack?",
+      "back": "C2 is the communication infrastructure the attacker uses to send commands to and receive output from malware installed on a compromised system. Modern C2 often uses encrypted, legitimate-looking web traffic to avoid detection.",
+      "tags": ["kill-chain", "c2"]
+    },
+    {
+      "id": "ch34-c08",
+      "front": "What is MITRE ATT&CK and how does it differ from the Kill Chain?",
+      "back": "MITRE ATT&CK is a publicly available knowledge base of specific attacker tactics and techniques. Where the Kill Chain provides a high-level seven-phase model (the map of a country), ATT&CK provides street-level detail — cataloguing dozens of specific techniques within each phase.",
+      "tags": ["frameworks", "mitre-attck"]
+    },
+    {
+      "id": "ch34-c09",
+      "front": "What is the key principle behind 'breaking the kill chain'?",
+      "back": "A defender doesn't need to stop an attacker at every phase. If any one link in the kill chain is broken — the attack is detected and stopped at any phase — the intrusion fails. This is why layered defenses are more resilient than a single strong perimeter.",
+      "tags": ["kill-chain", "defense"]
+    },
+    {
+      "id": "ch34-c10",
+      "front": "What is persistence and why do attackers care about it?",
+      "back": "Persistence is the attacker's ability to maintain access to a compromised system across reboots and session changes. Without persistence, access is lost the moment the compromised process ends. Attackers achieve persistence by installing malware, creating backdoor accounts, or modifying startup scripts.",
+      "tags": ["kill-chain", "installation", "persistence"]
+    },
+    {
+      "id": "ch34-c11",
+      "front": "What is a threat actor, and what are the five main categories?",
+      "back": "A threat actor is a person or group that carries out cyberattacks. The five main categories are: nation-state actors (government-funded), financially motivated criminals, hacktivists (ideologically motivated), insider threats (people with legitimate access), and script kiddies (unskilled users of others' tools).",
+      "tags": ["threat-actors"]
+    },
+    {
+      "id": "ch34-c12",
+      "front": "What is a penetration test and what makes it legal?",
+      "back": "A penetration test is a professional, authorized simulation of an attack against an organization to discover security weaknesses. It is legal because it requires explicit written authorization from the organization being tested, and operates within a defined scope.",
+      "tags": ["pen-testing", "ethics", "law"]
+    },
+    {
+      "id": "ch34-c13",
+      "front": "What is OSINT?",
+      "back": "OSINT stands for Open Source Intelligence — information gathered from publicly available sources such as websites, social media, job boards, domain registration records, and press releases, without directly interacting with the target's systems.",
+      "tags": ["osint", "reconnaissance"]
+    },
+    {
+      "id": "ch34-c14",
+      "front": "What is the Diamond Model of Intrusion Analysis?",
+      "back": "The Diamond Model describes any intrusion using four elements: the adversary (attacker), the victim (target), the capability (tool or technique), and the infrastructure (attacker's servers and systems). Mapping these four corners helps analysts understand attacker patterns and attribution.",
+      "tags": ["frameworks", "diamond-model"]
+    },
+    {
+      "id": "ch34-c15",
+      "front": "Why do defenders say 'attackers only have to get it right once, but defenders have to get it right every time'?",
+      "back": "This asymmetry highlights the attacker's advantage: they can try many approaches until one works. Defenders must block every path. The Kill Chain approach counters this by giving defenders multiple independent opportunities to stop an attack across all seven phases.",
+      "tags": ["mindset", "defense"]
+    },
+    {
+      "id": "ch34-c16",
+      "front": "What is 'defense in depth' and why does the Kill Chain motivate it?",
+      "back": "Defense in depth is the practice of layering multiple independent security controls so that no single failure leads to complete compromise. The Kill Chain motivates it by showing that attacks have many phases — each phase is an opportunity for a different defensive layer to intervene.",
+      "tags": ["defense-in-depth", "defense"]
+    }
+  ]
+}

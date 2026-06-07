@@ -1,0 +1,107 @@
+{
+  "chapter": "ch22",
+  "cards": [
+    {
+      "id": "ch22-c01",
+      "front": "What is the difference between encryption and encoding?",
+      "back": "Encoding converts data between formats for compatibility (no key, no secrecy). Encryption uses a secret key to scramble data so only the keyholder can read it. Base64 is encoding; AES is encryption.",
+      "tags": ["encryption", "fundamentals"]
+    },
+    {
+      "id": "ch22-c02",
+      "front": "What is symmetric encryption?",
+      "back": "Encryption in which the same key is used to both encrypt and decrypt data. Both sender and receiver must possess the same secret key. AES is the dominant modern symmetric cipher.",
+      "tags": ["symmetric-encryption", "fundamentals"]
+    },
+    {
+      "id": "ch22-c03",
+      "front": "What is the key distribution problem in symmetric encryption?",
+      "back": "Before two parties can communicate symmetrically, they must share a secret key — but doing so securely requires an already-secure channel. This circular dependency is the key distribution problem, solved in Chapter 23 by public key cryptography.",
+      "tags": ["symmetric-encryption", "key-distribution"]
+    },
+    {
+      "id": "ch22-c04",
+      "front": "What is AES and what key sizes does it support?",
+      "back": "AES (Advanced Encryption Standard) is the dominant symmetric block cipher today. It operates on 128-bit blocks and supports key sizes of 128, 192, or 256 bits, applying 10, 12, or 14 rounds of mathematical operations respectively.",
+      "tags": ["aes", "symmetric-encryption"]
+    },
+    {
+      "id": "ch22-c05",
+      "front": "Why is ECB mode dangerous to use with a block cipher?",
+      "back": "In ECB (Electronic Code Book) mode, identical plaintext blocks produce identical ciphertext blocks. This leaks structural patterns — an attacker can detect when two parts of a file were the same, even without decrypting anything.",
+      "tags": ["modes-of-operation", "aes", "ecb"]
+    },
+    {
+      "id": "ch22-c06",
+      "front": "What advantage does GCM mode add over CBC mode?",
+      "back": "GCM (Galois/Counter Mode) combines encryption with an authentication tag that lets the receiver verify the ciphertext has not been tampered with. CBC provides confidentiality only; GCM provides both confidentiality and integrity.",
+      "tags": ["modes-of-operation", "gcm", "aes"]
+    },
+    {
+      "id": "ch22-c07",
+      "front": "What are the four key properties of a cryptographic hash function?",
+      "back": "1) Determinism: same input always gives same output. 2) Efficiency: fast to compute. 3) Preimage resistance: given the hash, cannot find the original input. 4) Collision resistance: cannot find two different inputs with the same hash.",
+      "tags": ["hashing", "fundamentals"]
+    },
+    {
+      "id": "ch22-c08",
+      "front": "What is a hash digest?",
+      "back": "The fixed-length output of a cryptographic hash function — a fingerprint of the input data. SHA-256 produces a 256-bit (32-byte) digest, usually shown as 64 hexadecimal characters.",
+      "tags": ["hashing", "digest"]
+    },
+    {
+      "id": "ch22-c09",
+      "front": "Why are MD5 and SHA-1 no longer safe for security use?",
+      "back": "Both have had practical collision attacks demonstrated — researchers have created two different inputs with the same hash. This means an attacker could substitute one file for another while keeping the hash valid. They should not be used for any new security-critical purpose.",
+      "tags": ["hashing", "md5", "sha1", "broken-algorithms"]
+    },
+    {
+      "id": "ch22-c10",
+      "front": "What is SHA-256 and when should you use it?",
+      "back": "SHA-256 is a member of the SHA-2 hash family, producing 256-bit digests. It is the current standard for general-purpose cryptographic hashing — used in TLS certificates, Bitcoin, Git, file verification, and more.",
+      "tags": ["hashing", "sha256"]
+    },
+    {
+      "id": "ch22-c11",
+      "front": "Why does a hash alone not protect against an active attacker modifying data?",
+      "back": "Anyone can compute a hash of modified data. An attacker who changes a message can simply recompute the hash of the modified version and substitute it. A MAC (Message Authentication Code) adds a secret key to the hash, so only someone who knows the key can compute a valid tag.",
+      "tags": ["hashing", "mac", "integrity"]
+    },
+    {
+      "id": "ch22-c12",
+      "front": "What is HMAC?",
+      "back": "HMAC (Hash-based Message Authentication Code) is a standard construction that combines a cryptographic hash function with a secret key to produce an authentication tag. It proves both that data has not been modified and that it came from someone who knows the key.",
+      "tags": ["mac", "hmac", "integrity"]
+    },
+    {
+      "id": "ch22-c13",
+      "front": "Why is SHA-256 not appropriate for password hashing?",
+      "back": "SHA-256 is designed to be fast. For password hashing, speed is an enemy — an attacker can try billions of guesses per second. Password hashing algorithms like bcrypt, scrypt, and Argon2 are deliberately slow and memory-intensive to make brute-force attacks impractical.",
+      "tags": ["hashing", "passwords", "password-hashing"]
+    },
+    {
+      "id": "ch22-c14",
+      "front": "What is the birthday paradox and how does it affect hash security?",
+      "back": "The birthday paradox shows that finding any two colliding inputs is much easier than finding an input that matches a specific hash. For a hash with N-bit output, collision attacks take roughly 2^(N/2) tries, not 2^N. This halves the effective security of a hash's output size.",
+      "tags": ["hashing", "birthday-paradox", "collision-resistance"]
+    },
+    {
+      "id": "ch22-c15",
+      "front": "What is the avalanche effect in a hash function?",
+      "back": "Changing even a single bit of the input causes the hash output to change completely and unpredictably. This property ensures that an attacker cannot incrementally modify input to get incrementally closer to a target hash.",
+      "tags": ["hashing", "avalanche-effect"]
+    },
+    {
+      "id": "ch22-c16",
+      "front": "What is ChaCha20 and why is it used alongside AES?",
+      "back": "ChaCha20 is a modern stream cipher that is fast in pure software, making it suitable for devices without hardware AES acceleration (like many mobile phones). It is used in TLS as an alternative to AES, typically paired with the Poly1305 authenticator as ChaCha20-Poly1305.",
+      "tags": ["chacha20", "stream-cipher", "tls"]
+    },
+    {
+      "id": "ch22-c17",
+      "front": "What is 'computationally infeasible' and why does it matter for cryptography?",
+      "back": "Computationally infeasible means that breaking the encryption or finding a collision would require more computational resources than exist, or more time than the universe has existed. Modern cryptography does not guarantee impossibility — it guarantees that breaking it is practically impossible with any known technology.",
+      "tags": ["fundamentals", "security-strength"]
+    }
+  ]
+}

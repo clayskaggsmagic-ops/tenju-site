@@ -1,0 +1,113 @@
+{
+  "chapter": "ch42",
+  "cards": [
+    {
+      "id": "ch42-c01",
+      "front": "What is privilege escalation and why is it typically necessary after initial access?",
+      "back": "Privilege escalation is gaining more permissions on a system than the initial access provided. Initial access often yields a low-privilege shell (e.g., a web server account or a regular user), which limits what the attacker can do. Escalating to administrator or root unlocks credential dumping, persistence mechanisms, and broader control of the machine.",
+      "tags": ["privesc", "post-exploitation"]
+    },
+    {
+      "id": "ch42-c02",
+      "front": "What is a SUID binary and how can a misconfigured one lead to privilege escalation on Linux?",
+      "back": "A SUID (Set User ID) binary runs with the file owner's permissions rather than the executing user's. If a SUID binary is owned by root and contains a way to spawn a shell or execute arbitrary commands, a non-privileged user can trigger it and get a root shell — since the binary runs as root.",
+      "tags": ["linux", "suid", "privesc"]
+    },
+    {
+      "id": "ch42-c03",
+      "front": "What is GTFOBins?",
+      "back": "GTFOBins is a publicly available reference listing Unix binaries that can be abused for privilege escalation, shell escape, file read/write, or other attacker goals when run with SUID permissions or via sudo. Defenders use it to check whether any sudoable binaries on their systems are exploitable.",
+      "tags": ["linux", "gtfobins", "sudo"]
+    },
+    {
+      "id": "ch42-c04",
+      "front": "What is the unquoted service path vulnerability on Windows?",
+      "back": "When a Windows service's executable path contains spaces and is not enclosed in quotes, Windows resolves the path by trying progressively longer tokens. An attacker who can write to a directory earlier in the search order can place a malicious executable there, which Windows will run with the service's privileges (often SYSTEM) on next startup.",
+      "tags": ["windows", "service", "privesc"]
+    },
+    {
+      "id": "ch42-c05",
+      "front": "What is token impersonation in Windows and why is it a privilege escalation path?",
+      "back": "Windows tracks permissions via access tokens attached to processes. If an attacker's process can steal or duplicate a higher-privileged process's token (such as SYSTEM), the attacker's process can run with those elevated permissions. Potato attacks exploit Windows's token impersonation mechanisms to escalate from a service account to SYSTEM.",
+      "tags": ["windows", "token", "privesc"]
+    },
+    {
+      "id": "ch42-c06",
+      "front": "What is Active Directory and why does compromising it matter so much?",
+      "back": "Active Directory is Microsoft's centralized directory service managing all users, computers, groups, and policies in an organization. Every domain-joined machine trusts the domain controller's authentication decisions. Compromising a domain controller or domain admin credentials effectively grants administrative access across the entire organization.",
+      "tags": ["active-directory", "windows", "domain"]
+    },
+    {
+      "id": "ch42-c07",
+      "front": "How does Kerberos authentication work at a high level?",
+      "back": "At login, the user's password authenticates them to the Key Distribution Center (KDC), which issues a Ticket Granting Ticket (TGT). When accessing a service, the client presents the TGT to the KDC for a service ticket. The service ticket is presented to the target service for access. Passwords are never transmitted after login — tickets carry the authentication.",
+      "tags": ["kerberos", "active-directory", "authentication"]
+    },
+    {
+      "id": "ch42-c08",
+      "front": "What is Pass-the-Hash and why is it effective without knowing the plaintext password?",
+      "back": "Pass-the-Hash (PtH) uses an extracted NTLM password hash directly in the NTLM authentication challenge-response protocol. Because NTLM uses the hash itself in the exchange (not the plaintext password), an attacker with the hash can authenticate as the user without ever cracking or knowing the actual password.",
+      "tags": ["pass-the-hash", "ntlm", "lateral-movement"]
+    },
+    {
+      "id": "ch42-c09",
+      "front": "What is a Golden Ticket attack and why is it so persistent?",
+      "back": "A Golden Ticket is a forged Kerberos TGT created using the KRBTGT account's hash (the Kerberos master key stored on the domain controller). It can be made for any user with any privileges and any expiration date, and the domain controller will accept it as valid. It persists even after victim password resets, until the KRBTGT hash itself is rotated twice.",
+      "tags": ["golden-ticket", "kerberos", "persistence"]
+    },
+    {
+      "id": "ch42-c10",
+      "front": "What is Kerberoasting?",
+      "back": "Kerberoasting requests Kerberos service tickets for service accounts from the domain — which any authenticated domain user can do. The service ticket is encrypted with the service account's password hash. The attacker takes the ticket offline and cracks it by testing password candidates, recovering the service account's password without any special privileges.",
+      "tags": ["kerberoasting", "kerberos", "cracking"]
+    },
+    {
+      "id": "ch42-c11",
+      "front": "What is DCSync and how does it expose credentials?",
+      "back": "DCSync abuses Active Directory's domain controller replication protocol (DRS). An account with replication rights can issue replication requests, causing the domain controller to send back all users' NTLM hashes and Kerberos credentials as if syncing to another domain controller. The attacker receives all domain credentials without running code on the DC itself.",
+      "tags": ["dcsync", "active-directory", "credential-dumping"]
+    },
+    {
+      "id": "ch42-c12",
+      "front": "What is LSASS and why is it a target for credential dumping?",
+      "back": "LSASS (Local Security Authority Subsystem Service) is the Windows process responsible for authentication and credential caching. It holds NTLM hashes and Kerberos tickets for recently logged-in users. Reading LSASS memory (with tools like Mimikatz) extracts these credentials, enabling Pass-the-Hash and Pass-the-Ticket attacks.",
+      "tags": ["lsass", "credential-dumping", "mimikatz"]
+    },
+    {
+      "id": "ch42-c13",
+      "front": "What does 'living off the land' mean in the context of lateral movement?",
+      "back": "Living off the land means using built-in, legitimate operating system tools (like PsExec, WMI, PowerShell Remoting, and RDP) for malicious lateral movement, rather than deploying custom attacker tools. This blends malicious activity with normal administrative traffic, making behavioral detection harder than signature detection.",
+      "tags": ["living-off-land", "lateral-movement", "detection"]
+    },
+    {
+      "id": "ch42-c14",
+      "front": "What is Microsoft Credential Guard and what attack does it specifically prevent?",
+      "back": "Credential Guard isolates LSASS credentials in a hardware-enforced virtual machine (using virtualization-based security). Even administrator-level or SYSTEM-level code cannot read credentials from this enclave, preventing Mimikatz-style LSASS memory dumping and thus blocking Pass-the-Hash from freshly extracted hashes.",
+      "tags": ["credential-guard", "defense", "windows"]
+    },
+    {
+      "id": "ch42-c15",
+      "front": "What MITRE ATT&CK tactic number covers lateral movement?",
+      "back": "TA0008 — Lateral Movement. Specific techniques include T1021 (Remote Services, with sub-techniques for RDP, SMB, WMI, and others), T1550.002 (Pass the Hash), T1550.003 (Pass the Ticket), and T1558 (Steal or Forge Kerberos Tickets, covering Kerberoasting, Golden Tickets, and Silver Tickets).",
+      "tags": ["mitre", "attck", "lateral-movement"]
+    },
+    {
+      "id": "ch42-c16",
+      "front": "What is a honey account in the context of detecting Kerberoasting?",
+      "back": "A honey account is a fake service account created in Active Directory with a deliberately weak-looking password but monitored specifically for any Kerberos service ticket requests. No legitimate service or user should ever authenticate to it, so any ticket request for this account is a high-confidence signal of Kerberoasting activity.",
+      "tags": ["detection", "honey-account", "kerberoasting"]
+    },
+    {
+      "id": "ch42-c17",
+      "front": "What is DLL hijacking on Windows?",
+      "back": "DLL hijacking exploits Windows's DLL search order. When a program loads a DLL by name without specifying a full path, Windows searches the current directory first, then system directories. If an attacker can place a malicious DLL with the correct name in a directory Windows searches before the legitimate one, their code runs instead — with the loading program's privileges.",
+      "tags": ["windows", "dll-hijacking", "privesc"]
+    },
+    {
+      "id": "ch42-c18",
+      "front": "What Windows event IDs and tools are most useful for detecting lateral movement?",
+      "back": "Event ID 4624 (logon success) with logon type 3 (network) and NTLM auth flags unusual source machines. Event ID 4648 (logon with explicit credentials) shows credential relay. Sysmon event ID 3 (network connection) reveals unexpected lateral connections. Sysmon event ID 10 (process access) detects LSASS reads. Together these form the core detection surface for post-exploitation activity.",
+      "tags": ["detection", "windows", "sysmon"]
+    }
+  ]
+}

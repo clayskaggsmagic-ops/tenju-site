@@ -1,0 +1,151 @@
+{
+  "chapter": "ch15",
+  "questions": [
+    {
+      "id": "ch15-q01",
+      "type": "mcq",
+      "prompt": "Which type of DNS server holds the actual DNS records (A records, MX records, etc.) for a domain and gives the definitive, final answer to a lookup?",
+      "choices": [
+        "Root name server",
+        "TLD name server",
+        "Authoritative name server",
+        "Recursive resolver"
+      ],
+      "answer": 2,
+      "explanation": "Authoritative name servers are where the actual records live. Root name servers only know which TLD servers exist; TLD name servers only know which NS records to point to for each second-level domain; recursive resolvers do the querying on behalf of end users but hold no authoritative records."
+    },
+    {
+      "id": "ch15-q02",
+      "type": "mcq",
+      "prompt": "You type 'mail.company.com' into your browser. Reading the domain name right to left, which piece is the top-level domain?",
+      "choices": [
+        "mail",
+        "company",
+        "com",
+        "mail.company"
+      ],
+      "answer": 2,
+      "explanation": "'com' is the rightmost label and is therefore the top-level domain. 'company' is the second-level domain (registered and owned by the organization). 'mail' is a subdomain created by the domain owner."
+    },
+    {
+      "id": "ch15-q03",
+      "type": "mcq",
+      "prompt": "A company is migrating its web server to a new IP address at midnight. To minimize the time users are directed to the old address after the change, what should the engineers do beforehand?",
+      "choices": [
+        "Delete the old A record immediately when the migration starts",
+        "Lower the TTL on the A record several days before the migration",
+        "Raise the TTL on the A record to 86400 seconds before the migration",
+        "Change the NS records to point to a temporary server"
+      ],
+      "answer": 1,
+      "explanation": "Lowering the TTL well before the migration (e.g., to 60–300 seconds) ensures old cached records expire quickly after the IP change. If the TTL is still 86400 seconds (24 hours) at migration time, users could be directed to the old IP for up to a day. Raising the TTL makes things worse, not better."
+    },
+    {
+      "id": "ch15-q04",
+      "type": "mcq",
+      "prompt": "Which DNS record type would you look up to find out which servers should receive email sent to 'user@example.org'?",
+      "choices": [
+        "A record",
+        "CNAME record",
+        "MX record",
+        "PTR record"
+      ],
+      "answer": 2,
+      "explanation": "MX (Mail Exchanger) records specify which mail servers accept email for a domain. Sending mail servers perform an MX lookup before delivering a message. A records give IP addresses for web/other connections, CNAMEs are aliases, and PTR records are for reverse lookups of IP addresses to names."
+    },
+    {
+      "id": "ch15-q05",
+      "type": "mcq",
+      "prompt": "What is DNS cache poisoning?",
+      "choices": [
+        "Overloading a DNS server with so many queries it crashes",
+        "Injecting false DNS records into a resolver's cache to redirect users to attacker-controlled servers",
+        "Encrypting DNS queries so they cannot be read by network observers",
+        "Stealing a domain's registrar account credentials to change NS records"
+      ],
+      "answer": 1,
+      "explanation": "Cache poisoning injects false records into a resolver's cache. All users of that resolver who query the poisoned name will be directed to the wrong IP address — potentially an attacker's phishing server. Overloading a server is a DoS attack; encrypting DNS is DoH/DoT; stealing registrar credentials is domain hijacking."
+    },
+    {
+      "id": "ch15-q06",
+      "type": "short",
+      "prompt": "Explain in your own words what a CNAME record is and give a realistic example of why you might use one.",
+      "answer": "A CNAME (Canonical Name) record creates an alias — it makes one domain name point to another name rather than directly to an IP address. When a resolver follows a CNAME it then continues resolving the target name. A realistic example: a company hosts its online store through Shopify and wants customers to use 'shop.mycompany.com' instead of the generic Shopify URL. The company creates a CNAME record for 'shop.mycompany.com' pointing to 'mycompany.myshopify.com'. The company controls the branded name; Shopify controls the actual IP behind the target.",
+      "explanation": "A strong answer explains the alias concept (name-to-name, not name-to-IP), describes what a resolver does when it encounters one (continues resolving), and gives a concrete, realistic use case (third-party service with custom domain, CDN, load balancer, etc.)."
+    },
+    {
+      "id": "ch15-q07",
+      "type": "short",
+      "prompt": "Why is traditional DNS considered a privacy risk, and how do DNS over HTTPS (DoH) and DNS over TLS (DoT) address that risk?",
+      "answer": "Traditional DNS sends queries as plain text over UDP. Anyone on the network path — an ISP, a Wi-Fi operator, or a government monitor — can see exactly which domain names a user is looking up and infer which websites they visit, even when the sites use HTTPS. DoH wraps DNS queries inside ordinary HTTPS connections, making them indistinguishable from regular web traffic and encrypted end-to-end. DoT wraps DNS queries in a TLS-encrypted channel on a dedicated port. Both prevent intermediate observers from reading the query content.",
+      "explanation": "A strong answer names the problem (unencrypted UDP, network observers), correctly describes what the two technologies encrypt (the query itself, not just the response), and distinguishes them (DoH uses port 443 / HTTPS transport; DoT uses port 853 / TLS transport)."
+    },
+    {
+      "id": "ch15-q08",
+      "type": "mcq",
+      "prompt": "DNSSEC protects DNS by doing which of the following?",
+      "choices": [
+        "Encrypting DNS queries so they cannot be read in transit",
+        "Rate-limiting queries to prevent denial-of-service attacks",
+        "Adding cryptographic signatures to DNS records so resolvers can verify their authenticity",
+        "Requiring HTTPS for all domains that use it"
+      ],
+      "answer": 2,
+      "explanation": "DNSSEC adds digital signatures to DNS records. A validating resolver checks the signature against the public key and rejects records that fail validation, defending against cache poisoning and record tampering. DNSSEC does not encrypt queries (that's DoH/DoT), does not rate-limit, and has nothing to do with HTTPS at the application layer."
+    },
+    {
+      "id": "ch15-q09",
+      "type": "mcq",
+      "prompt": "An attacker has compromised a target organization's registrar account and changed the NS records to point to attacker-controlled name servers. What type of attack is this?",
+      "choices": [
+        "DNS cache poisoning",
+        "DNS tunneling",
+        "Domain hijacking",
+        "BGP hijacking"
+      ],
+      "answer": 2,
+      "explanation": "This is domain hijacking — gaining control of a domain by compromising the registrar account and altering its NS records. Cache poisoning affects resolver caches, not registrar records. DNS tunneling uses DNS as a covert data channel. BGP hijacking is a routing-layer attack against internet backbone routing announcements."
+    },
+    {
+      "id": "ch15-q10",
+      "type": "short",
+      "prompt": "Trace the steps of a full, uncached DNS resolution for 'docs.example.com', starting from a user's computer and ending with the browser making a connection. List the servers involved in order.",
+      "answer": "1. User's browser checks the OS local DNS cache — no entry found. 2. OS sends a recursive query to the configured recursive resolver. 3. Resolver checks its cache — no entry found. 4. Resolver queries a root name server, which responds with the addresses of the 'com' TLD name servers. 5. Resolver queries a 'com' TLD name server, which responds with the addresses of the authoritative name servers for 'example.com'. 6. Resolver queries an authoritative name server for 'example.com', which responds with the A record (IP address) for 'docs.example.com'. 7. Resolver caches the answer (per the TTL) and returns the IP address to the user's OS. 8. The browser opens a TCP connection to that IP address.",
+      "explanation": "A complete answer lists the correct order (local cache → resolver → root → TLD → authoritative), correctly notes that the resolver does the iterating, mentions caching at the resolver, and ends with the application making the actual connection using the IP address."
+    },
+    {
+      "id": "ch15-q11",
+      "type": "lab",
+      "prompt": "On your own computer, use the 'nslookup' or 'dig' command to look up DNS records for a domain you own or a well-known public domain. Try: (1) an A record lookup, (2) an MX record lookup, and (3) a TXT record lookup. Note the TTL values and record contents in each case. On Windows: open Command Prompt and run 'nslookup -type=A example.com', 'nslookup -type=MX example.com', and 'nslookup -type=TXT example.com'. On macOS/Linux: run 'dig example.com A', 'dig example.com MX', and 'dig example.com TXT'.",
+      "answer": "You should see: A record output includes the IP address(es) for the domain. MX record output lists mail server hostnames with priority numbers. TXT record output shows text strings — likely SPF records (starting with 'v=spf1'), Google site verification tokens, or similar. TTL values will differ between record types.",
+      "explanation": "This lab builds direct familiarity with the command-line DNS tools every network and security professional uses daily. Seeing real TTL values, multiple A records for load balancing, and SPF TXT records connects the chapter's concepts to observable reality on your own machine — no special permissions or risk involved."
+    },
+    {
+      "id": "ch15-q12",
+      "type": "mcq",
+      "prompt": "What is DNS tunneling used for by attackers?",
+      "choices": [
+        "To encrypt DNS queries from observer interception",
+        "To redirect users from one domain to another using CNAME chains",
+        "To encode and exfiltrate data or establish covert communication through firewalls using DNS queries",
+        "To increase the TTL of cached records so changes propagate more slowly"
+      ],
+      "answer": 2,
+      "explanation": "DNS tunneling encodes data inside DNS query names and responses to bypass firewall restrictions. Since DNS is rarely blocked, attackers can use it to exfiltrate stolen data or receive commands from a control server. Encrypting queries is DoH/DoT; redirecting via CNAMEs is normal DNS; TTL manipulation is a poisoning or delay technique, not tunneling."
+    },
+    {
+      "id": "ch15-q13",
+      "type": "lab",
+      "prompt": "Use the command 'dig +trace www.google.com' on macOS or Linux (or install dig via your package manager). This instructs dig to perform the full iterative lookup itself rather than delegating to a resolver, and prints each step. Observe which root server answers, which TLD server responds next, and which authoritative servers Google uses. Note how many separate network round trips the full resolution takes.",
+      "answer": "You should see output showing: a query to a root server (the root zone '.'), then referral to 'com' TLD servers, then referral to Google's authoritative name servers (typically ns1.google.com through ns4.google.com), then the final A record answer. The trace typically shows four tiers of response plus the initial query — demonstrating the hierarchy described in this chapter.",
+      "explanation": "'dig +trace' is one of the most important DNS diagnostic commands. Watching the full resolution unfold in your terminal makes the abstract hierarchy concrete and memorable. This is safe to run on any machine with dig installed and only makes outbound DNS queries."
+    },
+    {
+      "id": "ch15-q14",
+      "type": "short",
+      "prompt": "A security analyst notices that an internal workstation is making thousands of DNS queries per hour to a newly registered domain, with query names that are extremely long and seemingly random strings. What attack technique should they suspect, and what should they do next?",
+      "answer": "The analyst should suspect DNS tunneling — a technique where data is encoded into DNS query names to exfiltrate information or maintain covert communication with an attacker-controlled server. The indicators are: unusually high query volume, a newly registered or unfamiliar domain, and abnormally long query names containing apparently random characters. Next steps: isolate the workstation from the network, capture and inspect the DNS traffic more closely, check the workstation for malware, and block the suspicious domain at the DNS resolver or firewall level.",
+      "explanation": "A strong answer names DNS tunneling specifically, explains the encoding mechanism (data in query names), and correctly interprets the indicators (volume, newly registered domain, long random-looking subdomains). It also includes a reasonable incident response sequence: isolate, investigate, block."
+    }
+  ]
+}

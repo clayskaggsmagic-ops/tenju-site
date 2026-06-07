@@ -1,0 +1,137 @@
+{
+  "chapter": "ch21",
+  "questions": [
+    {
+      "id": "ch21-q01",
+      "type": "mcq",
+      "prompt": "A hospital's patient records are encrypted and accurate, but a ransomware attack has made them completely inaccessible during an emergency. Which property of the CIA triad has been violated?",
+      "choices": [
+        "Confidentiality",
+        "Integrity",
+        "Availability",
+        "All three equally"
+      ],
+      "answer": 2,
+      "explanation": "Availability has been violated — authorized users (the doctors) cannot access the records when they need them. Confidentiality and integrity are not affected here; the data is still encrypted and unmodified, just unreachable."
+    },
+    {
+      "id": "ch21-q02",
+      "type": "mcq",
+      "prompt": "An attacker intercepts a wire transfer and changes the destination bank account number before the message reaches the bank. Which CIA property is most directly attacked?",
+      "choices": [
+        "Confidentiality",
+        "Integrity",
+        "Availability",
+        "Authentication"
+      ],
+      "answer": 1,
+      "explanation": "Integrity is violated because data in transit was modified without authorization. The attacker did not simply read the data (confidentiality) or block access (availability) — they changed the content of the message."
+    },
+    {
+      "id": "ch21-q03",
+      "type": "mcq",
+      "prompt": "Which of the following best describes the difference between a vulnerability and a risk?",
+      "choices": [
+        "A vulnerability is a potential attacker; a risk is the weakness they target.",
+        "A vulnerability is a weakness in a system; a risk is the potential for harm that combines that weakness with a threat and its impact.",
+        "A vulnerability is always technical; a risk is always human.",
+        "They mean the same thing in modern security usage."
+      ],
+      "answer": 1,
+      "explanation": "A vulnerability is a weakness that lives in your system. A risk is the broader concept that combines a threat, a vulnerability, and the potential impact into a measure of how much you should worry. They are distinct concepts."
+    },
+    {
+      "id": "ch21-q04",
+      "type": "mcq",
+      "prompt": "A company decides that storing customer credit card numbers is simply too risky, so they outsource all payment processing to a PCI-certified third party and never store card numbers themselves. Which risk response strategy is this?",
+      "choices": [
+        "Risk mitigation",
+        "Risk acceptance",
+        "Risk transfer",
+        "Risk avoidance"
+      ],
+      "answer": 3,
+      "explanation": "By stopping the activity that creates the risk (storing card numbers), the company is avoiding the risk. Risk transfer would mean buying insurance or making someone else responsible for the loss. Risk mitigation would mean keeping the numbers but adding controls to reduce likelihood or impact."
+    },
+    {
+      "id": "ch21-q05",
+      "type": "mcq",
+      "prompt": "In the STRIDE threat model, 'Elevation of Privilege' refers to what kind of attack?",
+      "choices": [
+        "An attacker reading data they are not authorized to see",
+        "An attacker pretending to be a different user",
+        "An attacker gaining capabilities beyond what they are supposed to have",
+        "An attacker making a system unavailable"
+      ],
+      "answer": 2,
+      "explanation": "Elevation of Privilege means acquiring permissions or capabilities beyond what was granted — for example, a regular user gaining administrator access. Reading unauthorized data is Information Disclosure. Pretending to be someone else is Spoofing. Making a system unavailable is Denial of Service."
+    },
+    {
+      "id": "ch21-q06",
+      "type": "short",
+      "prompt": "Explain in your own words why the CIA triad properties sometimes pull against each other, and give a specific example of two properties in tension.",
+      "answer": "The three properties represent different constraints that can conflict when you try to maximize all of them simultaneously. For example, extremely strict confidentiality controls (such as requiring multiple approvals before anyone can view data) can make the data slow or difficult to access, harming availability. Alternatively, making data highly available by storing it in many locations and caching it aggressively creates more copies in more places, increasing the attack surface for confidentiality failures.",
+      "explanation": "A good answer names a specific pair of properties, explains the direction of the tension, and gives a concrete example. The key insight is that security involves deliberate tradeoffs based on what matters most for a given system."
+    },
+    {
+      "id": "ch21-q07",
+      "type": "short",
+      "prompt": "What is the problem with implicit trust in network systems, and how does zero trust attempt to address it?",
+      "answer": "Implicit trust means a system automatically trusts another party without the user or administrator consciously deciding to — for example, trusting any DHCP server on the local network, or trusting any device that is inside the corporate perimeter. Attackers exploit implicit trust by inserting themselves into a trust chain: spoofing a trusted server, getting a device inside the perimeter, or compromising a trusted third party. Zero trust addresses this by removing location-based trust entirely. Every access request must be verified individually based on the requester's identity, device health, and the sensitivity of what is being accessed — no matter where the request comes from.",
+      "explanation": "Strong answers connect the concept of implicit trust to specific attack scenarios (like a rogue DHCP server or a lateral movement attack) and explain that zero trust moves verification from the network boundary to the individual request level."
+    },
+    {
+      "id": "ch21-q08",
+      "type": "mcq",
+      "prompt": "You discover that your company's login page has a flaw that allows an attacker to bypass authentication by adding a special character to a username. No attacker has yet discovered or exploited this flaw. How should this situation be described?",
+      "choices": [
+        "There is a threat but no vulnerability, because no attack has occurred.",
+        "There is a vulnerability but the risk depends on whether any threat actor finds and exploits it.",
+        "There is a high risk because any vulnerability is automatically high risk.",
+        "There is no risk because no damage has been done yet."
+      ],
+      "answer": 1,
+      "explanation": "A vulnerability exists in the system regardless of whether anyone has exploited it. Risk depends on the combination of the vulnerability, a realistic threat (an attacker who finds and exploits it), and the potential impact. Risk can be low if the vulnerability is obscure and unlikely to be found, but it is not zero. Waiting for an attack before acknowledging the vulnerability is a dangerous misunderstanding."
+    },
+    {
+      "id": "ch21-q09",
+      "type": "short",
+      "prompt": "Walk through the four questions of a basic threat model for a personal Gmail account. What are you protecting, what could go wrong, what would you do about it, and how would you know if you did a good enough job?",
+      "answer": "What are you protecting: your emails, their content (confidentiality), your identity (so nobody can send email as you, an integrity and reputation concern), and your ability to access email when needed (availability). What could go wrong: your password could be stolen by phishing or a data breach; someone could guess your password if it is weak; an attacker could access your account from a stolen device; a service outage could make email unavailable. What would you do: use a strong, unique password and a password manager; enable multi-factor authentication (MFA); review active sessions and revoke unfamiliar ones; keep recovery options current. Did you do enough: periodically check for alerts about suspicious sign-ins, review what apps have access to your account, and update your security review if your threat situation changes.",
+      "explanation": "Good answers follow the four-question structure systematically. The key is that threat modeling does not require a professional — it requires structured thinking about what matters, what could go wrong, and what you can do about it."
+    },
+    {
+      "id": "ch21-q10",
+      "type": "lab",
+      "prompt": "On your own computer, open the security settings of an account you personally own (your Google account, Apple ID, or a social media account). Find the list of active sessions or connected devices. Look for anything that does not belong. Then find the list of third-party apps that have been granted access to the account. Note how many apps have access and what permissions each has. You do not need to do anything — just observe and reflect on what implicit trust has been extended on your behalf.",
+      "answer": "You should see a list of devices and a list of apps. Many people find apps they forgot they granted access years ago. Some may have broad permissions like 'read all email.' A critical observer will note that each of these represents an implicit trust grant — a path through which your account could be accessed that is not your main login.",
+      "explanation": "This lab teaches that trust is not a one-time decision. Forgotten app permissions are a real-world vulnerability. Reviewing access is a simple administrative control (taking the risk mitigation approach) that most people never perform. This exercise makes implicit trust visible in a safe, personal, legal context."
+    },
+    {
+      "id": "ch21-q11",
+      "type": "mcq",
+      "prompt": "Which of the following is an example of an administrative control?",
+      "choices": [
+        "A firewall rule blocking inbound connections on port 22",
+        "A locked server room door",
+        "A company policy requiring employees to complete annual security awareness training",
+        "Full-disk encryption on a laptop"
+      ],
+      "answer": 2,
+      "explanation": "Administrative controls are policies, procedures, and training — things that shape human behavior. Firewall rules and full-disk encryption are technical controls (implemented in software or hardware). A locked door is a physical control. Security awareness training is a classic administrative control."
+    },
+    {
+      "id": "ch21-q12",
+      "type": "mcq",
+      "prompt": "The security principle that says 'trust should be granted in proportion to what has been verified, rather than assumed based on location or prior membership' is most closely associated with which concept?",
+      "choices": [
+        "Defense in depth",
+        "Zero trust",
+        "The CIA triad",
+        "Risk avoidance"
+      ],
+      "answer": 1,
+      "explanation": "Zero trust is specifically about removing location-based implicit trust and replacing it with verified, proportional, per-request trust decisions. Defense in depth (Chapter 44) is about layering multiple controls. The CIA triad describes security goals. Risk avoidance is one of the four risk responses."
+    }
+  ]
+}

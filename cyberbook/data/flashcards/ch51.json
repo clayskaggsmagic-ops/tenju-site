@@ -1,0 +1,101 @@
+{
+  "chapter": "ch51",
+  "cards": [
+    {
+      "id": "ch51-c01",
+      "front": "What does a VPN actually protect you from?",
+      "back": "A VPN protects traffic between your device and the VPN server from your ISP and local network observers. It shifts your apparent IP address to the server's. It does NOT make you anonymous or protect you from the VPN provider itself.",
+      "tags": ["vpn", "privacy"]
+    },
+    {
+      "id": "ch51-c02",
+      "front": "What is tunneling in the context of VPNs?",
+      "back": "Tunneling wraps your original network packet inside another packet addressed to the VPN server. That outer packet is encrypted. The VPN server unwraps and decrypts it, then forwards the inner packet to its real destination.",
+      "tags": ["vpn", "tunneling", "networking"]
+    },
+    {
+      "id": "ch51-c03",
+      "front": "Name two modern VPN protocols and one key advantage of WireGuard over OpenVPN.",
+      "back": "OpenVPN and WireGuard are two widely used protocols. WireGuard's key advantage is its small, auditable codebase — less code means fewer places for security bugs to hide.",
+      "tags": ["vpn", "protocols"]
+    },
+    {
+      "id": "ch51-c04",
+      "front": "What is onion routing?",
+      "back": "Onion routing encrypts a message in multiple layers and routes it through a chain of relays. Each relay strips one layer to learn only the next hop — no single relay knows both the sender's identity and the destination.",
+      "tags": ["tor", "anonymity"]
+    },
+    {
+      "id": "ch51-c05",
+      "front": "What are the three types of relay in a Tor circuit?",
+      "back": "Guard relay (entry node), middle relay, and exit relay. The guard knows your IP but not your destination. The exit knows your destination but not your IP. The middle knows neither.",
+      "tags": ["tor", "circuit"]
+    },
+    {
+      "id": "ch51-c06",
+      "front": "Why can an exit relay be a risk when using Tor?",
+      "back": "The exit relay decrypts the final layer and sends traffic to the destination in plaintext (if the site doesn't use HTTPS). The exit relay cannot see your real IP, but it can see unencrypted traffic — so always use HTTPS inside Tor.",
+      "tags": ["tor", "exit-relay", "risk"]
+    },
+    {
+      "id": "ch51-c07",
+      "front": "What is a traffic correlation attack against Tor?",
+      "back": "If an adversary can observe both the link between you and your guard relay AND the link between the exit relay and the destination, they may be able to statistically de-anonymize you by correlating traffic timing and volume — without breaking any encryption.",
+      "tags": ["tor", "attacks", "anonymity"]
+    },
+    {
+      "id": "ch51-c08",
+      "front": "What is an onion service (hidden service)?",
+      "back": "A server that only exists inside the Tor network with no public IP address. It is accessible via a dot-onion address. Both the server's location and the user's identity are hidden. Legitimate uses include SecureDrop and .onion versions of news sites.",
+      "tags": ["tor", "onion-services"]
+    },
+    {
+      "id": "ch51-c09",
+      "front": "What problem does end-to-end encryption (E2EE) solve that a VPN does not?",
+      "back": "E2EE ensures only the sender and recipient can read message content — the service provider and any intermediary server only see ciphertext. A VPN only protects traffic between you and the VPN server; the provider can still read your traffic.",
+      "tags": ["signal", "e2ee", "encryption"]
+    },
+    {
+      "id": "ch51-c10",
+      "front": "What is the Double Ratchet Algorithm?",
+      "back": "Signal's message encryption mechanism that generates fresh session keys for every message. It provides forward secrecy (past messages stay safe if a key is compromised) and break-in recovery (future messages become safe again after a compromise ends).",
+      "tags": ["signal", "double-ratchet", "cryptography"]
+    },
+    {
+      "id": "ch51-c11",
+      "front": "What is forward secrecy, and why does it matter?",
+      "back": "Forward secrecy means that compromising a long-term key does not allow decryption of past sessions. It matters because it limits the damage from key compromise — an adversary who records traffic today cannot decrypt it later, even if they steal keys in the future.",
+      "tags": ["cryptography", "forward-secrecy"]
+    },
+    {
+      "id": "ch51-c12",
+      "front": "What is Signal's 'sealed sender' feature?",
+      "back": "Sealed sender encrypts the sender's identity inside the message so that Signal's delivery servers do not learn who sent a message to whom. This reduces even metadata leakage at the server level.",
+      "tags": ["signal", "sealed-sender", "metadata"]
+    },
+    {
+      "id": "ch51-c13",
+      "front": "What does Signal NOT protect you from?",
+      "back": "Signal does not make you anonymous — your phone number is tied to registration. It does not protect you if your device is seized and unlocked, or if malware is installed on your device. It does not hide the fact that you communicate.",
+      "tags": ["signal", "limitations"]
+    },
+    {
+      "id": "ch51-c14",
+      "front": "What is a threat model, and why is it essential before choosing a privacy tool?",
+      "back": "A threat model describes your adversary, their capabilities, and what you're protecting. It's essential because different tools address different threats — a VPN protects against your ISP, but Tor is needed for anonymity, and Signal is needed to protect message content.",
+      "tags": ["threat-model", "privacy"]
+    },
+    {
+      "id": "ch51-c15",
+      "front": "What is operational security (OpSec)?",
+      "back": "OpSec is the discipline of preventing sensitive information from leaking through behavioral patterns and habits — not just technical controls. For example, a journalist using Signal but always meeting sources at the same café has poor OpSec.",
+      "tags": ["opsec", "privacy"]
+    },
+    {
+      "id": "ch51-c16",
+      "front": "What is the key difference between a corporate VPN and a commercial consumer VPN?",
+      "back": "A corporate VPN connects remote employees to an internal network for access control. A commercial VPN is sold to consumers to hide their browsing from their ISP and shift their apparent IP address — completely different goals and trust models.",
+      "tags": ["vpn", "corporate", "consumer"]
+    }
+  ]
+}

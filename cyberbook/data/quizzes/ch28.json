@@ -1,0 +1,157 @@
+{
+  "chapter": "ch28",
+  "questions": [
+    {
+      "id": "ch28-q01",
+      "type": "mcq",
+      "prompt": "Which of the following best describes a design-level security flaw?",
+      "choices": [
+        "A typo in source code that causes a crash",
+        "A vulnerability in a third-party library",
+        "An architectural or logic error present before any code is written",
+        "A missing patch on a production server"
+      ],
+      "answer": 2,
+      "explanation": "Design flaws exist at the requirements and architecture stage — for example, a password reset flow that enables account takeover because the design never considered an adversarial user. They are distinct from coding errors (which appear during implementation) and from patch-management failures."
+    },
+    {
+      "id": "ch28-q02",
+      "type": "mcq",
+      "prompt": "CVE-2021-44228 was assigned to a critical vulnerability in which widely used library?",
+      "choices": [
+        "OpenSSL",
+        "Log4j",
+        "libpng",
+        "zlib"
+      ],
+      "answer": 1,
+      "explanation": "CVE-2021-44228 is the identifier for the Log4Shell vulnerability in the Java logging library Log4j. It allowed remote code execution by attackers who could control data that was logged, and affected thousands of applications worldwide because Log4j was so deeply embedded in dependency graphs."
+    },
+    {
+      "id": "ch28-q03",
+      "type": "mcq",
+      "prompt": "A CVSS score of 9.8 out of 10 tells a defender that the vulnerability:",
+      "choices": [
+        "Only affects confidentiality, not availability",
+        "Requires physical access to the machine to exploit",
+        "Is of very high inherent severity and should be prioritized for patching",
+        "Has already been patched by the vendor"
+      ],
+      "answer": 2,
+      "explanation": "CVSS scores measure inherent severity on a scale from zero to ten. A score of 9.8 is near the maximum, indicating the vulnerability is very easy to exploit, likely exploitable remotely without credentials, and has severe impact. CVSS does not indicate patch availability or limit the type of impact."
+    },
+    {
+      "id": "ch28-q04",
+      "type": "mcq",
+      "prompt": "What distinguishes a CWE from a CVE?",
+      "choices": [
+        "CWEs describe categories of weakness patterns; CVEs identify specific instances in specific products",
+        "CVEs are assigned by vendors; CWEs are assigned by researchers",
+        "CWEs are only used for web vulnerabilities; CVEs cover all vulnerability types",
+        "A CWE score is always higher than the corresponding CVE score"
+      ],
+      "answer": 0,
+      "explanation": "CWE (Common Weakness Enumeration) is a taxonomy of recurring weakness patterns like 'improper input validation.' CVE (Common Vulnerabilities and Exposures) names specific vulnerability instances in specific products. Many CVEs can share the same underlying CWE category."
+    },
+    {
+      "id": "ch28-q05",
+      "type": "short",
+      "prompt": "Explain in your own words what a TOCTOU race condition is and give a simple example of how it could be exploited.",
+      "answer": "A TOCTOU (Time-Of-Check-To-Time-Of-Use) race condition occurs when a program checks whether something is safe between the check and the subsequent action, an attacker changes the thing that was checked. A simple example: a program checks that a file belongs to the current user, then reads it. If an attacker can swap the file for a symbolic link to a sensitive file in the tiny window between the check and the read, the program reads the sensitive file as if it had passed the ownership check.",
+      "explanation": "A strong answer names both parts: the check, the action, and the window of opportunity between them. It also explains that the program ends up acting on a different reality than the one it verified, and gives a concrete example (the file-replacement scenario or similar)."
+    },
+    {
+      "id": "ch28-q06",
+      "type": "mcq",
+      "prompt": "The SolarWinds attack of 2020 is considered a supply-chain attack because:",
+      "choices": [
+        "Attackers exploited a zero-day vulnerability in SolarWinds customers' firewalls",
+        "Attackers inserted malicious code into SolarWinds' own build system, which then distributed it in signed software updates",
+        "Attackers stole SolarWinds source code and published it publicly",
+        "Attackers used phishing emails to compromise individual SolarWinds employees' workstations"
+      ],
+      "answer": 1,
+      "explanation": "The defining characteristic of a supply-chain attack is that the attacker compromises a trusted supplier or build process, not the final target directly. In SolarWinds, the malicious code was inserted into the build pipeline and shipped as a legitimate, signed software update — meaning victims had no reason to distrust the file they received."
+    },
+    {
+      "id": "ch28-q07",
+      "type": "short",
+      "prompt": "Why is security misconfiguration considered a vulnerability even though it involves no programming errors?",
+      "answer": "Security misconfiguration refers to deploying correct, well-written software with insecure settings — default credentials left unchanged, unnecessary services enabled, debug output left on in production, or overly permissive access controls. The underlying software code is fine; the risk arises entirely from how it is deployed and configured. Attackers routinely scan for and exploit misconfigurations because they are common, easy to find automatically, and often grant significant access.",
+      "explanation": "A complete answer explains that the software itself is not broken, that the problem is in deployment decisions, and gives at least one concrete example of a misconfiguration. It should also note that attackers actively target this class of issue."
+    },
+    {
+      "id": "ch28-q08",
+      "type": "mcq",
+      "prompt": "What does 'shift left' mean in secure software development?",
+      "choices": [
+        "Moving production servers to data centers on the western side of the country",
+        "Incorporating security practices earlier in the development lifecycle, at design and coding time",
+        "Shifting responsibility for security from developers to the security team",
+        "Prioritizing left-to-right reading of code during security review"
+      ],
+      "answer": 1,
+      "explanation": "Shift left is a metaphor: if you draw the software development timeline as a line from left (requirements) to right (production), shift left means moving security activities toward the left — into design and coding — rather than treating security as a finishing step before release. Catching flaws earlier is far cheaper and more effective."
+    },
+    {
+      "id": "ch28-q09",
+      "type": "mcq",
+      "prompt": "Which of the following is an example of a typosquatting attack on a software package repository?",
+      "choices": [
+        "Publishing a package called 'reqeusts' on a public repository to mimic the popular 'requests' library",
+        "Stealing the private key used to sign the 'requests' package",
+        "Filing a false vulnerability report against the 'requests' library",
+        "Flooding the package repository's servers with traffic to make downloads slow"
+      ],
+      "answer": 0,
+      "explanation": "Typosquatting exploits the fact that developers sometimes mistype package names. By publishing 'reqeusts' (with transposed letters), an attacker bets that a percentage of developers making that typo will accidentally install the malicious package instead of the legitimate one."
+    },
+    {
+      "id": "ch28-q10",
+      "type": "short",
+      "prompt": "An organization discovers it has been running an unpatched web server for two years. The server's operating system reached end-of-life eighteen months ago. Describe the specific security risk this situation creates.",
+      "answer": "End-of-life software no longer receives security patches. Any vulnerabilities discovered in that OS after the end-of-life date will never be fixed by the vendor. Attackers actively catalog and exploit known unpatched vulnerabilities in widely deployed end-of-life systems because the attack is reliable — the vulnerability will not disappear. Two years of unpatched vulnerabilities likely means multiple publicly known, exploitable flaws exist in the running system with no remediation path other than upgrading or replacing the software.",
+      "explanation": "A strong answer explains both sides: why the risk is elevated (no patches available, vulnerabilities accumulate) and the attacker's perspective (unpatched systems are reliable targets). Bonus if it mentions that the attack tooling for known CVEs is often publicly available."
+    },
+    {
+      "id": "ch28-q11",
+      "type": "lab",
+      "prompt": "Hands-on: Using your own machine (not any production or shared system), find out what version of any three pieces of software you have installed — for example, your web browser, your operating system, and a programming language runtime like Python or Node.js. Then look up each one on the NIST National Vulnerability Database (nvd.nist.gov) to see if any CVEs are currently listed against that version. Note the CVSS score of any vulnerabilities you find.",
+      "answer": "You should be able to find version information for all three. On the NVD you should find the CVE search tool; entering the software name and version should show any known CVEs. If your software is current, you may find no open CVEs — or only informational ones. If it is outdated, you may find high-severity vulnerabilities.",
+      "explanation": "This exercise teaches the practical workflow of vulnerability research: finding software versions, looking them up in a public database, and reading CVE entries including CVSS scores. It builds the muscle memory for patch management and vulnerability triage. Always do this on your own equipment."
+    },
+    {
+      "id": "ch28-q12",
+      "type": "mcq",
+      "prompt": "Why does error handling code often contain security vulnerabilities, even when the main program logic is secure?",
+      "choices": [
+        "Error handling code runs with higher privileges than normal code",
+        "Errors can only be triggered by administrators, making them low risk",
+        "Error handlers are written hastily, tested rarely, and can leave programs in undefined states or leak sensitive information",
+        "Error handling is not part of the compiled binary and therefore cannot be exploited"
+      ],
+      "answer": 2,
+      "explanation": "Developers naturally focus testing and attention on the normal execution path. Error handling code is written quickly, often as an afterthought, and receives little testing. When errors occur, programs can enter undefined states, and poorly written error handlers may reveal internal details (stack traces, file paths, database schemas) or skip security checks that the normal path would have enforced."
+    },
+    {
+      "id": "ch28-q13",
+      "type": "short",
+      "prompt": "What is an SBOM and why has it become an important tool for defenders managing large software systems?",
+      "answer": "An SBOM — Software Bill of Materials — is a formal, machine-readable inventory listing every software component in a product: the name, version, and origin of every library and dependency. When a new CVE is disclosed, an organization with SBOMs for all its products can instantly query them to find out which systems include the vulnerable component, enabling fast, targeted patching rather than a slow manual audit.",
+      "explanation": "The key insight is speed: without an SBOM, determining whether you are affected by a newly disclosed vulnerability requires time-consuming manual investigation across all your systems. With an SBOM, it becomes a database query. This is especially valuable for supply-chain vulnerabilities that affect deeply nested dependencies."
+    },
+    {
+      "id": "ch28-q14",
+      "type": "mcq",
+      "prompt": "Which principle best describes the security benefit of ensuring each software component has access only to the minimum data and privileges it needs to function?",
+      "choices": [
+        "Confidentiality",
+        "Principle of least privilege",
+        "Non-repudiation",
+        "Perfect forward secrecy"
+      ],
+      "answer": 1,
+      "explanation": "The principle of least privilege states that every component, process, or user should have only the minimum access required to perform its function. When applied to software components, it limits the 'blast radius' of any single vulnerability — an attacker who exploits a flaw in a low-privilege component gains limited access rather than full system control. We covered this principle in Chapter 25 and Chapter 27."
+    }
+  ]
+}

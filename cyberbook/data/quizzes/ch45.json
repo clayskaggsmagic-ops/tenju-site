@@ -1,0 +1,137 @@
+{
+  "chapter": "ch45",
+  "questions": [
+    {
+      "id": "ch45-q01",
+      "type": "mcq",
+      "prompt": "A stateful firewall's primary advantage over a stateless packet filter is that it:",
+      "choices": [
+        "Inspects the actual contents of packet payloads",
+        "Tracks connection state so it can distinguish invited return traffic from unsolicited packets",
+        "Can identify the specific application generating traffic, not just the port",
+        "Blocks all traffic by default without any configuration"
+      ],
+      "answer": 1,
+      "explanation": "Stateful firewalls track ongoing connections and allow return traffic only for conversations the internal side initiated. Stateless filters cannot make this distinction. Payload inspection is deep packet inspection (a step beyond stateful). Application identification is an NGFW feature."
+    },
+    {
+      "id": "ch45-q02",
+      "type": "mcq",
+      "prompt": "Which type of intrusion detection can, in theory, catch a brand-new attack that has never been seen before?",
+      "choices": [
+        "Signature-based detection",
+        "Anomaly-based detection",
+        "Port-based filtering",
+        "Stateless packet inspection"
+      ],
+      "answer": 1,
+      "explanation": "Anomaly-based detection watches for deviations from normal behavior. Since a new attack causes unusual activity, it can trigger anomaly alerts even without a matching signature. Signature-based detection requires a known pattern for the attack. Port filtering and stateless inspection don't analyze behavior."
+    },
+    {
+      "id": "ch45-q03",
+      "type": "mcq",
+      "prompt": "You are configuring a firewall for a DMZ web server. Which of the following rule sets best reflects the principle of implicit deny?",
+      "choices": [
+        "Allow everything; block only traffic on known-bad ports",
+        "Allow HTTP (port 80) and HTTPS (port 443) inbound; block everything else",
+        "Allow all inbound traffic; let the web server application decide what to accept",
+        "Block all traffic and add no allow rules"
+      ],
+      "answer": 1,
+      "explanation": "Implicit deny means traffic is blocked unless explicitly allowed. Allowing only ports 80 and 443 with an implicit block on everything else implements this correctly. 'Allow everything except bad ports' is the dangerous inverse. Letting the application decide bypasses the firewall entirely. Blocking everything with no allows breaks the service."
+    },
+    {
+      "id": "ch45-q04",
+      "type": "mcq",
+      "prompt": "What is the primary security benefit of placing public-facing web servers in a DMZ rather than directly on the internal network?",
+      "choices": [
+        "It makes the web servers faster because they are closer to the internet",
+        "It encrypts all traffic between users and the web server automatically",
+        "It isolates the publicly accessible servers so a compromise does not grant direct access to the internal network",
+        "It eliminates the need for the web servers to be patched regularly"
+      ],
+      "answer": 2,
+      "explanation": "The DMZ's security value is isolation: compromising a DMZ server does not automatically compromise internal systems, because a firewall sits between them with restrictive rules. The DMZ does not inherently affect speed, provide encryption, or eliminate the need for patching."
+    },
+    {
+      "id": "ch45-q05",
+      "type": "short",
+      "prompt": "Explain in your own words how egress filtering helps defend against command-and-control attacks, even when the malware is already running inside the network.",
+      "answer": "Malware needs to communicate with its command server to receive instructions and send back stolen data. Even if malware is running inside the network, egress filtering that only allows outbound traffic to known-good destinations, or that blocks traffic on unusual ports and protocols, can prevent the malware from reaching its command server. Without that communication channel, the attacker loses control of the malware. DNS filtering can also break C2 by blocking DNS queries to domains used by known malware families.",
+      "explanation": "A good answer explains that malware already inside still needs outbound access to function, describes the mechanism of blocking unusual outbound destinations or ports, and ideally mentions DNS filtering as a specific technique."
+    },
+    {
+      "id": "ch45-q06",
+      "type": "mcq",
+      "prompt": "An IPS differs from an IDS primarily in that an IPS:",
+      "choices": [
+        "Runs on the host rather than monitoring network traffic",
+        "Can only detect known attacks using signatures",
+        "Can actively block traffic when it detects an attack, rather than just alerting",
+        "Does not require a connection to the main network traffic path"
+      ],
+      "answer": 2,
+      "explanation": "IPS = IDS + action. Both detect attacks; the IPS also blocks. IDS sits passively monitoring a copy of traffic; IPS sits inline in the traffic path so it can drop packets. Both can run at the network level. Both can use signatures or anomaly detection."
+    },
+    {
+      "id": "ch45-q07",
+      "type": "short",
+      "prompt": "You work at a company where the IDS generates hundreds of alerts per day but very few turn out to be actual attacks. What is this problem called, and what detection approach is likely causing it? What steps could help?",
+      "answer": "This is called alert fatigue caused by a high false positive rate. Anomaly-based detection is the most likely culprit, since it flags any deviation from baseline and legitimate business activity (new software, new employees, unusual but benign traffic patterns) frequently triggers alerts. Steps to help include: tuning the anomaly baselines more carefully; adding signature-based detection for known attacks (which has fewer false positives); prioritizing alerts by severity; and using machine learning or SIEM correlation rules to identify which alerts cluster into real incidents versus noise.",
+      "explanation": "A good answer names alert fatigue, identifies anomaly detection as the likely cause, and suggests at least two practical remediation steps. Bonus credit for mentioning SIEM (to be covered in Chapter 47)."
+    },
+    {
+      "id": "ch45-q08",
+      "type": "mcq",
+      "prompt": "Which network defense tool is specifically designed to detect and block web application attacks like SQL injection and cross-site scripting?",
+      "choices": [
+        "A VLAN",
+        "A stateful firewall",
+        "A web application firewall (WAF)",
+        "An IDS with anomaly detection"
+      ],
+      "answer": 2,
+      "explanation": "A WAF applies rules specifically for web-layer attacks, parsing HTTP/HTTPS traffic and looking for patterns like SQL keywords in input fields or script injection in URLs. A stateful firewall cannot inspect application-layer content this precisely. VLANs are network segmentation, not attack detection. Anomaly-based IDS lacks the web-specific attack grammar to catch precise injection patterns."
+    },
+    {
+      "id": "ch45-q09",
+      "type": "lab",
+      "prompt": "On your own computer, open a command prompt or terminal and run: 'netstat -an' (on Windows or Linux) or 'ss -tuln' (on Linux). Look at the list of ports your computer is listening on. For each open port you find, try to identify what service is using it. Are any of them unexpected or unnecessary? This is a basic audit of your own attack surface. (This command only reads your local network state — it does not connect to anything external.)",
+      "answer": "You should see a list of local ports in LISTENING state. Common ports include 22 (SSH on Linux), 80/443 (web server if running), 3306 (MySQL if installed), 5432 (PostgreSQL if installed). Any port in LISTENING state is a potential attack surface. Unexpected listening ports — services you did not knowingly install — are worth investigating. Disabling or removing unnecessary services reduces the attack surface directly.",
+      "explanation": "This lab builds the habit of auditing open ports, connects the abstract concept of 'attack surface' to something visible on a real machine, and introduces the idea that every listening service is a potential entry point that must be justified."
+    },
+    {
+      "id": "ch45-q10",
+      "type": "mcq",
+      "prompt": "VLANs provide network segmentation at which layer of the network model?",
+      "choices": [
+        "The network (IP) layer",
+        "The transport (TCP/UDP) layer",
+        "The link (switch/MAC address) layer",
+        "The application layer"
+      ],
+      "answer": 2,
+      "explanation": "VLANs are a link-layer technology implemented in switches. They create logical separations within a switched network based on switch port membership, not IP addresses. Traffic between VLANs requires routing at the network layer, which is where firewall rules are applied."
+    },
+    {
+      "id": "ch45-q11",
+      "type": "short",
+      "prompt": "Describe two limitations of network-based defenses (firewalls and IDS/IPS) that make endpoint security (Chapter 46) also necessary.",
+      "answer": "First, network defenses cannot inspect encrypted traffic without SSL inspection, and even with SSL inspection, attackers can hide attack traffic inside legitimate encrypted channels to legitimate services. Second, threats that bypass the network entirely — physical attacks (USB malware, Chapter 41), insider threats using legitimate credentials, or software supply-chain compromises — are invisible to network controls. The host itself must be monitored and hardened because not every attack arrives over the network.",
+      "explanation": "A good answer gives two distinct, concrete limitations rather than variations on the same idea. Encryption evasion and non-network delivery vectors are the strongest answers."
+    },
+    {
+      "id": "ch45-q12",
+      "type": "mcq",
+      "prompt": "What is the primary security risk addressed by ingress filtering at a network perimeter firewall?",
+      "choices": [
+        "Blocking employees from accessing inappropriate websites",
+        "Preventing IP address spoofing, where attackers forge internal source addresses on external packets",
+        "Detecting malware that has already infected internal hosts",
+        "Limiting the bandwidth available to external users"
+      ],
+      "answer": 1,
+      "explanation": "Ingress filtering drops inbound packets claiming to come from internal IP addresses — a red flag, since legitimate external traffic cannot originate from internal addresses. This directly counters IP spoofing attacks. Content filtering for websites is a separate function, malware detection is an IPS function, and bandwidth limiting is QoS management."
+    }
+  ]
+}

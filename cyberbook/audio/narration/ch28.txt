@@ -1,0 +1,187 @@
+Chapter 28. How Software Gets Built and Where Bugs Are Born.
+
+Software is not magic — it is a series of human decisions encoded in text and translated into machine instructions. Every decision is a chance to get something wrong, and wrong decisions in code can become the openings attackers walk through. This chapter traces the full journey from a developer typing source code to a program running in memory, and points a spotlight on each stage where mistakes happen: design flaws, coding errors, dependency problems, build-chain weaknesses, and the slow decay of code that was once correct but is no longer maintained. By the end you will understand that vulnerabilities are not mysterious accidents; they are the predictable consequences of building complex systems in a world of limited time, imperfect specifications, and human fallibility — and that understanding their origins is the first step toward preventing and defending against them.
+
+The Illusion of the Finished Program.
+
+When you double-click an application on your computer, something remarkable happens in a fraction of a second: the operating system loads a file containing millions of precise binary instructions, hands it to the CPU, and your screen comes alive. The program appears, fully formed, ready to do your bidding. From the outside, software looks like a finished artifact — solid, complete, authoritative.
+
+From the inside, it is anything but.
+
+Every program you have ever run began as a long conversation between human beings trying to agree on what they wanted, followed by thousands of human beings making thousands of individual decisions about how to implement it, followed by other human beings checking those decisions imperfectly, followed by machines translating the decisions into instructions, followed by yet more decisions about how to combine those instructions with millions of other people's instructions from external libraries. That whole messy, extended, deeply human process is the real story of software. And because security vulnerabilities are almost always caused by mistakes — by a decision that seemed reasonable at the time but turned out to be wrong — understanding how software gets built is inseparable from understanding where bugs are born.
+
+This chapter is the bridge from the abstract principles of security (which we explored in Part III) to the concrete, mechanistic realities of how those principles get violated. We will not look at any specific exploit today; we will do something more foundational. We will walk the entire lifecycle of a piece of software and pause at every stage to ask: what can go wrong here, and why?
+
+Stage One: Requirements and Design — The Bugs That Live Before Code Exists.
+
+A security bug does not have to be written into code to exist. Some of the most dangerous flaws in software history were not coding mistakes at all. They were design decisions that were wrong from the very beginning.
+
+A requirement is a statement of what a system should do. "Users must be able to log in with an email address and a password." "The payment system must process up to ten thousand transactions per second." "Administrators can see all user data." Requirements come from product managers, customers, regulations, engineers, and executives — a cacophony of voices, often with competing priorities. Security rarely wins those arguments early, because security is invisible when it is working. Speed, features, and user experience are visible. Security is the absence of something bad happening, and humans are poor at valuing absences.
+
+The result is what security practitioners call a threat model gap: the people writing the requirements never asked the question "what happens if someone deliberately tries to misuse this?" They asked "what does a normal user need?" but not "what does an adversarial user want, and how might they get it?" We covered threat modeling as a concept in Chapter 21 and Chapter 27; here we see its absence in practice.
+
+Consider a classic design flaw. A system is designed so that password reset emails are sent to the email address in the user's profile. Makes sense, right? Except: what happens if an attacker can change the email address in the profile without knowing the current password? Then they can hijack any account just by changing the recovery address and clicking "forgot password." The logic of each individual piece was internally consistent. The flaw emerged only when you considered how an adversary would combine them. No amount of careful coding can fix a flawed design — you would have to go back and redesign.
+
+Design flaws tend to be the most expensive vulnerabilities to fix precisely because they sit at the foundation. Patching a coding error might be one line of change. Fixing a design flaw might require tearing out entire features and rebuilding them. This is why security practitioners preach "shift left" — the industry metaphor for moving security thinking earlier in the timeline, toward design and requirements, rather than bolting it on at the end.
+
+Stage Two: Source Code — Where Most Vulnerabilities Are Written.
+
+Source code is the human-readable text that programmers write. It might be in C, C++, Python, Java, JavaScript, Go, Rust, or dozens of other languages. Each language has its own rules, its own idioms, and its own characteristic failure modes.
+
+A programmer writing source code is translating a specification into instructions that a computer can eventually execute. That translation requires dozens of micro-decisions per line: how to represent data, how to validate input, how to handle errors, how to manage memory, how to communicate with other parts of the system. Most of these decisions are made under time pressure, with incomplete information, against a backdrop of competing priorities, and by human beings who are fallible.
+
+Here is the uncomfortable truth that the security field has internalized over decades: given a sufficiently complex codebase and a sufficiently long timeline, bugs are not the exception. They are the statistical expectation. Various studies have estimated defect rates in professionally written software at somewhere between one and twenty-five bugs per thousand lines of code. Modern applications routinely have millions of lines of code. Even at the optimistic end of that range, the math produces sobering numbers.
+
+Not every bug is a security vulnerability. Most bugs make programs crash or produce wrong answers in ways that are annoying but not exploitable. A security vulnerability is a specific kind of bug: one that can be triggered by an adversary to make the program do something it was not supposed to do, in a way that benefits the attacker. The attacker's creativity — their ability to observe a bug and imagine what an input would have to look like to weaponize it — is what turns a defect into an exploit.
+
+Input Validation: The First Commandment of Secure Coding.
+
+The most common root cause of security vulnerabilities is simple: a program received data it was not prepared for, and something bad happened. This is input validation failure.
+
+Every program interacts with the outside world through inputs: text that a user types, files that are uploaded, data received over the network, values passed from another program. All of that data is, at some level, untrusted. A user might type a name that is a hundred thousand characters long. A file upload might contain a filename with special characters that mean something to the filesystem. A web form might submit data that includes characters that mean something to a database. A value passed from another program might be garbage if that other program was itself compromised.
+
+The correct mental model for every piece of incoming data is: assume it is wrong, hostile, or malformed until proven otherwise. Validate that it is the right type, the right length, within the right range, and contains only the right characters for its purpose. This sounds obvious. In practice, it is violated constantly — not out of stupidity, but because specifications do not always spell out what "wrong" data looks like, because validation is boring and unglamorous, because developers are focused on the happy path, and because the inputs that cause problems in production are inputs that nobody imagined during development.
+
+We will see input validation failures in detail in Chapter 29 (where we look at buffer overflows, which happen when a program receives more data than it allocated space for) and Chapter 30 (where we look at web vulnerabilities like SQL injection and cross-site scripting, which happen when untrusted data is interpreted as code).
+
+Error Handling: The Bugs That Appear When Things Go Wrong.
+
+Here is an irony: a program can be perfectly correct when things go right and catastrophically insecure when things go wrong. Error handling is where many vulnerabilities hide.
+
+When a file cannot be opened, when a network connection fails, when a database returns an unexpected result, when memory allocation fails — these are exceptional conditions. Handling them correctly requires care. But developers, naturally, spend most of their time thinking about the normal flow. Exception paths are often written hastily, tested inadequately, or not tested at all.
+
+The consequences range from information disclosure — error messages that reveal internal details an attacker can use, like stack traces, database structure, or internal file paths — to logic errors where a program enters an undefined state after an error and behaves in ways its designers never anticipated. Some of the most elegant exploits in history were triggered not by sending bad data, but by deliberately inducing an error condition and then observing what the program did next.
+
+Race Conditions: When Timing Is a Vulnerability.
+
+Modern operating systems do many things at once. Programs can have multiple threads — think of a thread as a separate strand of execution within the same program — all running simultaneously and sharing access to the same data. When two threads try to read and write the same piece of data at the same time without proper coordination, the result is a race condition: a bug whose behavior depends on the precise timing of operations, which can vary unpredictably.
+
+Most race conditions are merely annoying — they produce inconsistent results or crashes that are hard to reproduce. But a subset of race conditions are security-critical. A famous category, called TOCTOU (pronounced "tock-too"), stands for Time-Of-Check-To-Time-Of-Use. The pattern looks like this: a program checks whether something is safe or allowed, then does something based on that check — but between the check and the action, an attacker can change the thing that was checked. The check happened on one reality; the action happens on another.
+
+Imagine a program that checks: "does this file belong to the current user?" and then, only if the answer is yes, reads the file. If an attacker can replace the file with a symbolic link — a pointer to a different file — in the tiny window of time between the check and the read, the program will read whatever the link points to, even if the current user does not own the destination. This class of bugs is subtle, hard to find in code review, and sometimes extremely powerful.
+
+Stage Three: Libraries and Dependencies — Other People's Bugs Become Your Bugs.
+
+Almost no modern program is written entirely from scratch. Programmers build on a foundation of libraries — collections of pre-written, reusable code. A web application might pull in dozens or hundreds of libraries: one for parsing JSON, one for sending emails, one for generating PDF files, one for handling image uploads, one for managing database connections, and so on. These libraries may themselves depend on other libraries. The resulting structure — a tree of dependencies branching downward — is called the dependency graph, and in large applications it can contain thousands of distinct packages.
+
+This is genuinely good engineering. Reusing well-tested code is smarter than rewriting it. But it creates a security property that many developers find uncomfortable: your software inherits the vulnerabilities of every library it includes.
+
+This is not hypothetical. In December 2021, a critical vulnerability was disclosed in a Java logging library called Log4j. Log4j is one of the most widely used libraries in the Java ecosystem — it appears in countless applications, servers, and enterprise software products, often buried several layers deep in the dependency graph. The vulnerability (which we will discuss in more detail in Chapter 37) allowed an attacker to execute arbitrary code on any server that logged attacker-controlled input using Log4j. The patch was straightforward, but finding every affected system and updating it took months, precisely because nobody had a complete inventory of where Log4j lived in their stack.
+
+The practice of tracking all the software components in your application — including every library and its version — is called Software Composition Analysis, or SCA. A document that lists all components in a product is called an SBOM, a Software Bill of Materials. These practices have become critical as supply-chain attacks (where attackers target the tools and libraries that software relies on rather than the software itself) have become more common. We will revisit supply-chain security in Chapter 50 when we discuss secure development practices.
+
+Dependency Confusion and Typosquatting.
+
+The library ecosystem creates opportunities for a specific class of attack that does not require exploiting a vulnerability in the library at all. Instead, attackers publish malicious packages to public repositories under names designed to deceive.
+
+Typosquatting is the simpler version: publish a package called "reqeusts" (note the transposed letters) next to the wildly popular "requests" library, hoping that someone makes a typo in their configuration and pulls in the malicious version. Dependency confusion is more sophisticated: if a company uses a private internal package called "internal-crypto-utils," an attacker can publish a package with the same name to a public repository. Some package managers, if misconfigured, will prefer the public version over the private internal one, automatically pulling in malware. Both techniques have been used in real attacks.
+
+Stage Four: Compilation and Building — The Build Chain as Attack Surface.
+
+Source code is not directly executable by the CPU. It must be translated. For compiled languages like C or C++, a program called a compiler reads the source code and produces machine code — the actual binary instructions that the CPU can run (we touched on this process in Chapter 8). For interpreted languages like Python or JavaScript, an interpreter reads the source code at runtime and executes it more directly, though many modern runtimes use intermediate compilation steps as well.
+
+This translation process — along with the surrounding infrastructure of build scripts, configuration files, version control hooks, and deployment pipelines — is called the build chain. And the build chain is itself an attack surface.
+
+A sophisticated attacker who gains access to a build system can modify software as it is being compiled, inserting malicious code that does not appear in the source code at all. This is sometimes called a compiler backdoor or, more dramatically, "trusting trust" — a phrase coined by Ken Thompson, one of the creators of the Unix operating system, in his famous 1984 Turing Award lecture. Thompson demonstrated that a malicious compiler could be taught to insert a backdoor whenever it compiled a particular program, and also to perpetuate that modification whenever the compiler itself was recompiled — without the backdoor appearing in any source code anyone would ever read.
+
+The real-world version of this threat materialized most visibly in 2020 with the SolarWinds attack, where attackers compromised the build infrastructure of a widely used IT management software company and inserted malicious code into official, signed software updates. The resulting backdoor was distributed to approximately eighteen thousand organizations, including US government agencies. The attack went undetected for months because the malicious code came from a trusted vendor through a trusted software update mechanism.
+
+Stage Five: Configuration — Correct Code, Incorrectly Deployed.
+
+A program that is written correctly and built correctly can still be insecure if it is deployed with the wrong configuration. Configuration vulnerabilities are staggeringly common and, in some ways, the easiest class of problem to understand: the software offered a security option, and the operator did not use it.
+
+Common configuration mistakes include: leaving default credentials unchanged (a surprising fraction of database breaches begin with an attacker trying the username "admin" and password "admin" or "password"); exposing services to the internet that should only be reachable internally; enabling debug modes that reveal sensitive internal information; disabling encryption because it seemed complicated to set up; granting excessive permissions to service accounts because restricting them required more thought.
+
+The term for the total set of attack surface created by unnecessary features, services, permissions, and default settings is security misconfiguration, and it consistently appears near the top of every industry survey of vulnerability types. The defense — systematic hardening, which means methodically removing or disabling everything that is not strictly necessary — is the subject of Chapter 46.
+
+Stage Six: Maintenance and Decay — Correct Yesterday, Vulnerable Today.
+
+Here is one more uncomfortable truth: software that is perfectly secure when it is released may not remain secure. The world changes. Vulnerabilities in supporting libraries get discovered. New attack techniques emerge that make previously safe practices dangerous. Hardware flaws are discovered (we will see an example with Spectre and Meltdown in Chapter 31). Cryptographic algorithms that were considered unbreakable become tractable as computing power grows.
+
+Software that is actively maintained gets patched when these things happen. Software that is abandoned — no longer receiving updates, sometimes called end-of-life software — accumulates vulnerabilities over time without remedy. Running unpatched software is like living in a house where known structural flaws have been announced but never repaired. Eventually, someone with bad intentions reads the announcement.
+
+The operational discipline of keeping software updated — promptly applying patches as they become available, tracking end-of-life dates for every component, and replacing software that is no longer supported — is one of the highest-return security practices. It is also one of the most frequently deferred, because patching requires testing to ensure the new version does not break something, and testing takes time and resources that are always in demand.
+
+The CVE System: How Vulnerabilities Are Named and Tracked.
+
+When a security researcher discovers a vulnerability in software, the field has a common mechanism for naming, describing, and tracking it: the CVE system. CVE stands for Common Vulnerabilities and Exposures. A CVE identifier looks like this: CVE, followed by a year, followed by a number — for example, CVE-2021-44228, which is the identifier for the Log4j vulnerability mentioned earlier. The year is generally the year the vulnerability was reported or disclosed.
+
+The CVE system is managed by MITRE, a nonprofit research organization, with funding from the United States Department of Homeland Security. A CVE entry includes a description of the vulnerability, references to patches and advisories, and information about which software products are affected and which versions.
+
+Alongside CVEs, the industry uses a scoring system called CVSS — the Common Vulnerability Scoring System — to communicate how severe a vulnerability is. A CVSS score is a number from zero to ten, with ten being the most critical. The score is calculated from several factors: how easy is it to exploit? Does the attacker need local access or can they exploit it remotely over the network? Do they need credentials? What is the impact on confidentiality, integrity, and availability if the exploit succeeds? CVSS scores are not perfect — they measure inherent severity rather than real-world risk in any specific environment — but they give defenders a way to prioritize the mountain of vulnerabilities they face.
+
+The CWE: Categorizing Bug Types.
+
+Related but distinct is the CWE, the Common Weakness Enumeration. Where CVE describes specific instances of vulnerabilities in specific products, CWE describes categories of weaknesses — the underlying bug patterns. CWE-79, for example, is "Improper Neutralization of Input During Web Page Generation," which is the category that covers cross-site scripting. CWE-120 is "Buffer Copy without Checking Size of Input," which covers classic buffer overflows. A single CWE pattern can correspond to thousands of individual CVEs.
+
+Understanding CWE categories is useful for developers and defenders because it describes the systematic patterns of failure — the recurring mistakes that keep appearing across different codebases and different decades. If you know the CWE taxonomy, you know what to look for when you review code or design a defense.
+
+Why Bugs Are Inevitable — and What That Means for Defense.
+
+Let us step back and confront a difficult reality: given everything we have just walked through — the complexity of requirements, the volume of code, the fragility of dependencies, the depth of the build chain, the inevitability of configuration errors, the relentless evolution of the threat landscape — software with zero vulnerabilities is not a realistic near-term goal for any non-trivial system. Not because developers are careless, but because the problem is genuinely hard, the systems are genuinely large, and the adversaries are genuinely creative.
+
+This is not a counsel of despair. It is an argument for a specific defensive posture: defense in depth. We introduced this principle in Chapter 27 and will build on it throughout Part VI. Defense in depth means that no single control is relied upon to be perfect. If a vulnerability exists in the application layer, the network layer should limit what an attacker can reach. If the network layer is breached, access controls should limit what data can be reached. If data is accessed, encryption should limit what an attacker can read. If encryption fails, monitoring should detect the breach quickly. Each layer is imperfect; the combination is far more resilient than any single layer alone.
+
+The specific implications of "bugs are inevitable" include:
+
+First, patch management must be systematic, not ad hoc. When a vulnerability is disclosed and a patch becomes available, it needs to be applied quickly — the window between a public disclosure and active exploitation in the wild has shortened from months to days and sometimes hours.
+
+Second, attack surface must be minimized. Every service, feature, library, and configuration option that is not strictly necessary is an unnecessary place where a vulnerability can hide. Remove what you do not need.
+
+Third, the blast radius of any single vulnerability must be limited by design. If every component of your system runs with administrative privileges and has access to every piece of data, then any single vulnerability can be catastrophic. If components are isolated, run with minimal privileges, and have access only to what they need, the damage from any single breach is bounded.
+
+Fourth, assume breach. Plan for the scenario where an attacker has found and exploited a vulnerability you did not know about. What detects them? What limits their movement? What alerts you? This mindset — planning not just to prevent intrusion but to detect and respond to intrusion — is what separates mature security programs from organizations that are surprised when things go wrong.
+
+The Human Factor in Software Security.
+
+We have talked about code, build chains, libraries, and configurations. But every single one of those things is produced by people. The deepest cause of software vulnerabilities is not a technical failure. It is a systemic human and organizational failure.
+
+Software engineers are rarely taught security as a core part of their education. Security is often an afterthought in product roadmaps, deprioritized in favor of features because features drive revenue and security failures are invisible until they are catastrophic. Deadlines push developers to skip testing and code review. Organizations fail to maintain inventories of their own software. Teams do not communicate about dependencies.
+
+The cultural and organizational side of secure software development — shifting left, threat modeling, code review, security champions, bug bounty programs, secure development lifecycles — is the subject of Chapter 50. Here, at the beginning of Part IV, it is enough to understand the principle: software security is not primarily a technical problem. It is a human problem that manifests in technical ways, and solving it requires changing how people, teams, and organizations work, not just writing better code.
+
+Key Terms.
+
+Source code — Human-readable text written by programmers that describes what a program should do; must be translated into machine instructions before a computer can execute it.
+
+Compiler — A program that translates source code from a high-level language into machine code that the CPU can run directly.
+
+Dependency — A software library or package that a program relies on and imports from outside its own codebase.
+
+Dependency graph — The tree of all libraries a program depends on, including libraries that those libraries depend on.
+
+SBOM (Software Bill of Materials) — A formal inventory listing every software component in a product, including names, versions, and sources.
+
+CVE (Common Vulnerabilities and Exposures) — A standardized naming system for known security vulnerabilities; each CVE gets a unique identifier like CVE-2021-44228.
+
+CVSS (Common Vulnerability Scoring System) — A numerical scale from zero to ten used to communicate the severity of a vulnerability.
+
+CWE (Common Weakness Enumeration) — A taxonomy of recurring software weakness patterns, independent of specific products.
+
+Input validation — The practice of checking that incoming data is the correct type, length, format, and range before using it.
+
+Race condition — A bug where a program's behavior depends on the precise timing of two or more concurrent operations, creating unpredictable and potentially exploitable outcomes.
+
+TOCTOU (Time-Of-Check-To-Time-Of-Use) — A class of race condition where the thing being checked changes between the moment of checking and the moment of use.
+
+Security misconfiguration — A vulnerability that arises not from broken code but from deploying correct code with insecure settings, defaults, or permissions.
+
+Threat model — A structured analysis of who might attack a system, what they want, how they might try to get it, and what defenses are in place.
+
+Defense in depth — The security strategy of layering multiple independent controls so that the failure of any single control does not compromise the whole system.
+
+Shift left — The practice of introducing security activities earlier in the software development lifecycle, at the design and requirements stage, rather than after code is written.
+
+Supply-chain attack — An attack that targets the tools, libraries, or build infrastructure that software depends on, rather than the software itself.
+
+Recap.
+
+Software is built by human beings working under pressure, with imperfect specifications, against systems of enormous complexity. That is the root cause of nearly every security vulnerability that has ever been exploited.
+
+We traced the journey from requirements through design, source code, external libraries, build infrastructure, configuration, and maintenance — finding opportunities for failure at every stage. Requirements that never asked "what would an adversary do?" Validation logic that forgot to consider hostile inputs. Error handlers written hastily and tested not at all. Libraries carrying bugs that thousands of applications inherited without knowing. Build systems compromised to inject malicious code that never appeared in any source file. Configuration options left at insecure defaults. Patches deferred until it was too late.
+
+We learned that the CVE system names individual vulnerabilities, that CVSS scores their severity, and that CWE describes the recurring patterns of weakness that keep appearing across decades and codebases.
+
+And we confronted the uncomfortable conclusion: given the scale and complexity of modern software, perfection is not a realistic goal. The goal is resilience — defense in depth, minimal attack surface, fast patching, and the assumption that breaches will happen so that we are ready to detect and contain them when they do.
+
+With that foundation in place, we are ready to go deeper. In the next two chapters we will look at two of the most important specific classes of vulnerability: memory corruption bugs like buffer overflows in Chapter 29, and the web application vulnerabilities catalogued by OWASP in Chapter 30.

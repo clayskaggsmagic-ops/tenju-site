@@ -1,0 +1,137 @@
+{
+  "chapter": "ch22",
+  "questions": [
+    {
+      "id": "ch22-q01",
+      "type": "mcq",
+      "prompt": "A developer stores user passwords by converting them to base64 before saving them in the database. Is this a good security practice?",
+      "choices": [
+        "Yes, because base64 is a form of encryption.",
+        "No, because base64 is encoding, not encryption — anyone can decode it instantly without a key.",
+        "Yes, because it makes the passwords unreadable to a human looking at the database.",
+        "No, but only because base64 is too slow for production use."
+      ],
+      "answer": 1,
+      "explanation": "Base64 is encoding, not encryption. It has no secret key and provides no security — anyone who knows the encoding scheme (which is public) can decode it instantly. A secure system would use a password hashing function like bcrypt or Argon2."
+    },
+    {
+      "id": "ch22-q02",
+      "type": "mcq",
+      "prompt": "You intercept an AES-256-GCM encrypted message but do not have the key. You try every possible 256-bit key by brute force. Why is this impractical?",
+      "choices": [
+        "The keyspace has 2^256 possible values, requiring more time and energy than the universe provides.",
+        "AES keys cannot be represented as numbers, so you cannot iterate over them.",
+        "You would need the original plaintext to verify when you found the right key.",
+        "AES-256 changes keys automatically every second."
+      ],
+      "answer": 0,
+      "explanation": "A 256-bit key has 2^256 possible values — a number with about 77 digits. Trying every key would take vastly longer than the age of the universe even with all computing power on Earth. Options B and D are incorrect; AES keys are numbers and do not rotate automatically. Option C is partially true (you need a known-plaintext check), but the real reason brute-force fails is the astronomical keyspace."
+    },
+    {
+      "id": "ch22-q03",
+      "type": "mcq",
+      "prompt": "What specific problem makes ECB mode dangerous when encrypting structured data like bitmap images?",
+      "choices": [
+        "ECB mode does not support keys larger than 128 bits.",
+        "ECB mode is much slower than other modes, causing performance problems.",
+        "ECB mode encrypts identical plaintext blocks identically, so patterns in the data are visible in the ciphertext.",
+        "ECB mode uses the same initialization vector for every block, allowing replay attacks."
+      ],
+      "answer": 2,
+      "explanation": "In ECB mode, each 128-bit block is encrypted independently. If two blocks of plaintext are the same, their ciphertext blocks will also be identical. For images, large uniform-colored areas produce repeating ciphertext patterns, making the structure of the original visible even without decrypting it. CBC and GCM mode avoid this by making each block's encryption depend on previous blocks."
+    },
+    {
+      "id": "ch22-q04",
+      "type": "mcq",
+      "prompt": "You want to verify that a software download has not been tampered with. The developer publishes a SHA-256 hash of the file on their website. You download the file and compute its SHA-256 hash yourself. The hashes match. What can you conclude?",
+      "choices": [
+        "The file is definitely safe to run — no malware could survive hashing.",
+        "The file you received is identical to the file the developer hashed, assuming the published hash itself was not tampered with.",
+        "The file is encrypted, so it is safe from eavesdroppers.",
+        "The developer's identity has been verified."
+      ],
+      "answer": 1,
+      "explanation": "A matching hash confirms the file is identical to what the developer hashed — no corruption or modification. But it only guarantees integrity, not safety (malware can have a correct hash if the developer was compromised) and not the developer's identity (a digital signature, not just a hash, proves identity). The trust chain also requires that the published hash was not replaced by an attacker."
+    },
+    {
+      "id": "ch22-q05",
+      "type": "mcq",
+      "prompt": "Why is a cryptographic hash function called 'one-way'?",
+      "choices": [
+        "It can only be run once per input.",
+        "Given the hash output, it is computationally infeasible to find an input that produces it (preimage resistance).",
+        "It only works in one direction across a network connection.",
+        "It uses a key to encrypt but not to decrypt."
+      ],
+      "answer": 1,
+      "explanation": "The 'one-way' property is preimage resistance: knowing the hash output does not let you reverse-engineer the input. This is like a meat grinder — easy to grind the steak, practically impossible to reconstruct the steak from the ground meat. This is essential for password hashing: knowing a stored hash should not reveal the original password."
+    },
+    {
+      "id": "ch22-q06",
+      "type": "short",
+      "prompt": "Explain why HMAC is needed for integrity, rather than just attaching a plain SHA-256 hash to a message.",
+      "answer": "A plain SHA-256 hash proves that the data has not been accidentally corrupted, but does not protect against an active attacker. If an attacker intercepts a message, modifies it, computes the SHA-256 hash of the modified version, and substitutes the new hash, the receiver will see a matching hash and believe the message is unmodified. HMAC binds the integrity check to a secret key — only someone who knows the key can produce a valid HMAC tag. An attacker who modifies the message cannot compute a valid HMAC without knowing the key, so the receiver will detect the tampering.",
+      "explanation": "Good answers explain that hashes are public operations (anyone can compute one) and that the MAC's secret key is what makes the integrity check tamper-evident against active attackers, not just accidental corruption."
+    },
+    {
+      "id": "ch22-q07",
+      "type": "short",
+      "prompt": "You are building a system that stores sensitive documents. For each document, you want to (a) keep its contents secret from unauthorized viewers and (b) detect if anyone has modified it. Which cryptographic tools would you use for each requirement, and why?",
+      "answer": "For (a) confidentiality, use symmetric encryption such as AES-256-GCM. AES scrambles the document so that anyone without the key sees only noise. For (b) integrity, GCM mode already provides an authentication tag as part of the encryption — so AES-256-GCM addresses both goals simultaneously. Alternatively, you could encrypt with AES-CBC and then attach an HMAC-SHA256 tag to the ciphertext (this is called 'Encrypt-then-MAC'). The HMAC key must be different from the encryption key. A plain SHA-256 hash would not be sufficient for (b) because an attacker who can modify the stored ciphertext could also replace the hash.",
+      "explanation": "Strong answers identify encryption for confidentiality, MAC/HMAC or authenticated encryption (like GCM) for integrity, and explain why a plain hash is insufficient against active attackers."
+    },
+    {
+      "id": "ch22-q08",
+      "type": "mcq",
+      "prompt": "The birthday paradox tells us that finding a SHA-256 collision requires approximately how many operations — 2^256, 2^128, or 2^64?",
+      "choices": [
+        "2^256, because that is the total number of possible hash outputs.",
+        "2^128, because collision attacks require roughly the square root of the total output space.",
+        "2^64, because collisions are far easier than they appear.",
+        "2^32, because birthday probability scales with the cube root."
+      ],
+      "answer": 1,
+      "explanation": "The birthday paradox shows that finding any two inputs that collide requires roughly the square root of the output space. For SHA-256 with 2^256 possible outputs, the effective collision resistance is 2^128 — still astronomically large, but exactly half the bit strength in terms of exponents. This is why hash output size matters so much."
+    },
+    {
+      "id": "ch22-q09",
+      "type": "lab",
+      "prompt": "On your own computer, open a terminal and try this: compute the SHA-256 hash of a small text file, then change a single character in the file and compute the hash again. Compare the two hashes. What do you observe? This demonstrates the avalanche effect. On Linux or Mac: 'echo \"hello\" > test.txt && shasum -a 256 test.txt'. Then edit test.txt to change 'hello' to 'Hello' and run shasum again. On Windows PowerShell: Get-FileHash with -Algorithm SHA256.",
+      "answer": "The two hashes should be completely different, with no visual relationship to each other, even though only one character changed. The hash of 'hello' looks nothing like the hash of 'Hello'. This is the avalanche effect in action.",
+      "explanation": "This hands-on demonstration makes the avalanche effect concrete. Students often expect small changes to produce similar hashes; seeing the completely different outputs is genuinely surprising and memorable. It reinforces why hashes cannot be reverse-engineered incrementally."
+    },
+    {
+      "id": "ch22-q10",
+      "type": "mcq",
+      "prompt": "A website uses bcrypt to store user passwords instead of SHA-256. The main reason bcrypt is preferred for this use case is:",
+      "choices": [
+        "Bcrypt produces longer hashes than SHA-256.",
+        "Bcrypt is open-source; SHA-256 requires a license.",
+        "Bcrypt is deliberately slow and memory-intensive, making brute-force attacks impractical even with fast hardware.",
+        "SHA-256 cannot hash strings shorter than 32 bytes."
+      ],
+      "answer": 2,
+      "explanation": "The deliberate slowness of bcrypt (and similar functions like Argon2 and scrypt) is the entire point. SHA-256 can compute billions of hashes per second on modern graphics hardware, letting attackers try enormous numbers of password guesses quickly. Bcrypt's slowness means an attacker can only try a few hundred guesses per second, making brute-force impractical for reasonably strong passwords."
+    },
+    {
+      "id": "ch22-q11",
+      "type": "short",
+      "prompt": "Describe the key distribution problem in symmetric encryption and explain why it makes symmetric encryption alone insufficient for internet-scale secure communication.",
+      "answer": "The key distribution problem: before two parties can communicate with symmetric encryption, they must share a secret key. But securely sharing the key requires an already-secure channel — and if they had a secure channel, they would not need symmetric encryption to start with. For internet-scale communication, your browser needs to establish encrypted sessions with thousands of servers it has never contacted before. You cannot physically exchange keys with every web server. Public key cryptography (Chapter 23) solves this by allowing two parties to establish a shared secret over a completely public channel, using mathematical asymmetry — what one key encrypts, only the paired key can decrypt.",
+      "explanation": "Strong answers identify the circular dependency, explain why it rules out symmetric-only solutions for strangers communicating on the internet, and correctly point to public key cryptography as the solution."
+    },
+    {
+      "id": "ch22-q12",
+      "type": "mcq",
+      "prompt": "Which statement about ChaCha20 is accurate?",
+      "choices": [
+        "ChaCha20 is a block cipher, similar to AES but with smaller blocks.",
+        "ChaCha20 is a stream cipher that excels in software implementations, especially on devices without AES hardware acceleration.",
+        "ChaCha20 is a hashing algorithm used as an alternative to SHA-256.",
+        "ChaCha20 replaces AES entirely in modern TLS implementations."
+      ],
+      "answer": 1,
+      "explanation": "ChaCha20 is a stream cipher — it generates a keystream and XORs it with plaintext byte by byte, rather than processing data in fixed blocks. It is especially efficient in pure software, making it attractive for mobile devices and embedded systems that lack dedicated AES hardware. It does not replace AES — both are used in TLS, and systems with AES hardware acceleration typically prefer AES."
+    }
+  ]
+}

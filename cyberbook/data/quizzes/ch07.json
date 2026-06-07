@@ -1,0 +1,151 @@
+{
+  "chapter": "ch07",
+  "questions": [
+    {
+      "id": "ch07-q01",
+      "type": "mcq",
+      "prompt": "What is the decimal value of the binary number 00001101?",
+      "choices": [
+        "Eleven",
+        "Twelve",
+        "Thirteen",
+        "Fourteen"
+      ],
+      "answer": 2,
+      "explanation": "00001101 has ones in the eight position, the four position, and the one position. Eight plus four plus one equals thirteen. Eleven would be 00001011, twelve would be 00001100, fourteen would be 00001110."
+    },
+    {
+      "id": "ch07-q02",
+      "type": "mcq",
+      "prompt": "How many bytes does a MAC address occupy?",
+      "choices": [
+        "Four bytes",
+        "Six bytes",
+        "Eight bytes",
+        "Sixteen bytes"
+      ],
+      "answer": 1,
+      "explanation": "A MAC address is forty-eight bits, which is six bytes. It is displayed as six pairs of hexadecimal digits (since two hex digits equal one byte), separated by colons or dashes."
+    },
+    {
+      "id": "ch07-q03",
+      "type": "mcq",
+      "prompt": "The prefix '0x' before a number indicates that the number is written in which base?",
+      "choices": [
+        "Binary (base two)",
+        "Octal (base eight)",
+        "Decimal (base ten)",
+        "Hexadecimal (base sixteen)"
+      ],
+      "answer": 3,
+      "explanation": "The '0x' prefix is the standard C-language-derived convention for indicating a hexadecimal number. Binary is often prefixed with '0b' in code. Octal sometimes uses a leading zero. Decimal numbers have no prefix."
+    },
+    {
+      "id": "ch07-q04",
+      "type": "mcq",
+      "prompt": "UTF-8 encodes all original ASCII characters using how many bytes?",
+      "choices": [
+        "One byte",
+        "Two bytes",
+        "Three bytes",
+        "Four bytes"
+      ],
+      "answer": 0,
+      "explanation": "UTF-8 stores any character with a code point from zero to one hundred twenty-seven — the entire original ASCII range — in exactly one byte, and that byte is bit-for-bit identical to the ASCII representation. This is why UTF-8 is backward compatible with ASCII."
+    },
+    {
+      "id": "ch07-q05",
+      "type": "mcq",
+      "prompt": "A web page color code is written as #1A2B3C. How many bytes does this color value represent?",
+      "choices": [
+        "Two bytes",
+        "Three bytes",
+        "Six bytes",
+        "Twelve bytes"
+      ],
+      "answer": 1,
+      "explanation": "Each pair of hexadecimal digits represents one byte. The color code has three pairs: 1A, 2B, and 3C, one each for the red, green, and blue channels. That is three bytes total."
+    },
+    {
+      "id": "ch07-q06",
+      "type": "short",
+      "prompt": "Explain in your own words why hexadecimal is a more convenient notation than binary for writing large numbers.",
+      "answer": "Hexadecimal compresses binary significantly: one hex digit replaces four binary digits, and two hex digits represent a full byte. A value that takes sixteen binary digits to write needs only four hex digits. Humans can read and copy hex numbers much more quickly and accurately than long strings of zeros and ones.",
+      "explanation": "A good answer mentions the 4:1 compression ratio, the fact that two hex digits equal one byte, and the practical readability benefit. Bonus if the student mentions that the conversion between hex and binary is mechanical and lossless."
+    },
+    {
+      "id": "ch07-q07",
+      "type": "short",
+      "prompt": "A systems program reads a byte from a file and interprets it as the decimal value 200. Could that same byte represent a negative number? Explain why or why not.",
+      "answer": "Yes. If the byte is interpreted as a signed value, the most significant bit (which is 1 in the value 200 expressed in binary as 11001000) indicates a negative number. Under two's complement, the signed interpretation of that byte is negative fifty-six. Whether the value is 200 or negative fifty-six depends entirely on whether the programmer chose to treat it as unsigned or signed.",
+      "explanation": "A strong answer explains that the same byte pattern can be two different numbers depending on interpretation (signed vs. unsigned), and describes the role of the most significant bit as a sign bit. This distinction matters in security because sign-confusion bugs lead to integer overflow vulnerabilities."
+    },
+    {
+      "id": "ch07-q08",
+      "type": "mcq",
+      "prompt": "Which encoding is used by more than 97% of web pages as of the mid-2020s?",
+      "choices": [
+        "ASCII",
+        "UTF-16",
+        "UTF-32",
+        "UTF-8"
+      ],
+      "answer": 3,
+      "explanation": "UTF-8 dominates the web because it is backward compatible with ASCII, space-efficient for English text, and correctly represents every Unicode character. ASCII cannot represent non-English characters. UTF-16 and UTF-32 are less efficient for English and have endianness complications."
+    },
+    {
+      "id": "ch07-q09",
+      "type": "mcq",
+      "prompt": "Network protocols almost always use big-endian byte order. What is another name for big-endian in network contexts?",
+      "choices": [
+        "Host byte order",
+        "Network byte order",
+        "Little-endian",
+        "x86 order"
+      ],
+      "answer": 1,
+      "explanation": "Big-endian is called network byte order because virtually all internet protocols (IP, TCP, UDP, and others) specify that multi-byte integers must be transmitted most-significant-byte first. 'Host byte order' usually refers to whatever byte order the local CPU uses, which is little-endian on x86 machines."
+    },
+    {
+      "id": "ch07-q10",
+      "type": "short",
+      "prompt": "What problem does Unicode solve that ASCII could not?",
+      "answer": "ASCII only defines one hundred twenty-eight characters, covering English letters, digits, and basic punctuation. It cannot represent characters from other languages. Unicode assigns a unique code point to every character in every human writing system, allowing computers worldwide to exchange text in any language without corruption or incompatibility.",
+      "explanation": "A good answer identifies ASCII's limitation (English only, 128 characters) and Unicode's solution (a universal code point for every character in every script, now over 140,000 code points)."
+    },
+    {
+      "id": "ch07-q11",
+      "type": "lab",
+      "prompt": "Open a terminal on your own computer and type: python3 -c \"print([hex(ord(c)) for c in 'Hello'])\" — then press Enter. Record what you see and explain what each value means.",
+      "answer": "You should see a list like ['0x48', '0x65', '0x6c', '0x6c', '0x6f']. Each value is the hexadecimal ASCII (and UTF-8) code for one character: 0x48 is H, 0x65 is e, 0x6c is l (appearing twice), and 0x6f is o.",
+      "explanation": "This lab makes the encoding table concrete by letting you inspect byte values for familiar characters on your own machine. If Python 3 is not installed, you can try the same exercise in any language's interactive interpreter, or use an online ASCII table. This is legal and safe to run on your own computer."
+    },
+    {
+      "id": "ch07-q12",
+      "type": "lab",
+      "prompt": "Using only pen and paper or a calculator, convert the hexadecimal number 0xFF to binary. Show each step: split into nibbles, convert each nibble. Then confirm the decimal value.",
+      "answer": "FF splits into two nibbles: F and F. F equals fifteen in decimal, which in binary is 1111. So FF in binary is 11111111 (eight ones). In decimal, 11111111 binary equals 128+64+32+16+8+4+2+1 = 255.",
+      "explanation": "This exercise reinforces the core relationship: one hex digit = one nibble = four binary digits. Being able to do this conversion by hand is the foundation for reading network addresses, hashes, and memory dumps throughout the rest of the book."
+    },
+    {
+      "id": "ch07-q13",
+      "type": "mcq",
+      "prompt": "Which bit is called the 'most significant bit' in a byte?",
+      "choices": [
+        "The rightmost bit, because it is processed first",
+        "The middle bit, because it is closest to the center of the byte",
+        "The leftmost bit, because it represents the largest value",
+        "The parity bit, used for error checking"
+      ],
+      "answer": 2,
+      "explanation": "The most significant bit is the leftmost bit because it represents the highest power of two in the byte — one hundred twenty-eight for an eight-bit value. 'Significant' here means it contributes the most to the magnitude of the number."
+    },
+    {
+      "id": "ch07-q14",
+      "type": "short",
+      "prompt": "Why might a security filter that blocks text based on ASCII patterns fail when an attacker uses certain Unicode characters?",
+      "answer": "Some Unicode characters look visually identical to ASCII characters but have different code points and therefore different byte representations. A filter checking for the ASCII bytes of a blocked word will not match the Unicode lookalike version of the same word. However, a browser or downstream application may render or process both identically, allowing an attacker to bypass the filter.",
+      "explanation": "This is the core of Unicode normalization attacks and homograph attacks. A strong answer identifies that the same visual appearance can correspond to different byte sequences depending on encoding, and that filters and rendering engines may disagree about equivalence."
+    }
+  ]
+}

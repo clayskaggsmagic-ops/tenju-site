@@ -1,0 +1,101 @@
+{
+  "chapter": "ch48",
+  "cards": [
+    {
+      "id": "ch48-c01",
+      "front": "What does PICERL stand for?",
+      "back": "Preparation, Identification, Containment, Eradication, Recovery, and Lessons Learned — the six phases of the standard incident response lifecycle.",
+      "tags": ["PICERL", "incident-response"]
+    },
+    {
+      "id": "ch48-c02",
+      "front": "What is a tabletop exercise and why is it a high-value preparation activity?",
+      "back": "A tabletop exercise is a facilitated discussion where the incident response team works through a simulated incident scenario to practice decision-making and expose gaps in plans — without the pressure of a real event. It reveals weaknesses in plans, unclear roles, and missing procedures before they become costly during an actual incident.",
+      "tags": ["preparation", "training"]
+    },
+    {
+      "id": "ch48-c03",
+      "front": "What is the difference between short-term and long-term containment?",
+      "back": "Short-term containment is immediate action to stop active damage right now (e.g., disconnecting a machine running ransomware). Long-term containment stabilizes the situation to allow degraded operations to continue while the full investigation and eradication proceed (e.g., isolating a network segment, blocking attacker IPs).",
+      "tags": ["containment", "incident-response"]
+    },
+    {
+      "id": "ch48-c04",
+      "front": "Why should incident responders never immediately wipe and rebuild a compromised system during containment?",
+      "back": "Rebuilding destroys forensic evidence. Investigators need to understand how the attacker got in, what they did, and what they left behind before cleaning up — otherwise the same vulnerability will be re-exploited. Rebuilding before investigation means the root cause may never be found.",
+      "tags": ["containment", "forensics"]
+    },
+    {
+      "id": "ch48-c05",
+      "front": "What is chain of custody in digital forensics?",
+      "back": "Chain of custody is the documented record of who had access to a piece of evidence at every step from collection through analysis and presentation. It ensures that evidence integrity can be demonstrated — that the evidence was not tampered with between collection and use in legal or regulatory proceedings.",
+      "tags": ["forensics", "evidence"]
+    },
+    {
+      "id": "ch48-c06",
+      "front": "What is a forensic image, and how does hashing verify its integrity?",
+      "back": "A forensic image is an exact, bit-for-bit copy of a storage device. A cryptographic hash (like SHA-256) is computed on both the original and the image; if the hashes match, the copy is provably identical to the original. Any modification to the image, however tiny, produces a completely different hash, making tampering detectable.",
+      "tags": ["forensics", "imaging", "hashing"]
+    },
+    {
+      "id": "ch48-c07",
+      "front": "What is the difference between volatile and non-volatile forensic evidence?",
+      "back": "Volatile evidence exists only while the system is powered on — RAM contents, running processes, open network connections, encryption keys in memory. Non-volatile evidence persists after power off — disk contents, files, registry. Turning off a machine to preserve disk evidence destroys volatile evidence.",
+      "tags": ["forensics", "volatile", "evidence"]
+    },
+    {
+      "id": "ch48-c08",
+      "front": "What is live response in digital forensics?",
+      "back": "Live response is the process of collecting volatile forensic evidence from a running system before it is powered off. This includes capturing RAM, listing running processes and network connections, and collecting key artifacts — preserving evidence that would be lost if the machine were immediately shut down.",
+      "tags": ["forensics", "live-response"]
+    },
+    {
+      "id": "ch48-c09",
+      "front": "What are prefetch files on Windows, and why are they forensically significant?",
+      "back": "Prefetch files are Windows performance optimization files stored in C:\\Windows\\Prefetch. For every program that runs, Windows may create a prefetch file recording the program's name, when it last ran, and how many times it has run. Forensically, they reveal what programs executed on a system — including attacker tools that were subsequently deleted.",
+      "tags": ["forensics", "windows", "artifacts"]
+    },
+    {
+      "id": "ch48-c10",
+      "front": "What is timestomping and how do forensic investigators detect it?",
+      "back": "Timestomping is an attacker technique of manipulating file timestamps to make malware appear to have been created long ago (disguising its installation date). Investigators detect it by comparing user-visible filesystem timestamps against the NTFS MFT record timestamps, which record the time the file's metadata was changed and are harder to fake.",
+      "tags": ["forensics", "anti-forensics", "timestamps"]
+    },
+    {
+      "id": "ch48-c11",
+      "front": "What is fileless malware, and why does it challenge traditional disk forensics?",
+      "back": "Fileless malware operates entirely in memory — it writes nothing to disk. Because traditional disk forensics examines files stored on drives, it finds nothing. The malware must be caught through memory forensics (analyzing a RAM capture) or behavioral detection while the system is running.",
+      "tags": ["forensics", "malware", "memory"]
+    },
+    {
+      "id": "ch48-c12",
+      "front": "What is Volatility, and what can it find in a RAM capture?",
+      "back": "Volatility is an open-source memory forensics framework. In a RAM capture it can find: the list of running processes (including injected or hidden ones), open network connections and which processes own them, loaded code modules, decrypted strings malware stored in memory, and command-and-control addresses the malware used.",
+      "tags": ["forensics", "memory", "tools"]
+    },
+    {
+      "id": "ch48-c13",
+      "front": "Why must incident response communication use out-of-band channels during an active intrusion?",
+      "back": "If the attacker has compromised corporate infrastructure (email servers, collaboration tools), they can read communications sent over those systems — including the responders' plans. Out-of-band communication (personal email, phone, Signal, a separate platform) prevents the attacker from monitoring the response.",
+      "tags": ["incident-response", "communication"]
+    },
+    {
+      "id": "ch48-c14",
+      "front": "What is an Indicator of Compromise (IOC)?",
+      "back": "An IOC is an artifact observed on a system or in network traffic that suggests a compromise has occurred. Examples: unexpected processes running, unfamiliar user accounts, files whose hashes match known malware, unusual outbound network connections, registry keys created by malware. IOCs move an investigation from 'suspicious' to 'confirmed.'",
+      "tags": ["identification", "IOCs"]
+    },
+    {
+      "id": "ch48-c15",
+      "front": "What is the NTFS Master File Table (MFT) and why is it forensically valuable?",
+      "back": "The MFT is the NTFS filesystem's index of every file on a Windows drive, including deleted files. Each MFT record contains the file's full path, four timestamps, size, and allocation information. Forensic analysis of the MFT reveals files that were created and deleted, the timeline of every file operation, and can detect timestamp manipulation.",
+      "tags": ["forensics", "windows", "MFT"]
+    },
+    {
+      "id": "ch48-c16",
+      "front": "What is the purpose of the Lessons Learned phase and what is its key output?",
+      "back": "The Lessons Learned phase is a structured post-incident review to understand how the attack succeeded, what controls failed, why detection took as long as it did, and what improvements would prevent recurrence. Its key output is a list of concrete improvement actions with assigned owners and deadlines — not just a discussion, but committed changes.",
+      "tags": ["lessons-learned", "incident-response"]
+    }
+  ]
+}

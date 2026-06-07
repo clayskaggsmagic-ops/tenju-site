@@ -1,0 +1,125 @@
+{
+  "chapter": "ch11",
+  "cards": [
+    {
+      "id": "ch11-c01",
+      "front": "Why are the wires in an Ethernet cable twisted in pairs?",
+      "back": "The twisting reduces crosstalk — interference between adjacent wire pairs. When two wires carry equal-and-opposite signals and are twisted together, external electromagnetic interference affects both wires equally and cancels out when the signals are compared at the receiver.",
+      "tags": ["physical", "ethernet", "copper"]
+    },
+    {
+      "id": "ch11-c02",
+      "front": "What are the three main advantages of fiber-optic cable over copper Ethernet?",
+      "back": "1) Much higher bandwidth — a single fiber can carry hundreds of gigabits per second. 2) Much longer distances without a repeater — tens of kilometers versus about 100 meters for copper. 3) Immunity to electromagnetic interference — light is unaffected by nearby electrical equipment or radio signals.",
+      "tags": ["physical", "fiber", "copper", "comparison"]
+    },
+    {
+      "id": "ch11-c03",
+      "front": "What are the 2.4 GHz and 5 GHz Wi-Fi bands, and what are their tradeoffs?",
+      "back": "Both are frequency ranges used by Wi-Fi. The 2.4 GHz band has fewer non-overlapping channels and more congestion, but better range and wall penetration. The 5 GHz band has many more non-overlapping channels and less congestion, but shorter range because higher-frequency radio waves do not penetrate walls as well.",
+      "tags": ["wifi", "physical", "spectrum"]
+    },
+    {
+      "id": "ch11-c04",
+      "front": "What is CSMA/CA, and why does Wi-Fi use it instead of CSMA/CD?",
+      "back": "CSMA/CA (Carrier Sense Multiple Access with Collision Avoidance) is Wi-Fi's medium access protocol. It listens before transmitting and waits a random backoff time to avoid collisions. Wi-Fi cannot use CSMA/CD (collision detection) because a Wi-Fi radio cannot simultaneously transmit and listen to detect its own collisions.",
+      "tags": ["wifi", "csma", "medium-access"]
+    },
+    {
+      "id": "ch11-c05",
+      "front": "What are the fields in an Ethernet frame, in order?",
+      "back": "Preamble (7 bytes, synchronization) → Start Frame Delimiter (1 byte) → Destination MAC address (6 bytes) → Source MAC address (6 bytes) → EtherType/Length (2 bytes) → Payload (46–1500 bytes) → FCS/Frame Check Sequence (4 bytes, error detection).",
+      "tags": ["ethernet", "frame", "layer2"]
+    },
+    {
+      "id": "ch11-c06",
+      "front": "What is a MAC address, how long is it, and how is it structured?",
+      "back": "A MAC (Media Access Control) address is a 48-bit (6-byte) identifier assigned to a network interface card. The first 3 bytes are the OUI (Organizationally Unique Identifier) assigned to the manufacturer by IEEE. The last 3 bytes are assigned by the manufacturer and are unique within their products. It is usually written as six pairs of hexadecimal digits separated by colons.",
+      "tags": ["MAC", "address", "layer2"]
+    },
+    {
+      "id": "ch11-c07",
+      "front": "What is the broadcast MAC address and when is it used?",
+      "back": "The broadcast MAC address is FF:FF:FF:FF:FF:FF — all bits set to one. When a switch sees this destination address, it forwards the frame out every port. ARP requests use broadcast because the sender does not yet know which port the target device is on.",
+      "tags": ["MAC", "broadcast", "ARP"]
+    },
+    {
+      "id": "ch11-c08",
+      "front": "How does a network switch learn which MAC address is on which port?",
+      "back": "Switches learn by observing incoming frames. When a frame arrives on a port, the switch records the source MAC address and associates it with that port in its MAC address table (CAM table). Over time, as devices send traffic, the switch builds a complete map without any manual configuration.",
+      "tags": ["switch", "MAC-table", "learning"]
+    },
+    {
+      "id": "ch11-c09",
+      "front": "What does a switch do when it receives a frame destined for a MAC address not in its table?",
+      "back": "The switch floods the frame — it sends it out every port except the port it arrived on. This ensures the frame reaches its destination even though the switch does not yet know which port the destination is on. The switch learns the destination's port when it replies.",
+      "tags": ["switch", "flooding", "MAC-table"]
+    },
+    {
+      "id": "ch11-c10",
+      "front": "What is a MAC flooding attack, and how is it defended against?",
+      "back": "MAC flooding bombards a switch with frames using random fake source MAC addresses, filling the MAC address table until it runs out of memory. The overloaded switch then floods all frames out all ports (like a hub), enabling eavesdropping. Defense: port security — configure the switch to limit MAC addresses per port and shut down ports that violate the limit.",
+      "tags": ["attack", "MAC-flooding", "security", "port-security"]
+    },
+    {
+      "id": "ch11-c11",
+      "front": "What does ARP do, and what is the general format of an ARP request?",
+      "back": "ARP (Address Resolution Protocol) maps IP addresses to MAC addresses on a local network. An ARP request is a broadcast saying: 'Who has IP address X? Tell me your MAC address.' The device with that IP replies with its MAC address. The requester caches this mapping in its ARP cache.",
+      "tags": ["ARP", "layer2", "layer3", "protocol"]
+    },
+    {
+      "id": "ch11-c12",
+      "front": "What is ARP cache poisoning, and why is it dangerous?",
+      "back": "ARP cache poisoning sends fake ARP replies to corrupt other devices' ARP caches, making them associate an attacker's MAC address with a legitimate IP address (such as the router). All traffic intended for that IP then flows through the attacker's machine — a man-in-the-middle attack. It is dangerous because ARP has no authentication and any device on the local network can do it.",
+      "tags": ["ARP", "poisoning", "attack", "MITM"]
+    },
+    {
+      "id": "ch11-c13",
+      "front": "What is Dynamic ARP Inspection (DAI) and how does it protect against ARP poisoning?",
+      "back": "Dynamic ARP Inspection is a switch feature that validates ARP packets against a trusted database of IP-to-MAC mappings (built by monitoring DHCP assignments). If an ARP reply contains a mapping that contradicts the database, the switch drops the frame rather than forwarding it, preventing poisoned entries from spreading.",
+      "tags": ["DAI", "ARP", "defense", "switch"]
+    },
+    {
+      "id": "ch11-c14",
+      "front": "What is an evil twin Wi-Fi attack?",
+      "back": "An evil twin attack creates a rogue Wi-Fi access point with the same SSID as a legitimate network, often broadcasting a stronger signal. Devices automatically connect to the stronger signal and route all their traffic through the attacker's machine. The defense includes WPA2/WPA3 Enterprise with server certificate verification, and always using HTTPS for sensitive traffic.",
+      "tags": ["wifi", "evil-twin", "attack", "rogue-AP"]
+    },
+    {
+      "id": "ch11-c15",
+      "front": "What is the difference between WEP, WPA2, and WPA3?",
+      "back": "WEP (1999) was the original Wi-Fi security protocol and is completely broken — it can be cracked in minutes. WPA2 (2004) uses AES encryption and is secure when properly configured, but is vulnerable to offline dictionary attacks against the handshake in Personal mode. WPA3 (2018) adds Simultaneous Authentication of Equals (SAE), which prevents offline dictionary attacks and is the current recommended standard.",
+      "tags": ["wifi", "security", "WEP", "WPA2", "WPA3"]
+    },
+    {
+      "id": "ch11-c16",
+      "front": "What is a VLAN and why is it used for network security?",
+      "back": "A VLAN (Virtual Local Area Network) logically partitions a single physical switched network into multiple isolated broadcast domains using 802.1Q tags. From a security perspective, VLANs segment the network so that a compromised device on one VLAN cannot reach devices on another VLAN at Layer 2, limiting the blast radius of a compromise.",
+      "tags": ["VLAN", "segmentation", "security"]
+    },
+    {
+      "id": "ch11-c17",
+      "front": "What is 802.1X and why is it more secure than relying on MAC addresses?",
+      "back": "802.1X is a network access control standard that requires cryptographic authentication (username/password or certificate) before a device is allowed to connect to a network. It is more secure than MAC-based access because MAC addresses can be easily spoofed in software, while 802.1X credentials require proper cryptographic proof of identity.",
+      "tags": ["802.1X", "authentication", "security"]
+    },
+    {
+      "id": "ch11-c18",
+      "front": "What is VLAN hopping and how is it prevented?",
+      "back": "VLAN hopping is an attack that exploits misconfigured switches to send frames across VLAN boundaries that should be isolated. The most common method abuses the Dynamic Trunking Protocol (DTP). Prevention: explicitly configure all ports as access ports or trunk ports, disable DTP, and never use VLAN 1 for user traffic.",
+      "tags": ["VLAN", "hopping", "attack", "DTP"]
+    },
+    {
+      "id": "ch11-c19",
+      "front": "What is the MTU of a standard Ethernet frame and why does it matter?",
+      "back": "The MTU (Maximum Transmission Unit) for standard Ethernet is 1,500 bytes of payload. If data exceeds this size, it must be fragmented into multiple frames at Layer 3 (or higher) before transmission and reassembled at the destination. MTU mismatches between network segments can cause mysterious connectivity failures.",
+      "tags": ["MTU", "ethernet", "frame", "fragmentation"]
+    },
+    {
+      "id": "ch11-c20",
+      "front": "Why does HTTPS protect you even if the Wi-Fi network is compromised by an ARP poisoning attack?",
+      "back": "HTTPS encrypts the application layer data using TLS before it leaves your machine. Even if an attacker becomes a man-in-the-middle by ARP poisoning and intercepts your TCP connection, they see only encrypted ciphertext — the actual HTTP content is unreadable. This illustrates why defense must be layered: Layer 7 encryption compensates for Layer 2 weaknesses.",
+      "tags": ["HTTPS", "TLS", "ARP", "defense-in-depth", "security"]
+    }
+  ]
+}

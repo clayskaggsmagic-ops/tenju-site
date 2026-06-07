@@ -1,0 +1,95 @@
+{
+  "chapter": "ch49",
+  "cards": [
+    {
+      "id": "ch49-c01",
+      "front": "What is threat intelligence, and how does it differ from raw data?",
+      "back": "Threat intelligence is the product of collecting and analyzing raw information about adversaries to produce actionable understanding — context about who is attacking, with what tools, and using what behavioral patterns. Raw data (an IP address, a file hash) becomes intelligence only when analysis gives it meaning: this IP is used by ransomware group X, which is currently targeting healthcare organizations.",
+      "tags": ["threat-intelligence", "fundamentals"]
+    },
+    {
+      "id": "ch49-c02",
+      "front": "What are TTPs in the context of threat intelligence?",
+      "back": "TTPs stands for Tactics, Techniques, and Procedures — the behavioral patterns that characterize how a specific threat actor or group operates. Unlike specific indicators (file hashes, IP addresses), TTPs describe the attacker's method of operating. They are the highest-value, most durable form of intelligence because changing them requires the attacker to fundamentally retrain and retool.",
+      "tags": ["threat-intelligence", "TTPs"]
+    },
+    {
+      "id": "ch49-c03",
+      "front": "Explain the Pyramid of Pain and what it tells us about which types of indicators to prioritize.",
+      "back": "The Pyramid of Pain (by David Bianco) describes how painful it is for an attacker to change each type of indicator when defenders start blocking it. At the bottom: hash values (trivially changed). Then IP addresses, domain names, network/host artifacts, and tools. At the top: TTPs (most costly to change, requiring fundamental re-engineering). Defenders should prioritize developing TTP-based detection because it forces the most cost on attackers.",
+      "tags": ["threat-intelligence", "pyramid-of-pain"]
+    },
+    {
+      "id": "ch49-c04",
+      "front": "What is MITRE ATT&CK and how do defenders use it?",
+      "back": "MITRE ATT&CK is a publicly maintained framework cataloging adversary tactics, techniques, and sub-techniques with detection guidance and threat actor profiles. Defenders use it to: guide threat hunting by knowing which techniques to look for, assess detection coverage across the matrix, communicate precisely about attacker behavior, and identify gaps in their defensive program.",
+      "tags": ["ATT&CK", "MITRE"]
+    },
+    {
+      "id": "ch49-c05",
+      "front": "In MITRE ATT&CK, what is the difference between a tactic and a technique?",
+      "back": "A tactic is the high-level goal an attacker is trying to achieve at a stage of the intrusion (e.g., Initial Access, Persistence, Exfiltration). A technique is a specific method of achieving that tactic (e.g., Phishing is a technique under Initial Access; Scheduled Task is a technique under Persistence). Sub-techniques provide even more specific detail.",
+      "tags": ["ATT&CK", "tactics", "techniques"]
+    },
+    {
+      "id": "ch49-c06",
+      "front": "What is OSINT in threat intelligence, and what is its key limitation?",
+      "back": "OSINT (Open-Source Intelligence) is intelligence gathered from publicly available sources: vendor reports, government advisories, conference presentations, malware databases, and research papers. Its key limitation is that sophisticated attackers monitor public reporting about their tools and techniques and update their methods to evade the specific detections that have been published.",
+      "tags": ["threat-intelligence", "OSINT"]
+    },
+    {
+      "id": "ch49-c07",
+      "front": "What is an ISAC, and what is its value?",
+      "back": "An ISAC (Information Sharing and Analysis Center) is a sector-specific organization where member companies share threat intelligence with each other. Its value is that a detection by any member rapidly benefits all members: if one bank identifies a new phishing campaign targeting financial institutions and shares the indicators, all member banks can defend against it within hours, before the attackers target new victims.",
+      "tags": ["threat-intelligence", "ISAC"]
+    },
+    {
+      "id": "ch49-c08",
+      "front": "What are STIX and TAXII, and what problem do they solve?",
+      "back": "STIX (Structured Threat Information eXpression) is a standardized schema for expressing threat intelligence in a machine-readable format. TAXII (Trusted Automated eXchange of Intelligence Information) is the transport protocol for sharing STIX data. Together they solve the problem of intelligence sharing between organizations and tools: they allow threat indicators to be automatically ingested into SIEMs and security tools without manual re-entry.",
+      "tags": ["threat-intelligence", "STIX", "TAXII"]
+    },
+    {
+      "id": "ch49-c09",
+      "front": "What is threat hunting, and how does it differ from SIEM-based monitoring?",
+      "back": "Threat hunting is the proactive, hypothesis-driven practice of manually searching an environment for attacker activity that has not triggered any automated alert. SIEM monitoring is automated and alert-driven — it fires when rules are met. Threat hunting is human-driven — an analyst forms a hypothesis and goes looking, regardless of whether any alert has fired. Both are necessary; neither replaces the other.",
+      "tags": ["threat-hunting", "fundamentals"]
+    },
+    {
+      "id": "ch49-c10",
+      "front": "What makes a good threat hunting hypothesis?",
+      "back": "A good hunting hypothesis is specific and testable: it identifies what attacker technique might be present, what data to examine, and what would count as evidence for or against the hypothesis. 'There might be an attacker' is not a useful hypothesis. 'Based on threat intelligence about technique T1528, I hypothesize that if we are targeted, we will see OAuth tokens used from unusual locations' is actionable.",
+      "tags": ["threat-hunting", "hypothesis"]
+    },
+    {
+      "id": "ch49-c11",
+      "front": "What is stack counting in threat hunting?",
+      "back": "Stack counting is a hunting technique where you count the frequency of every unique instance of an artifact across a fleet (e.g., every PowerShell command, every scheduled task, every listening port). Commands or artifacts that appear only once or twice, especially at unusual times or on unusual machines, are statistical anomalies worth investigating — they stand out because attackers' actions are inherently rare compared to routine operations.",
+      "tags": ["threat-hunting", "techniques"]
+    },
+    {
+      "id": "ch49-c12",
+      "front": "What should a threat hunt produce even if no attacker activity is found?",
+      "back": "Even when no attacker is found, a hunt should produce new detection content: SIEM rules, behavioral detections, or watchlists based on what the hunter learned about what a specific technique looks like in their environment's data. This is the virtuous cycle — hunting converts investigative knowledge into improved automated detection coverage.",
+      "tags": ["threat-hunting", "detection"]
+    },
+    {
+      "id": "ch49-c13",
+      "front": "What are the three levels of threat intelligence?",
+      "back": "Strategic intelligence — high-level, non-technical, about the threat landscape and attacker motivations; consumed by senior leadership for resource decisions. Operational intelligence — about specific ongoing campaigns and how adversary groups operate; consumed by SOC managers and IR teams. Technical intelligence — specific IOCs and behavioral signatures; consumed by security tools and frontline analysts.",
+      "tags": ["threat-intelligence", "levels"]
+    },
+    {
+      "id": "ch49-c14",
+      "front": "Why does attribution — definitively identifying who is behind a cyberattack — matter less to most defenders than understanding attacker behavior?",
+      "back": "For most defenders, knowing the attacker's identity does not change the defensive response. What matters is understanding the behavioral pattern: the techniques used for initial access, lateral movement, persistence, and exfiltration. That pattern tells defenders where to look and what to detect, regardless of whether the attacker is a nation-state, a criminal group, or an individual. Attribution is politically and legally significant but operationally secondary to understanding TTPs.",
+      "tags": ["threat-intelligence", "attribution"]
+    },
+    {
+      "id": "ch49-c15",
+      "front": "What are the six steps of the intelligence lifecycle?",
+      "back": "Direction (what intelligence is needed?), Collection (gathering raw data), Processing (converting raw data into usable form), Analysis (converting processed data into actionable intelligence), Dissemination (getting intelligence to those who need it), and Feedback (consumers telling producers what was useful, enabling improvement).",
+      "tags": ["threat-intelligence", "lifecycle"]
+    }
+  ]
+}

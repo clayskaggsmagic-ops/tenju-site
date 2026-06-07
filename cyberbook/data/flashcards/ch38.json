@@ -1,0 +1,113 @@
+{
+  "chapter": "ch38",
+  "cards": [
+    {
+      "id": "ch38-c01",
+      "front": "What is the key difference between an online and an offline credential attack?",
+      "back": "An online attack is directed against a live authentication service (login page, SSH server), is limited by network speed and lockout policies, and the attacker receives real-time accept/reject feedback. An offline attack operates on a local copy of password data (usually hashes) at full hardware speed, with no lockout constraints.",
+      "tags": ["online-attack", "offline-attack", "fundamentals"]
+    },
+    {
+      "id": "ch38-c02",
+      "front": "Why do well-designed systems store password hashes instead of the passwords themselves?",
+      "back": "Hash functions are one-way: the hash cannot be reversed to reveal the original password. Storing hashes means that if an attacker steals the database, they get only hashes — they must then spend computational effort cracking them. The original password is never stored.",
+      "tags": ["hashing", "password-storage"]
+    },
+    {
+      "id": "ch38-c03",
+      "front": "What is a salt, and what attack does it prevent?",
+      "back": "A salt is a unique random value generated per user and combined with their password before hashing. Salts prevent rainbow table attacks because precomputed hash-to-password tables become useless: each user's hash is unique even if two users share the same password.",
+      "tags": ["salt", "rainbow-table", "hashing"]
+    },
+    {
+      "id": "ch38-c04",
+      "front": "What is key stretching, and which algorithms implement it for passwords?",
+      "back": "Key stretching uses password-hashing algorithms designed to require significant computation per attempt — typically performing thousands of internal rounds so each hash takes ~100ms. This cuts attacker throughput from billions to thousands of guesses per second. Standard algorithms are bcrypt, Argon2, and scrypt.",
+      "tags": ["key-stretching", "bcrypt", "Argon2", "scrypt"]
+    },
+    {
+      "id": "ch38-c05",
+      "front": "What is hashcat and how does it use GPUs?",
+      "back": "Hashcat is an open-source password-cracking tool that uses GPU acceleration to test billions of candidate passwords per second against captured hash databases. GPUs have thousands of parallel cores well-suited to the repetitive arithmetic of hashing, making them far faster than CPUs for cracking.",
+      "tags": ["hashcat", "GPU", "cracking"]
+    },
+    {
+      "id": "ch38-c06",
+      "front": "What is a dictionary attack?",
+      "back": "A dictionary attack tests passwords from a pre-built wordlist containing common passwords, leaked credentials, and natural language words. The rationale is that most people pick passwords from a psychologically accessible vocabulary, so real-world passwords cluster heavily in lists derived from previous breaches.",
+      "tags": ["dictionary-attack", "cracking"]
+    },
+    {
+      "id": "ch38-c07",
+      "front": "What is a rule-based attack and how does it extend a dictionary attack?",
+      "back": "A rule-based attack automatically applies transformation rules to every word in a dictionary: capitalizing the first letter, appending numbers, substituting letters for similar-looking digits (leet speak like 'a'→'4', 'e'→'3'), adding symbols, reversing words. This generates millions of derived candidates from a single wordlist entry.",
+      "tags": ["rule-based", "cracking", "leet-speak"]
+    },
+    {
+      "id": "ch38-c08",
+      "front": "What is password spraying and how does it avoid triggering account lockout?",
+      "back": "Password spraying tries one common password against many different accounts. Because each individual account sees only a single failed attempt (or a very small number), per-account lockout thresholds are never reached. The attack relies on the statistical certainty that some percentage of users at any large organization use the most common passwords.",
+      "tags": ["password-spraying", "online-attack", "lockout"]
+    },
+    {
+      "id": "ch38-c09",
+      "front": "What is credential stuffing?",
+      "back": "Credential stuffing uses known username-password pairs from previous data breaches and tests them against other services, exploiting the widespread human tendency to reuse passwords. Unlike brute force or spraying, it does not guess passwords — it uses credentials already proven valid somewhere.",
+      "tags": ["credential-stuffing", "password-reuse"]
+    },
+    {
+      "id": "ch38-c10",
+      "front": "What is pass-the-hash and what makes it different from password cracking?",
+      "back": "Pass-the-hash is a Windows technique where an attacker extracts a password hash from memory and uses it directly to authenticate to other systems — without ever knowing the underlying plaintext password. No cracking is needed because Windows NTLM authentication in certain configurations accepts the hash itself as proof of identity.",
+      "tags": ["pass-the-hash", "Windows", "NTLM", "credential-theft"]
+    },
+    {
+      "id": "ch38-c11",
+      "front": "What is Mimikatz?",
+      "back": "Mimikatz is an open-source Windows credential-extraction tool that pulls plaintext passwords, hashes, and Kerberos tickets from the LSASS process in memory. It is central to credential theft in enterprise environments because it allows an attacker who has compromised one machine to harvest credentials for other systems.",
+      "tags": ["mimikatz", "credential-theft", "Windows", "LSASS"]
+    },
+    {
+      "id": "ch38-c12",
+      "front": "What is Kerberoasting?",
+      "back": "Kerberoasting is an attack against Active Directory service accounts. Any authenticated domain user can request Kerberos service tickets for service accounts. Those tickets are encrypted with the service account's password hash. The attacker collects tickets and cracks them offline. Only low-privilege domain access is needed to collect the tickets.",
+      "tags": ["Kerberoasting", "Kerberos", "Active-Directory"]
+    },
+    {
+      "id": "ch38-c13",
+      "front": "Why does MFA completely defeat credential stuffing?",
+      "back": "MFA requires a second factor — typically something the attacker cannot obtain from the breach database, like a time-based code from an authenticator app or a hardware security key. Even with the correct username and password, the attacker cannot complete authentication without that second factor.",
+      "tags": ["MFA", "credential-stuffing", "defense"]
+    },
+    {
+      "id": "ch38-c14",
+      "front": "What is TOTP and how does it work?",
+      "back": "TOTP stands for Time-based One-Time Password. An authenticator app and the server share a secret key. Every thirty seconds both compute a six-digit code from the secret key and the current time. Because the code changes every thirty seconds and each code is usable only once, intercepting a TOTP code provides only a brief window of usefulness to an attacker.",
+      "tags": ["TOTP", "MFA", "authenticator"]
+    },
+    {
+      "id": "ch38-c15",
+      "front": "Why are hardware security keys (FIDO2/WebAuthn) more phishing-resistant than TOTP codes?",
+      "back": "Hardware keys using FIDO2 bind their cryptographic response to the exact origin (domain) of the site requesting authentication. A fake phishing site gets a response valid only for that fake site's origin, not the real site. This is different from TOTP codes, which are just numbers that can be intercepted and replayed by a real-time phishing proxy.",
+      "tags": ["FIDO2", "hardware-security-key", "MFA", "phishing-resistance"]
+    },
+    {
+      "id": "ch38-c16",
+      "front": "What makes long, random passwords significantly harder to crack than complex but short ones?",
+      "back": "Password strength is mathematically about the size of the search space. Length multiplies the search space exponentially — each additional character multiplies the number of possibilities by the character set size. A 12-character random password has an astronomically larger search space than an 8-character password with special characters. Short 'complex' passwords are also vulnerable to rule-based attacks that already model common substitution patterns.",
+      "tags": ["password-strength", "length", "brute-force"]
+    },
+    {
+      "id": "ch38-c17",
+      "front": "What is a rainbow table attack, and why does salting defeat it?",
+      "back": "A rainbow table is a precomputed database mapping hash values back to their original inputs, enabling near-instant password lookup. Salting defeats it because each user's unique salt means the precomputed table would need to be rebuilt separately for every possible salt — a computationally prohibitive requirement that eliminates the precomputation advantage entirely.",
+      "tags": ["rainbow-table", "salt", "defense"]
+    },
+    {
+      "id": "ch38-c18",
+      "front": "What is a SIEM and how does it help detect password spraying?",
+      "back": "A SIEM (Security Information and Event Management system) aggregates and correlates log data from across an organization. Individual per-account lockout cannot detect spraying because no single account sees enough failures. A SIEM correlates across all accounts simultaneously, detecting the signature pattern of the same password being tried across thousands of accounts in a short period.",
+      "tags": ["SIEM", "detection", "password-spraying"]
+    }
+  ]
+}

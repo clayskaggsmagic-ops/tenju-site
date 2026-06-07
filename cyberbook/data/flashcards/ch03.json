@@ -1,0 +1,113 @@
+{
+  "chapter": "ch03",
+  "cards": [
+    {
+      "id": "ch03-c01",
+      "front": "What problem does an operating system solve, and what are its two main responsibilities?",
+      "back": "The OS solves the problem of multiple programs needing to safely share hardware. Its two main responsibilities are: (1) resource management — allocating CPU time, RAM, and hardware access fairly among all programs; and (2) abstraction — providing a clean, uniform interface so programs don't need to know hardware specifics.",
+      "tags": ["os-fundamentals", "resource-management"]
+    },
+    {
+      "id": "ch03-c02",
+      "front": "What is the kernel, and at which hardware privilege level does it run?",
+      "back": "The kernel is the core component of the operating system — the part with direct, unrestricted access to the CPU, all RAM, and all hardware. On x86 processors, it runs in ring zero, the most privileged hardware ring. User applications run in ring three.",
+      "tags": ["kernel", "privilege-rings"]
+    },
+    {
+      "id": "ch03-c03",
+      "front": "What is the difference between kernel space and user space?",
+      "back": "Kernel space is the execution environment where the kernel runs — ring zero, with unrestricted access to all hardware and memory. User space is where ordinary applications run — ring three, with restricted access. User programs can only access hardware by making system calls, which transition briefly into kernel space.",
+      "tags": ["kernel-space", "user-space", "privilege"]
+    },
+    {
+      "id": "ch03-c04",
+      "front": "What is a system call, and why is it the only legitimate way for user programs to access hardware?",
+      "back": "A system call (syscall) is a controlled interface that lets a ring-three program ask the kernel to perform a privileged operation — reading a file, sending a network packet, allocating memory. It is the only legitimate interface because the CPU hardware enforces the privilege boundary: ring-three code literally cannot execute ring-zero instructions without triggering a hardware exception that transfers control to the kernel.",
+      "tags": ["system-calls", "privilege", "security"]
+    },
+    {
+      "id": "ch03-c05",
+      "front": "What is virtual memory and what security benefit does it provide?",
+      "back": "Virtual memory is a technique where each process is given the illusion of its own private address space. The kernel and MMU translate virtual addresses to physical RAM locations. The security benefit is process isolation: one process cannot read or write another process's virtual addresses because each process's virtual-to-physical mapping is completely separate.",
+      "tags": ["virtual-memory", "isolation", "security"]
+    },
+    {
+      "id": "ch03-c06",
+      "front": "What is a process, and how is it different from a program?",
+      "back": "A program is a static file on disk containing instructions. A process is an instance of a running program — it has been loaded into memory, given its own virtual address space, assigned CPU time, and is actively executing. Multiple processes can run from the same program file simultaneously (e.g., two instances of a text editor).",
+      "tags": ["processes", "os-fundamentals"]
+    },
+    {
+      "id": "ch03-c07",
+      "front": "What is a context switch, and why is it necessary for multitasking?",
+      "back": "A context switch is the kernel's act of saving one process's CPU state (registers, Program Counter, etc.) and restoring another's, allowing the CPU to quickly switch between processes. It is necessary because a typical computer has far fewer CPU cores than running processes — rapid context switching creates the illusion that all processes run simultaneously.",
+      "tags": ["context-switch", "scheduling", "multitasking"]
+    },
+    {
+      "id": "ch03-c08",
+      "front": "What is preemptive multitasking, and how does it protect against misbehaving programs?",
+      "back": "Preemptive multitasking means the kernel's scheduler can forcibly take the CPU away from any process at any time, without waiting for the process to yield. This prevents a misbehaving or malicious program from monopolizing the CPU and starving other programs — including the OS itself.",
+      "tags": ["scheduling", "preemptive", "security"]
+    },
+    {
+      "id": "ch03-c09",
+      "front": "What is the principle of least privilege, and why is it important in OS security?",
+      "back": "Least privilege means granting each program or user only the minimum permissions necessary to do their job. In OS security, it limits the damage from compromise: if a service running as a low-privilege user is exploited, the attacker only gains that user's limited permissions. If the same service ran as root, an exploited compromise would give the attacker unlimited control of the system.",
+      "tags": ["least-privilege", "security", "principles"]
+    },
+    {
+      "id": "ch03-c10",
+      "front": "What is root (or Administrator) on an operating system, and why is running software as root dangerous?",
+      "back": "Root (user ID zero on Unix/Linux) or Administrator on Windows is the all-powerful user with unrestricted access to all system resources — every file, every process, every hardware device. Running software as root is dangerous because any vulnerability or bug in that software can be exploited to gain full, unrestricted control of the entire system.",
+      "tags": ["root", "least-privilege", "security"]
+    },
+    {
+      "id": "ch03-c11",
+      "front": "What is a device driver, and why does the kernel control hardware access through them?",
+      "back": "A device driver is a kernel component that knows how to communicate with a specific hardware device and exposes a uniform interface to the OS. The kernel controls all hardware through drivers because user-space programs with direct hardware access could read other processes' network traffic, bypass disk access controls, or corrupt hardware state — the kernel's monopoly on hardware access is a critical security boundary.",
+      "tags": ["device-drivers", "hardware", "security"]
+    },
+    {
+      "id": "ch03-c12",
+      "front": "What is a hypervisor, and how does virtual machine isolation differ from process isolation?",
+      "back": "A hypervisor is software that creates and manages virtual machines, giving each VM the illusion of its own hardware. VM isolation is conceptually the same as process isolation — a boundary that prevents one VM from accessing another's memory — but operates at a larger scale: instead of isolating processes, the hypervisor isolates entire operating systems. A hypervisor vulnerability can allow a 'VM escape,' just as a kernel vulnerability can allow a privilege escalation.",
+      "tags": ["hypervisor", "vm", "isolation"]
+    },
+    {
+      "id": "ch03-c13",
+      "front": "What is Secure Boot, and what attack does it defend against?",
+      "back": "Secure Boot is a UEFI feature that cryptographically verifies the digital signature of the bootloader before running it. It defends against bootloader-level malware: without Secure Boot, an attacker with physical access (or a kernel vulnerability) could replace the legitimate bootloader with a malicious one that runs before the OS and all its security tools.",
+      "tags": ["secure-boot", "uefi", "firmware", "security"]
+    },
+    {
+      "id": "ch03-c14",
+      "front": "What is the MMU, and what does it do?",
+      "back": "The MMU — Memory Management Unit — is a hardware component of the CPU that translates virtual memory addresses to physical RAM addresses. It uses page tables maintained by the kernel. Every memory access by a user-space program goes through the MMU, which enforces that the process can only access pages mapped in its own page table.",
+      "tags": ["mmu", "virtual-memory", "hardware"]
+    },
+    {
+      "id": "ch03-c15",
+      "front": "What is paging in the context of memory management?",
+      "back": "Paging is the OS technique of moving memory pages from RAM to disk (into a swap file or swap partition) when RAM is scarce, and loading them back when needed. It allows systems to run more processes than physically fit in RAM, at the cost of performance when pages must be swapped. Security note: sensitive data paged to disk may persist in the swap file after a process terminates.",
+      "tags": ["paging", "memory", "swap"]
+    },
+    {
+      "id": "ch03-c16",
+      "front": "What is an interrupt, and how does it relate to the kernel?",
+      "back": "An interrupt is a signal — from hardware (a keypress, a network packet arriving, a disk read completing) or software — that causes the CPU to pause its current activity and run a specific kernel handler function. Interrupts are how the kernel responds to asynchronous events without wasting the CPU in a busy-wait loop.",
+      "tags": ["interrupts", "kernel", "hardware"]
+    },
+    {
+      "id": "ch03-c17",
+      "front": "What is sudo, and how does it embody the principle of least privilege?",
+      "back": "sudo ('superuser do') is a Unix command that lets specifically authorized users run individual commands as root, without permanently logging in as root. It embodies least privilege by making elevated privilege temporary, audited, and limited to specific commands — rather than leaving a root session open indefinitely where every action has unlimited power.",
+      "tags": ["sudo", "least-privilege", "unix"]
+    },
+    {
+      "id": "ch03-c18",
+      "front": "What security tool exploits the fact that all system calls pass through the kernel, and how does it work?",
+      "back": "System call filtering (on Linux, implemented through seccomp — secure computing mode) intercepts system calls before the kernel executes them and checks them against a policy. If a process makes a system call not on its allowed list, the kernel can terminate the process or return an error. This is how browser sandboxes and container security work: they severely restrict which system calls a potentially malicious program can make.",
+      "tags": ["seccomp", "system-calls", "sandboxing", "security"]
+    }
+  ]
+}

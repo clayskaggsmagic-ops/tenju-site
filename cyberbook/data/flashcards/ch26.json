@@ -1,0 +1,101 @@
+{
+  "chapter": "ch26",
+  "cards": [
+    {
+      "id": "ch26-c01",
+      "front": "What problem does a digital certificate solve?",
+      "back": "A digital certificate proves that a public key belongs to the entity it claims to belong to. Without certificates, you could encrypt a connection to an attacker who claims to be your bank — encrypted but to the wrong party.",
+      "tags": ["certificate", "identity", "public-key"]
+    },
+    {
+      "id": "ch26-c02",
+      "front": "What information does an X.509 certificate contain?",
+      "back": "The subject's identity (typically a domain name), the subject's public key, the issuing Certificate Authority's name, a validity period (start and end date), and the CA's digital signature over all of the above.",
+      "tags": ["x509", "certificate", "structure"]
+    },
+    {
+      "id": "ch26-c03",
+      "front": "What is a Certificate Authority (CA)?",
+      "back": "A CA is an organization that verifies the identity of certificate applicants and issues signed digital certificates attesting to that identity. CAs are trusted by browsers and operating systems.",
+      "tags": ["ca", "pki", "trust"]
+    },
+    {
+      "id": "ch26-c04",
+      "front": "What is the difference between a root CA and an intermediate CA?",
+      "back": "A root CA is at the top of the hierarchy; its certificate is self-signed and pre-embedded in browsers. An intermediate CA's certificate is signed by the root CA. Intermediates do day-to-day issuance, keeping the root key offline and rarely used.",
+      "tags": ["root-ca", "intermediate-ca", "hierarchy"]
+    },
+    {
+      "id": "ch26-c05",
+      "front": "How does a browser validate a TLS certificate when it connects to a website?",
+      "back": "The browser receives the server's certificate and the intermediate CA's certificate. It verifies the root CA's signature on the intermediate, then the intermediate's signature on the server certificate. If both are valid and neither is expired, the chain is trusted.",
+      "tags": ["certificate-chain", "validation", "tls"]
+    },
+    {
+      "id": "ch26-c06",
+      "front": "What does a padlock icon in a browser actually mean?",
+      "back": "Only that the connection is encrypted and that someone proved control of the domain. It does NOT mean the site is legitimate or trustworthy. A criminal can get a free DV certificate for a lookalike domain and display a padlock.",
+      "tags": ["padlock", "dv", "misconception"]
+    },
+    {
+      "id": "ch26-c07",
+      "front": "What is the difference between Domain Validation (DV) and Extended Validation (EV) certificates?",
+      "back": "DV certificates verify only that the applicant controls the domain — an automated process. EV certificates require rigorous manual verification of the organization's legal and operational existence. EV proves more about who the organization is; DV proves only domain control.",
+      "tags": ["dv", "ev", "validation-level"]
+    },
+    {
+      "id": "ch26-c08",
+      "front": "What is certificate revocation, and why is it needed?",
+      "back": "Revocation is the process of invalidating a certificate before it expires — for example, if the private key is stolen or the certificate was mistakenly issued. Without revocation, a compromised certificate remains valid for its full lifetime.",
+      "tags": ["revocation", "crl", "ocsp"]
+    },
+    {
+      "id": "ch26-c09",
+      "front": "What are the two main revocation mechanisms, and what is the problem with both?",
+      "back": "CRLs (Certificate Revocation Lists) are large, periodically published lists that can be stale and slow to download. OCSP (Online Certificate Status Protocol) is real-time but reveals to the CA which sites you visit. Both typically fail open when unreachable — browsers proceed as if the certificate is valid.",
+      "tags": ["crl", "ocsp", "revocation"]
+    },
+    {
+      "id": "ch26-c10",
+      "front": "What is OCSP stapling and what problem does it solve?",
+      "back": "OCSP stapling lets the web server fetch and cache a signed OCSP response and send it to the browser during the TLS handshake. This eliminates the separate OCSP request, preserving privacy and improving performance.",
+      "tags": ["ocsp-stapling", "tls", "privacy"]
+    },
+    {
+      "id": "ch26-c11",
+      "front": "What is Certificate Transparency (CT), and what problem does it address?",
+      "back": "CT requires CAs to submit every issued certificate to public, append-only logs. Domain owners can monitor these logs and detect fraudulent or mistaken certificates within minutes. CT makes rogue certificates visible without preventing them.",
+      "tags": ["certificate-transparency", "ct", "accountability"]
+    },
+    {
+      "id": "ch26-c12",
+      "front": "What is a Signed Certificate Timestamp (SCT)?",
+      "back": "An SCT is a cryptographic proof that a certificate was submitted to a CT log before issuance. Browsers require SCTs to be present in the certificate; a certificate without valid SCTs is rejected.",
+      "tags": ["sct", "certificate-transparency", "browser"]
+    },
+    {
+      "id": "ch26-c13",
+      "front": "What is the web of trust (in the context of PGP)?",
+      "back": "A decentralized trust model where individuals sign each other's public keys as personal vouching. If you trust Alice and Alice signed Bob's key, you can extend some trust to Bob. There is no central authority — trust emerges from a network of personal attestations.",
+      "tags": ["web-of-trust", "pgp", "decentralized"]
+    },
+    {
+      "id": "ch26-c14",
+      "front": "What are the main weaknesses of the web of trust compared to the CA model?",
+      "back": "The web of trust requires users to actively manage keys and trust levels, which most find impractical. It scales poorly beyond technical communities. The quality of identity verification varies because it depends on how carefully individuals checked identities before signing.",
+      "tags": ["web-of-trust", "usability", "scaling"]
+    },
+    {
+      "id": "ch26-c15",
+      "front": "What is DNSSEC, and what attack does it defend against?",
+      "back": "DNSSEC (DNS Security Extensions) adds digital signatures to DNS responses, allowing resolvers to verify responses are authentic and unmodified. It defends against DNS spoofing and cache poisoning — attacks where false IP addresses are returned for a domain name.",
+      "tags": ["dnssec", "dns", "spoofing"]
+    },
+    {
+      "id": "ch26-c16",
+      "front": "Why is the CA model considered fragile, and how is the community addressing it?",
+      "back": "Any of ~200 trusted root CAs can issue a valid certificate for any domain; a compromised or malicious CA can enable impersonation attacks. The community addresses this via Certificate Transparency (making all certs visible), shorter certificate lifetimes, stricter CA/Browser Forum rules, and rapid removal of misbehaving CAs from trust stores.",
+      "tags": ["ca", "fragility", "trust", "ct"]
+    }
+  ]
+}

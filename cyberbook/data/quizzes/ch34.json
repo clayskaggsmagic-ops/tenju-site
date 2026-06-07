@@ -1,0 +1,131 @@
+{
+  "chapter": "ch34",
+  "questions": [
+    {
+      "id": "ch34-q01",
+      "type": "mcq",
+      "prompt": "Which organization published the Cyber Kill Chain model in 2011?",
+      "choices": [
+        "MITRE Corporation",
+        "Lockheed Martin",
+        "SANS Institute",
+        "National Security Agency"
+      ],
+      "answer": 1,
+      "explanation": "Lockheed Martin published the Cyber Kill Chain in 2011, borrowing the 'kill chain' concept from military doctrine and applying it to cyberattack lifecycles. MITRE developed the ATT&CK framework separately."
+    },
+    {
+      "id": "ch34-q02",
+      "type": "mcq",
+      "prompt": "An attacker creates a malicious PDF that exploits a flaw in a document viewer and combines it with a back-door program. Which kill-chain phase does this describe?",
+      "choices": [
+        "Delivery",
+        "Exploitation",
+        "Weaponization",
+        "Installation"
+      ],
+      "answer": 2,
+      "explanation": "Weaponization is the phase where the attacker combines an exploit (the PDF flaw trigger) with a payload (the backdoor program). This happens entirely on the attacker's systems before any contact with the target."
+    },
+    {
+      "id": "ch34-q03",
+      "type": "mcq",
+      "prompt": "A defender notices that an attacker's malware is sending encrypted HTTPS traffic to an external server on port 443. Which kill-chain phase are they observing?",
+      "choices": [
+        "Installation",
+        "Actions on Objectives",
+        "Delivery",
+        "Command and Control"
+      ],
+      "answer": 3,
+      "explanation": "Command and Control (C2) is the phase where malware communicates with the attacker's infrastructure. Routing this traffic over HTTPS port 443 is a common technique to blend in with normal web traffic and evade firewall rules."
+    },
+    {
+      "id": "ch34-q04",
+      "type": "mcq",
+      "prompt": "Which of the following is the best example of passive reconnaissance?",
+      "choices": [
+        "Running nmap against the target's IP address range",
+        "Sending a ping sweep to discover live hosts",
+        "Reading the target company's public job postings to learn what software they use",
+        "Querying the target's web server for its software version"
+      ],
+      "answer": 2,
+      "explanation": "Passive reconnaissance uses publicly available information without any contact with the target's systems. Reading job postings leaves no trace on the target. The other options all send packets to the target's systems, making them active reconnaissance."
+    },
+    {
+      "id": "ch34-q05",
+      "type": "mcq",
+      "prompt": "What is the primary legal requirement that distinguishes a penetration tester from an attacker?",
+      "choices": [
+        "The penetration tester uses only open-source tools",
+        "The penetration tester has written authorization from the system owner",
+        "The penetration tester reports findings to law enforcement",
+        "The penetration tester does not exploit any vulnerability"
+      ],
+      "answer": 1,
+      "explanation": "Written authorization from the system owner is the legal boundary. Without it, applying attack techniques to a system is a crime regardless of intent or skill level. The tester's tools, whether findings are reported, and whether vulnerabilities are exploited are secondary considerations."
+    },
+    {
+      "id": "ch34-q06",
+      "type": "short",
+      "prompt": "Explain in your own words why the Kill Chain is valuable to defenders, not just attackers.",
+      "answer": "The Kill Chain shows defenders that attacks have multiple distinct phases, and each phase is an opportunity to detect and stop the intrusion. By mapping their existing controls against each phase, defenders can identify gaps and build layers of protection — so even if an attacker slips through one layer, they encounter another.",
+      "explanation": "A good answer should mention: (1) attacks are multi-phase, not single events; (2) each phase is a detection/stopping opportunity; (3) the chain structure enables gap analysis and layered defense."
+    },
+    {
+      "id": "ch34-q07",
+      "type": "short",
+      "prompt": "What is the difference between the MITRE ATT&CK framework and the Cyber Kill Chain? When would you use each?",
+      "answer": "The Kill Chain provides a high-level seven-phase view of the attack lifecycle — useful for strategic planning, gap analysis, and explaining intrusions to non-technical stakeholders. ATT&CK provides granular, technique-level detail (hundreds of specific techniques real attackers use) — useful for threat hunting, detection rule writing, security tool evaluation, and attribution analysis.",
+      "explanation": "A good answer distinguishes granularity (high-level vs. technique-level) and use cases (strategic vs. operational/technical)."
+    },
+    {
+      "id": "ch34-q08",
+      "type": "mcq",
+      "prompt": "A ransomware operator encrypts all files on a hospital's servers and demands payment. Which kill-chain phase does this represent?",
+      "choices": [
+        "Installation",
+        "Command and Control",
+        "Actions on Objectives",
+        "Exploitation"
+      ],
+      "answer": 2,
+      "explanation": "Encrypting files and demanding ransom is the attacker achieving their goal — this is 'Actions on Objectives,' the final phase of the Kill Chain. All prior phases (reconnaissance, weaponization, delivery, exploitation, installation, and C2) were preparation for this moment."
+    },
+    {
+      "id": "ch34-q09",
+      "type": "short",
+      "prompt": "Why is an insider threat particularly difficult to defend against using traditional perimeter security?",
+      "answer": "Insider threats already have legitimate access to the systems they abuse, so they bypass perimeter defenses entirely. Traditional security focuses on keeping outsiders out; insiders are already inside. Defending against insiders requires internal controls like least-privilege access (Chapter 25), behavioral monitoring, and separation of duties.",
+      "explanation": "A good answer should note that perimeter defenses (firewalls, VPNs, access gates) don't help when the attacker is already an authorized user, and should mention the need for internal controls."
+    },
+    {
+      "id": "ch34-q10",
+      "type": "mcq",
+      "prompt": "Why do attackers value patience and stealth above raw technical skill?",
+      "choices": [
+        "Because automated tools do all the difficult technical work",
+        "Because detection triggers investigation, which ends the attack and can lead to attribution",
+        "Because most targets have no security tools at all",
+        "Because speed of attack is irrelevant to success"
+      ],
+      "answer": 1,
+      "explanation": "If an attacker is detected, the attack ends — security teams can block access, change credentials, and begin forensic investigation that may lead back to the attacker. Stealth extends the attacker's window of operation and reduces risk of attribution. Patient, low-noise attackers are far harder to catch than fast, loud ones."
+    },
+    {
+      "id": "ch34-q11",
+      "type": "lab",
+      "prompt": "Hands-on: Explore the MITRE ATT&CK framework at attack.mitre.org on your own machine. Navigate to the Enterprise matrix and find the 'Persistence' tactic. List three specific techniques under that tactic and write one sentence for each explaining what the attacker does.",
+      "answer": "You should find techniques such as: 'Boot or Logon Autostart Execution' (attacker places malicious programs in startup locations so they run when the machine boots), 'Scheduled Task/Job' (attacker creates a scheduled task that runs their malware at regular intervals), and 'Create Account' (attacker creates a new user account to maintain access independently of their initial exploit).",
+      "explanation": "This lab builds familiarity with ATT&CK as a reference, develops the habit of reading technique descriptions carefully, and grounds the abstract concept of 'persistence' in concrete mechanisms. It is entirely legal and safe — you are only reading a public website."
+    },
+    {
+      "id": "ch34-q12",
+      "type": "short",
+      "prompt": "A small accounting firm is setting up its first security program. Based on what you know about threat actors, which category of attacker should they design their baseline defenses around, and why?",
+      "answer": "They should primarily design around opportunistic, financially motivated criminals — including ransomware operators and business email compromise scammers. A small accounting firm is unlikely to be the target of a sophisticated nation-state actor. Opportunistic attackers use automated tools to find unpatched systems and run phishing campaigns at scale, so strong basics — patching, email security, MFA (Chapter 24), and regular backups — address the most likely threats effectively.",
+      "explanation": "A good answer identifies the most likely threat actor for that specific target, explains why nation-state concerns are lower priority, and connects defenses to practical controls."
+    }
+  ]
+}

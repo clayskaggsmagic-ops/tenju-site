@@ -1,0 +1,107 @@
+{
+  "chapter": "ch10",
+  "cards": [
+    {
+      "id": "ch10-c01",
+      "front": "What is the OSI model and why was it created?",
+      "back": "The OSI (Open Systems Interconnection) model is a seven-layer conceptual framework for understanding network communication, developed by ISO in the early 1980s. It was created to standardize how different vendors' networking products could interoperate by defining clean interfaces between layers.",
+      "tags": ["OSI", "model", "fundamentals"]
+    },
+    {
+      "id": "ch10-c02",
+      "front": "Name the seven OSI layers from bottom to top (Layer 1 to Layer 7).",
+      "back": "1 — Physical, 2 — Data Link, 3 — Network, 4 — Transport, 5 — Session, 6 — Presentation, 7 — Application. Mnemonic (bottom to top): 'Please Do Not Throw Sausage Pizza Away.'",
+      "tags": ["OSI", "layers", "memorization"]
+    },
+    {
+      "id": "ch10-c03",
+      "front": "What is the job of the Physical Layer (Layer 1)?",
+      "back": "The Physical Layer converts bits into physical signals (voltages, light pulses, or radio waves) for transmission and converts received signals back into bits. It defines connectors, cable types, signal voltages, and clock speeds. It knows nothing about what the bits mean.",
+      "tags": ["OSI", "layer1", "physical"]
+    },
+    {
+      "id": "ch10-c04",
+      "front": "What is the job of the Data Link Layer (Layer 2), and what device operates here?",
+      "back": "The Data Link Layer organizes bits into frames, provides MAC addressing for local communication, detects transmission errors, and manages access to the shared medium. Switches operate at Layer 2, using MAC addresses to forward frames to the correct port.",
+      "tags": ["OSI", "layer2", "data-link", "switch"]
+    },
+    {
+      "id": "ch10-c05",
+      "front": "What is the job of the Network Layer (Layer 3), and what device operates here?",
+      "back": "The Network Layer provides logical (IP) addressing and routing — the ability to move a packet from any source to any destination across multiple networks. Routers operate at Layer 3, reading IP headers and forwarding packets based on their routing tables.",
+      "tags": ["OSI", "layer3", "network", "router"]
+    },
+    {
+      "id": "ch10-c06",
+      "front": "What is the job of the Transport Layer (Layer 4), and what are its two main protocols?",
+      "back": "The Transport Layer provides end-to-end communication between specific applications on different machines, using port numbers to identify which application is talking. Its two main protocols are TCP (reliable, ordered, connection-oriented) and UDP (fast, connectionless, best-effort).",
+      "tags": ["OSI", "layer4", "transport", "TCP", "UDP"]
+    },
+    {
+      "id": "ch10-c07",
+      "front": "What are the four layers of the TCP/IP model, from bottom to top?",
+      "back": "1 — Link Layer (covers physical + data link), 2 — Internet Layer (IP, ICMP, ARP), 3 — Transport Layer (TCP, UDP), 4 — Application Layer (HTTP, DNS, SMTP, SSH, etc.).",
+      "tags": ["TCP/IP", "model", "layers"]
+    },
+    {
+      "id": "ch10-c08",
+      "front": "How does the TCP/IP model relate to the OSI model?",
+      "back": "The TCP/IP model collapses the OSI model's seven layers into four. The TCP/IP Link Layer covers OSI Layers 1–2. The TCP/IP Internet Layer corresponds to OSI Layer 3. The TCP/IP Transport Layer matches OSI Layer 4. The TCP/IP Application Layer combines OSI Layers 5, 6, and 7.",
+      "tags": ["TCP/IP", "OSI", "comparison"]
+    },
+    {
+      "id": "ch10-c09",
+      "front": "What is encapsulation in networking?",
+      "back": "Encapsulation is the process of wrapping data with additional header (and sometimes trailer) information as it passes down the layer stack at the sender. Each layer adds its own header before passing the data to the layer below, so by the time data reaches the Physical Layer, it carries headers from every layer above.",
+      "tags": ["encapsulation", "layers", "fundamentals"]
+    },
+    {
+      "id": "ch10-c10",
+      "front": "What is decapsulation?",
+      "back": "Decapsulation is the reverse of encapsulation — the process of removing headers layer by layer as data travels up the stack at the receiving end. Each layer reads and removes its own header, then passes the inner data to the layer above.",
+      "tags": ["decapsulation", "layers", "fundamentals"]
+    },
+    {
+      "id": "ch10-c11",
+      "front": "What are the PDU (Protocol Data Unit) names for Layers 1 through 4?",
+      "back": "Layer 1 (Physical): bit. Layer 2 (Data Link): frame. Layer 3 (Network): packet. Layer 4 (Transport): segment (TCP) or datagram (UDP).",
+      "tags": ["PDU", "layers", "terminology"]
+    },
+    {
+      "id": "ch10-c12",
+      "front": "Why do MAC addresses change at each router hop, while IP addresses stay the same end-to-end?",
+      "back": "MAC addresses are Layer 2 — local, hop-by-hop identifiers used only within a single network segment. Each router strips the incoming frame's Layer 2 header and creates a new frame with new MAC addresses appropriate for the next network segment. IP addresses are Layer 3 — global, end-to-end identifiers that remain unchanged across the entire journey.",
+      "tags": ["MAC", "IP", "routing", "layers"]
+    },
+    {
+      "id": "ch10-c13",
+      "front": "Why does a Layer 3 firewall miss Layer 7 application attacks?",
+      "back": "A Layer 3 firewall only inspects IP headers — source/destination address, protocol. It cannot see the application-layer payload carried inside. Malicious content like SQL injection commands lives in the Layer 7 HTTP payload, which passes through a Layer 3 firewall without inspection.",
+      "tags": ["security", "firewall", "layers", "attack"]
+    },
+    {
+      "id": "ch10-c14",
+      "front": "Where does TLS (Transport Layer Security) fit in the OSI model?",
+      "back": "TLS sits awkwardly between Layer 4 and Layer 7. It uses TCP (Layer 4) for transport but encrypts Application Layer (Layer 7) data before handing it to TCP. Some describe TLS as a Layer 6 (Presentation) function. In practice, it crosses layer boundaries — real protocols often do not fit cleanly into seven-layer categories.",
+      "tags": ["TLS", "HTTPS", "security", "layers"]
+    },
+    {
+      "id": "ch10-c15",
+      "front": "What is a port number, and at which OSI layer does it operate?",
+      "back": "A port number is a 16-bit number used by the Transport Layer (Layer 4) to identify which application on a machine is the source or destination of a connection. It is like an apartment number: the IP address gets you to the building (the machine), and the port number identifies the specific apartment (application).",
+      "tags": ["port", "layer4", "transport"]
+    },
+    {
+      "id": "ch10-c16",
+      "front": "What is defense in depth and why does the layer model support it?",
+      "back": "Defense in depth is a security strategy of using independent defensive mechanisms at multiple layers. Because attacks target specific layers that other-layer devices cannot see, combining a Layer 2 switch with port security, a Layer 3 router with ACLs, a Layer 4 firewall, and a Layer 7 web application firewall catches attacks that any single layer alone would miss.",
+      "tags": ["security", "defense-in-depth", "layers"]
+    },
+    {
+      "id": "ch10-c17",
+      "front": "Name three protocols at the TCP/IP Application Layer and one at the Internet Layer.",
+      "back": "Application Layer examples: HTTP (web page requests), DNS (domain name resolution), SMTP (email sending), SSH (secure remote access). Internet Layer example: IP (Internet Protocol), ICMP (ping diagnostics), or ARP (IP-to-MAC address mapping).",
+      "tags": ["protocols", "TCP/IP", "application", "internet-layer"]
+    }
+  ]
+}

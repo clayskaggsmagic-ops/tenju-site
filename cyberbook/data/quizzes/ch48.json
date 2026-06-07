@@ -1,0 +1,131 @@
+{
+  "chapter": "ch48",
+  "questions": [
+    {
+      "id": "ch48-q01",
+      "type": "mcq",
+      "prompt": "Which PICERL phase involves removing malware, closing vulnerabilities, disabling compromised accounts, and eliminating every attacker foothold from the environment?",
+      "choices": [
+        "Containment",
+        "Identification",
+        "Eradication",
+        "Recovery"
+      ],
+      "answer": 2,
+      "explanation": "Eradication is the phase where the attacker and all their persistence mechanisms are removed from the environment. Containment limits damage but does not fully remove the attacker. Recovery restores systems after eradication is complete. Identification determines that an incident occurred and characterizes its scope."
+    },
+    {
+      "id": "ch48-q02",
+      "type": "mcq",
+      "prompt": "A forensic investigator creates an exact bit-for-bit copy of a compromised server's hard drive and records SHA-256 hashes of both the original and the copy. Why is the hash comparison important?",
+      "choices": [
+        "It compresses the image to save storage space",
+        "It proves the forensic copy is identical to the original, so any later claim that the evidence was modified can be disproven",
+        "It encrypts the forensic image so only authorized personnel can open it",
+        "It speeds up analysis by indexing the image's contents"
+      ],
+      "answer": 1,
+      "explanation": "Cryptographic hashes create a mathematical fingerprint of the data. If the hash of the copy matches the hash of the original, the copy is provably identical. Any modification to the image — even one changed bit — produces a completely different hash, making tampering detectable and preserving the evidence's legal admissibility."
+    },
+    {
+      "id": "ch48-q03",
+      "type": "mcq",
+      "prompt": "Investigators discover malware that left no files on disk and was only found by examining a RAM capture. What type of malware is this?",
+      "choices": [
+        "A rootkit",
+        "Ransomware",
+        "Fileless malware",
+        "A worm"
+      ],
+      "answer": 2,
+      "explanation": "Fileless malware operates entirely in memory and writes nothing to disk, evading traditional disk-based forensics. It can only be detected through memory forensics (analyzing a RAM capture), behavioral monitoring while the system is running, or EDR telemetry. Rootkits, ransomware, and worms typically leave files on disk."
+    },
+    {
+      "id": "ch48-q04",
+      "type": "mcq",
+      "prompt": "During an active incident, the IR team uses corporate Slack to coordinate the response. The attacker had previously compromised the organization's Slack workspace. What mistake has the IR team made?",
+      "choices": [
+        "They should have waited for legal approval before communicating",
+        "They communicated over a compromised channel, potentially revealing their response plans to the attacker",
+        "Slack is not approved for incident response under most regulations",
+        "They should have used email instead of Slack"
+      ],
+      "answer": 1,
+      "explanation": "Communicating over infrastructure the attacker has access to reveals the response plans to the attacker, who can adapt to avoid detection or take evasive action. Out-of-band communication channels — uncompromised platforms, personal phones, Signal — must be pre-established and used during incidents involving compromised internal systems."
+    },
+    {
+      "id": "ch48-q05",
+      "type": "mcq",
+      "prompt": "An organization experiences a ransomware incident. A junior analyst immediately wipes and reinstalls the operating system on the affected server. What is the primary problem with this action?",
+      "choices": [
+        "The reinstallation may take too long, extending downtime",
+        "The wipe destroyed forensic evidence needed to understand how the attacker got in, making it impossible to prevent recurrence",
+        "The server's software licenses may be violated by reinstallation",
+        "Ransomware typically survives reinstallation by infecting the firmware"
+      ],
+      "answer": 1,
+      "explanation": "Wiping a compromised system before forensic investigation destroys the evidence needed to understand the root cause — how the attacker entered, what they did, and what persistence they established. Without this understanding, the same vulnerability will be re-exploited. This is one of the most common and costly mistakes in incident response."
+    },
+    {
+      "id": "ch48-q06",
+      "type": "short",
+      "prompt": "Explain the concept of chain of custody in digital forensics and describe what happens to evidence admissibility if the chain of custody is broken.",
+      "answer": "Chain of custody is the documented record of who had access to a piece of evidence at every step from initial collection through analysis and presentation in proceedings. It is maintained by logging: who collected the evidence, when, the identifiers of the evidence (like a drive serial number and hash), and every person or organization it was handed to or stored with. If the chain of custody has a gap — a period where the evidence's location or handlers are unaccounted for — it creates doubt about whether the evidence could have been tampered with during that period. In criminal proceedings, a broken chain of custody can result in evidence being excluded as unreliable. In regulatory investigations, it undermines the credibility of the findings.",
+      "explanation": "A complete answer defines chain of custody, explains what it documents (who, when, evidence identifiers), and explains what happens (admissibility risk, credibility damage) when a gap exists."
+    },
+    {
+      "id": "ch48-q07",
+      "type": "short",
+      "prompt": "You arrive to investigate a compromised Windows workstation that is still powered on. The owner says they found suspicious processes running. List three categories of volatile evidence you should collect before powering the machine off, and explain why each is valuable.",
+      "answer": "Three categories of volatile evidence and their value: (1) RAM contents — a full memory image captured with a tool like WinPmem reveals running processes, open network connections, decrypted data in memory, and fileless malware that has no disk presence. (2) Running processes and parent-child relationships — capturing the process tree at the moment of investigation shows exactly what was executing and how processes relate to each other; an attacker tool running as a child of an unusual parent is immediately suspicious. (3) Active network connections — listing which processes have open connections and to which IP addresses reveals live command-and-control communications that may not appear in any log; this can directly identify the attacker's infrastructure.",
+      "explanation": "Any three well-explained categories from this list score full marks: RAM, process list, network connections, shell/PowerShell history, clipboard, logged-in users. The key is explaining why each is volatile (lost on power-off) and what forensic value it provides."
+    },
+    {
+      "id": "ch48-q08",
+      "type": "mcq",
+      "prompt": "A forensic investigator finds a file on a compromised system whose user-visible 'created' timestamp says 2019, but the NTFS MFT record shows the metadata was changed yesterday. What is the most likely explanation?",
+      "choices": [
+        "The file was legitimately copied from an older backup",
+        "The file's hash was modified to match an older file",
+        "The attacker performed timestomping — modifying the user-visible timestamps to disguise when the file was actually installed",
+        "The system clock was set incorrectly during file creation"
+      ],
+      "answer": 2,
+      "explanation": "Timestomping is an anti-forensics technique where attackers change user-visible filesystem timestamps to make malware appear to have been installed long ago. The MFT record's own change timestamp, which records when the metadata itself changed, is harder to fake and reveals the discrepancy. The MFT timestamp being recent while user timestamps show 2019 is a classic timestomping indicator."
+    },
+    {
+      "id": "ch48-q09",
+      "type": "short",
+      "prompt": "Describe the purpose of the Lessons Learned phase and explain why organizations that skip it tend to experience repeated incidents.",
+      "answer": "The Lessons Learned phase is a structured post-incident review — typically held one to two weeks after the incident is resolved — that asks: How did the attacker get in? What controls failed or were absent? Why did detection take as long as it did? What response actions worked and what was slow or missing? Its output is concrete improvement actions with owners and deadlines. Organizations that skip it fail to address root causes, leaving the same vulnerabilities and process gaps that enabled the first incident in place. Attackers using similar techniques — or the same attacker trying again — find the same open doors. The lessons learned phase is what converts painful experience into organizational resilience.",
+      "explanation": "A good answer explains what Lessons Learned reviews ask, what they produce (specific action items, not just conversation), and the mechanism by which skipping them leads to repeated incidents (root causes unaddressed)."
+    },
+    {
+      "id": "ch48-q10",
+      "type": "mcq",
+      "prompt": "What type of data does a forensic analysis of the Windows Prefetch folder most reliably reveal?",
+      "choices": [
+        "Which user accounts exist on the system",
+        "The contents of deleted files",
+        "Which programs have been executed on the system, and when",
+        "Which network connections the system made"
+      ],
+      "answer": 2,
+      "explanation": "Windows Prefetch files record the execution history of programs — which programs ran, the last time they ran, and how many times they have run. This is particularly valuable for finding evidence of attacker tools that were subsequently deleted: the file is gone, but the prefetch entry showing it was executed may persist. Network connections are found in memory, event logs, and NetFlow data, not prefetch files."
+    },
+    {
+      "id": "ch48-q11",
+      "type": "lab",
+      "prompt": "On your own Windows computer, open File Explorer and navigate to C:\\Windows\\Prefetch (you may need to enable 'Show hidden items' in the View menu). Note the file names and 'Date modified' timestamps. Each .pf file corresponds to a program that has been run. Pick three prefetch files and search online for what each program does. What does this tell you about what has been running on your system? (This is read-only — do not delete any files.)",
+      "answer": "You should see files named like 'CHROME.EXE-XXXXXXXX.pf', 'EXPLORER.EXE-XXXXXXXX.pf', etc. The hex suffix is derived from the program's path. The Date Modified timestamp corresponds to the last time that program ran. Most entries should correspond to programs you recognize. If you see an unfamiliar .pf file, the name and a web search can often identify what ran. This exercise illustrates that your system maintains an execution history that persists even after programs are deleted.",
+      "explanation": "This safe, read-only exercise demonstrates what prefetch files look like in practice and builds intuition for why attackers who delete tools may still leave traces. It teaches the student to think like a forensic investigator looking at a real artifact type."
+    },
+    {
+      "id": "ch48-q12",
+      "type": "short",
+      "prompt": "Explain the trade-off between immediately powering off a compromised machine versus leaving it running during an incident response, and describe the approach that best balances the two concerns.",
+      "answer": "The trade-off: powering off immediately preserves disk evidence (non-volatile) but destroys all volatile evidence — RAM contents, running processes, open network connections, and any fileless malware that has no disk presence. Leaving the machine running preserves volatile evidence but allows the attacker to continue activity, potentially overwrite evidence as the system operates, or detect the investigation and take evasive action. The best-practice approach is live response: before powering off, use forensic tools to capture a full RAM image, enumerate running processes and network connections, and collect key volatile artifacts. Then power off and acquire a forensic disk image. This way both volatile and non-volatile evidence are preserved.",
+      "explanation": "A good answer correctly identifies both sides of the trade-off and describes live response as the resolution. Students who recommend only one approach without acknowledging the other miss the central tension of modern forensics."
+    }
+  ]
+}

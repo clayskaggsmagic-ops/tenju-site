@@ -1,0 +1,113 @@
+{
+  "chapter": "ch44",
+  "cards": [
+    {
+      "id": "ch44-c01",
+      "front": "What is defense in depth?",
+      "back": "Defense in depth is the security principle of using multiple independent, overlapping layers of controls so that the failure of any single control does not produce a total compromise. Like a castle with a moat, gatehouse, outer wall, inner wall, and locked treasury — each layer must be defeated independently.",
+      "tags": ["defense-in-depth", "principles"]
+    },
+    {
+      "id": "ch44-c02",
+      "front": "What is a security control?",
+      "back": "A security control is any measure — technical, procedural, or physical — that reduces a security risk. Firewalls, employee training, and locked server-room doors are all controls, just operating at different levels.",
+      "tags": ["controls", "fundamentals"]
+    },
+    {
+      "id": "ch44-c03",
+      "front": "What is the principle of least privilege?",
+      "back": "Least privilege states that every user, process, and system component should have exactly the permissions it needs to do its job — no more. This limits damage when something is compromised, because the attacker inherits only minimal permissions.",
+      "tags": ["least-privilege", "principles"]
+    },
+    {
+      "id": "ch44-c04",
+      "front": "What is separation of duties?",
+      "back": "Separation of duties means that no single person or process has complete end-to-end control over a sensitive operation. The person who approves a payment should differ from the person who processes it, making unilateral abuse or compromise much harder.",
+      "tags": ["separation-of-duties", "principles"]
+    },
+    {
+      "id": "ch44-c05",
+      "front": "What does 'fail-safe defaults' mean in security?",
+      "back": "Fail-safe defaults means a system's default configuration is the most restrictive possible — deny all, allow specific. Access is explicitly granted as needed, rather than everything being allowed and only the bad things blocked.",
+      "tags": ["fail-safe", "principles"]
+    },
+    {
+      "id": "ch44-c06",
+      "front": "What is the principle of economy of mechanism?",
+      "back": "Economy of mechanism says security systems should be as simple as possible. Complexity increases the number of ways a system can fail and makes it harder for humans to reason about whether it is actually secure.",
+      "tags": ["economy-of-mechanism", "principles"]
+    },
+    {
+      "id": "ch44-c07",
+      "front": "What is open design, and why is it important?",
+      "back": "Open design means a system's security should not depend on keeping its design secret. Good security relies on mathematical hardness or sound procedures, not on obscurity. If the only protection is that attackers don't know how the system works, that protection is very weak.",
+      "tags": ["open-design", "principles"]
+    },
+    {
+      "id": "ch44-c08",
+      "front": "What is complete mediation?",
+      "back": "Complete mediation requires that every access to every resource be checked against the access control policy at the moment of access — not just once at login. This prevents attacks that exploit stale, cached permission checks.",
+      "tags": ["complete-mediation", "principles"]
+    },
+    {
+      "id": "ch44-c09",
+      "front": "What is a DMZ in network security?",
+      "back": "A DMZ, or Demilitarized Zone, is a network zone between the internet and the internal network. It hosts publicly accessible services like web servers, keeping them reachable from the outside while isolating them from sensitive internal systems.",
+      "tags": ["DMZ", "architecture", "network-zones"]
+    },
+    {
+      "id": "ch44-c10",
+      "front": "What is zero trust?",
+      "back": "Zero trust is an architecture philosophy summarized as 'never trust, always verify.' It assumes every connection — even from inside the traditional corporate network — is potentially hostile, requiring continuous authentication and authorization checks for every resource access.",
+      "tags": ["zero-trust", "architecture"]
+    },
+    {
+      "id": "ch44-c11",
+      "front": "What is a security architecture?",
+      "back": "A security architecture is the set of deliberate design decisions — about which systems exist, how they connect, where controls sit, and what the rules of trust are — that collectively determine how secure an overall system or organization is.",
+      "tags": ["architecture", "fundamentals"]
+    },
+    {
+      "id": "ch44-c12",
+      "front": "What is a jump server (bastion host)?",
+      "back": "A jump server, also called a bastion host, is a single, heavily-hardened server through which all administrative access to a sensitive network zone must pass. It provides a controlled choke point, a clear audit trail, and a single system to harden and watch intensively.",
+      "tags": ["jump-server", "bastion-host", "architecture"]
+    },
+    {
+      "id": "ch44-c13",
+      "front": "What is threat modeling?",
+      "back": "Threat modeling is the practice of systematically asking: what are we protecting, from whom, and what are the likely attack paths? The answers guide security design decisions so controls target real risks rather than imagined ones.",
+      "tags": ["threat-modeling", "risk"]
+    },
+    {
+      "id": "ch44-c14",
+      "front": "What are the four responses to a risk?",
+      "back": "The four responses to a risk are: mitigate it (put controls in place), transfer it (buy insurance or outsource), avoid it (stop the risky activity), or accept it (consciously decide the risk is small enough to live with).",
+      "tags": ["risk-management", "fundamentals"]
+    },
+    {
+      "id": "ch44-c15",
+      "front": "What is a honeypot?",
+      "back": "A honeypot is a fake system or resource designed to attract attackers. Every action taken against it is logged and analyzed, giving defenders intelligence about attacker techniques and buying time to respond.",
+      "tags": ["honeypot", "deception", "architecture"]
+    },
+    {
+      "id": "ch44-c16",
+      "front": "What is the 'defender's dilemma'?",
+      "back": "The defender's dilemma is the asymmetry that attackers only need to find one way in while defenders must close every possible way in, across all systems, forever. Defense in depth helps by making each successful attack less catastrophic, even though the asymmetry itself cannot be eliminated.",
+      "tags": ["defender-dilemma", "principles"]
+    },
+    {
+      "id": "ch44-c17",
+      "front": "What is attack surface?",
+      "back": "The attack surface is the total set of points where an attacker could try to enter or extract data from a system — open ports, running services, user accounts, APIs, physical access points. Reducing the attack surface is a primary goal of security architecture.",
+      "tags": ["attack-surface", "fundamentals"]
+    },
+    {
+      "id": "ch44-c18",
+      "front": "In a three-tier architecture, what are the three tiers and their security roles?",
+      "back": "The three tiers are: the presentation tier (web front-ends, in a DMZ, directly exposed but hardened); the application tier (business logic, behind a firewall, not directly reachable from the internet); and the data tier (databases and sensitive storage, only reachable from the application tier).",
+      "tags": ["three-tier", "architecture"]
+    }
+  ]
+}

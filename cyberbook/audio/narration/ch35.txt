@@ -1,0 +1,243 @@
+Chapter 35. Reconnaissance: Footprinting a Target.
+
+The Intelligence Phase.
+
+Before a professional thief walks into a building, they walk past it. They note the door types, the camera positions, when staff arrive and leave, whether the loading dock is guarded on weekends. They don't steal anything during this phase. They gather information. The actual approach comes later, informed by everything they've learned.
+
+In the cyber world, this phase is called reconnaissance — sometimes called "recon" for short, or "footprinting" when we talk about mapping a specific target's digital infrastructure. It is the first phase of the Cyber Kill Chain we met in Chapter 34. And it is, without exaggeration, the phase where many attacks are won or lost before they've truly begun.
+
+A professional attacker who has done thorough reconnaissance walks into the exploitation phase knowing: which servers are running which software versions, which of those versions have known vulnerabilities, which employees have the most access to sensitive systems, what email address format the company uses, what technologies their website is built on, and often much more. That knowledge turns a difficult, noisy, blunt attack into a precise, quiet one.
+
+For defenders, understanding reconnaissance has two direct benefits. First, it reveals what information you're giving away without realizing it — the publicly visible surface that an attacker maps before you're ever aware you're being studied. Second, it shows you exactly what an attacker learns in the early phases, so you can prioritize reducing the most useful intelligence.
+
+A reminder that applies throughout this chapter and the rest of Part V: all reconnaissance techniques must be applied only to your own systems, your own accounts, and practice environments you've been authorized to use. We'll point you to safe, legal resources throughout. Footprinting systems or networks you don't own is illegal regardless of whether you take any further action.
+
+Passive vs. Active Reconnaissance: The Critical Distinction.
+
+Every reconnaissance technique falls into one of two categories: passive or active.
+
+Passive reconnaissance gathers information that is already publicly available, without ever making direct contact with the target's systems. Think of it as going to the library and reading everything ever written about someone. You haven't knocked on their door. You haven't sent them so much as a ping. Your target has no way to know you're researching them, because every source you're consulting is already public. Passive recon leaves zero footprint on the target.
+
+Active reconnaissance goes further: the attacker sends packets or requests directly to the target's systems to observe how they respond. Port scans, DNS queries sent to the target's name servers, grabbing a web server's response headers — all of these touch the target. They leave potential traces in server logs and firewall logs. A well-monitored network can detect active reconnaissance, and some security tools are specifically tuned to flag it.
+
+The distinction matters enormously from a legal perspective too. In many jurisdictions, passive reconnaissance using public sources is completely legal — the information was made public and you're simply reading it. Active reconnaissance is more legally complex: even sending network probes to systems you don't own can violate laws like the Computer Fraud and Abuse Act, regardless of whether any damage results. When conducting authorized penetration tests, testers should clarify with their client exactly what type of reconnaissance is in scope and whether active scanning is authorized.
+
+For this chapter, we'll focus primarily on passive reconnaissance and OSINT — Open Source Intelligence — because it provides the richest picture of what an attacker can learn before ever touching a target, and it's the phase most people underestimate. We'll pick up active reconnaissance in Chapter 36, where scanning takes center stage.
+
+What Is a "Footprint"?.
+
+Before diving into specific techniques, let's define what we're trying to map. The term "footprint" refers to the complete picture of a target organization's digital presence and technical infrastructure. A complete footprint includes:
+
+The organization's IP address ranges — the blocks of numerical addresses (we learned about IP addresses in Chapter 12) that the organization controls or uses. Think of these as the postal zones where their buildings are located.
+
+Their domain names — the human-readable web addresses like example-company.com that map to those IP addresses. A large organization may own dozens or hundreds of domains: for their main website, regional offices, products, acquisitions, and test environments.
+
+Their DNS records — the database entries that tell the internet how to reach their services. Different record types reveal different things: which servers handle their email (MX records), which names map to which IP addresses (A records), text records that often contain security policy information (SPF and DMARC records for email), and more. We met DNS deeply in Chapter 15.
+
+Their network services — which TCP and UDP ports are open and accepting connections on their internet-facing systems (ports are the numbered channels we met in Chapter 14). Open ports reveal what services the organization is running.
+
+Their software stack — what web server software powers their site, what operating system their public servers appear to run, what third-party services they depend on. These clues are often visible in HTTP response headers, error messages, and website source code (Chapter 17 covers HTTP).
+
+Their employees — names, job titles, email addresses, phone numbers, LinkedIn profiles, social media accounts, and any technical information employees have shared publicly (GitHub repositories, conference presentations, blog posts).
+
+Their organizational structure — who the key technical contacts are, what vendors they use, what cloud providers they depend on, what their legal and regulatory filings reveal about their business.
+
+Mapping all of this is footprinting. Let's go through the main OSINT categories.
+
+Search Engines as Reconnaissance Tools.
+
+The most accessible passive reconnaissance tool is one you use every day: a search engine. But search engines have capabilities that go far beyond typing a company name and reading their homepage.
+
+Advanced search operators let you craft highly specific queries. Google, for example, supports a feature called Google Dorks — a term coined by security researchers to describe creative use of Google's advanced syntax to find information the target may not have intended to make public.
+
+The "site:" operator restricts results to a specific domain. Searching "site:example.com" shows you every page Google has indexed from that domain — which can reveal forgotten test pages, development sites, and content the organization doesn't prominently link to. The "filetype:" operator finds specific file types: a search for "site:example.com filetype:pdf" finds PDFs hosted on that domain, which might include employee directories, internal presentations accidentally made public, or network diagrams. The "intitle:" and "inurl:" operators find pages where specific words appear in the page title or URL.
+
+A particularly valuable combination is searching for configuration files, backup files, or administrative interfaces that were accidentally left public. Researchers maintain databases of known Google Dork queries that reveal misconfigured systems — the best-known is the Google Hacking Database, maintained at exploit-db.com. For defenders, this is a sobering resource: it shows exactly what a patient attacker can find about you through a search engine.
+
+The Wayback Machine, operated by the Internet Archive at web.archive.org, stores historical snapshots of websites. For an attacker, this is valuable because organizations regularly remove sensitive information from their websites — but if the Wayback Machine archived it first, it may still be accessible. Defenders can request removal of sensitive content from the Wayback Machine, but many don't know this option exists.
+
+The key takeaway for defenders: search engines index your public-facing content and may retain it indefinitely. Content you remove from your site today may be accessible via caches and archives for years.
+
+WHOIS and Domain Registration Data.
+
+Every domain name on the internet — every web address ending in .com, .org, .net, and hundreds of other suffixes — must be registered through a domain registrar. That registration creates a public record called WHOIS data (pronounced "who is," because it was originally a command you ran to ask "who owns this domain?").
+
+Historically, WHOIS records contained the full name, address, phone number, and email address of the person or organization that registered the domain. This was enormously useful to attackers: it revealed key personnel, contact information for social engineering (Chapter 33), and sometimes home addresses. Privacy regulations, especially Europe's GDPR — the General Data Protection Regulation — have forced registrars to redact personal information from many WHOIS records, replacing it with privacy service contact details. But significant useful information often remains: the registration date (which tells an attacker how long the domain has existed), the registrar used, the name servers configured for the domain, and sometimes the registered organization's name.
+
+Tools like WHOIS lookup services at whois.domaintools.com, or command-line tools built into most operating systems, make these queries easy. For IP addresses, a related system called ARIN (the American Registry for Internet Numbers) in North America, and similar regional registries globally, record who has been allocated each block of IP addresses. Querying these registries can reveal whether an IP address belongs to the target organization, a cloud provider, or a third party, and who the network operator of record is.
+
+Defenders should periodically audit their own WHOIS and IP registration data. Does your registration information contain employee personal details that shouldn't be there? Does it list accurate, monitored contact email addresses — because abuse@yourdomain.com or noc@yourdomain.com are sometimes the only way that legitimate security researchers will try to alert you to a problem with your infrastructure?
+
+DNS Reconnaissance.
+
+DNS — the Domain Name System — is one of the richest reconnaissance sources available. Because DNS records must be accessible for the internet to function, a great deal of information about an organization's infrastructure is necessarily public.
+
+Think of it this way: for you to send email to someone at example-company.com, your mail server needs to be able to query the DNS system to find out which server handles that company's email. That DNS record — called an MX record, short for Mail Exchange record — is necessarily public. An attacker querying it learns the name and IP address of the target's email server.
+
+Let's walk through the DNS record types that yield the most reconnaissance value.
+
+An A record maps a domain name to an IPv4 address — the standard four-number address format (we met IPv4 in Chapter 12). If you query the A record for "mail.example.com," you get the IP address of that company's mail server. Querying A records for common subdomains — mail, ftp, vpn, remote, admin, dev, staging, api — can reveal servers the organization may not prominently advertise but that are still internet-accessible.
+
+An MX record reveals the organization's email servers. Email servers are high-value targets for attackers because they contain enormous amounts of sensitive communication. Knowing the exact software a mail server runs, and its version number, helps an attacker check for known vulnerabilities.
+
+A TXT record is a flexible record type that organizations use for many purposes. Most importantly from a security standpoint, TXT records often contain SPF records — Sender Policy Framework records, which list the IP addresses authorized to send email on behalf of that domain — and DMARC records, which describe how email receivers should handle mail that fails authentication checks. These records can reveal which email service providers and cloud services the organization uses.
+
+A CNAME record is an alias — it maps one domain name to another. Organizations often have CNAMEs pointing to third-party cloud services, content delivery networks, or software-as-a-service providers. These reveal the organization's technology stack and, sometimes, misconfigurations. A classic vulnerability called "subdomain takeover" happens when a CNAME record points to a cloud service the organization no longer uses — if the service account is abandoned but the DNS record remains, an attacker can register the same service name and take control of the subdomain.
+
+DNS zone transfer is a feature designed for legitimate purposes — it allows secondary DNS servers to obtain a complete copy of a DNS zone from the primary server. In a properly configured system, zone transfers are restricted to authorized secondary servers only. But many organizations have historically misconfigured their DNS servers to allow zone transfers from any IP address. When that's the case, a single query dumps the entire zone file — every DNS record the organization has — to anyone who asks. This is a treasure map for an attacker. Good defenders check their DNS servers to ensure zone transfers are restricted.
+
+DNS enumeration — systematically querying many possible subdomain names to see which ones exist — is another valuable technique. Tools automate this by querying lists of common subdomain names against a target domain. If "dev.example.com" or "vpn.example.com" resolves to an IP address, those subdomains exist and may host systems worth further investigation. Certificate transparency logs (we'll meet certificates in Chapter 26) also reveal subdomains: when an organization obtains an HTTPS certificate for any subdomain, that certificate is recorded in public logs searchable at sites like crt.sh.
+
+Network OSINT: SHODAN, Censys, and Internet Scanners.
+
+Here is something that surprises many people when they first encounter it: there are publicly available search engines that don't search web pages — they search internet-connected devices. Shodan, at shodan.io, is the most famous example. Censys is another.
+
+These services work by continuously scanning the entire publicly-routable internet — every possible IP address — and recording what they find: which ports are open, what software responds on those ports, what version information the software reports, what the SSL/TLS certificates say (certificates contain domain names and organization information), and so on. They then make this data searchable.
+
+From a defender's perspective, Shodan is both a security tool and a sobering mirror. Searching for your own organization's IP addresses or domain names in Shodan shows you exactly what the internet can see about your infrastructure — often including services you didn't realize were internet-accessible. Many organizations have discovered forgotten development servers, mis-configured remote access tools, and exposed industrial control systems by searching for themselves on Shodan.
+
+From an attacker's perspective — and here is why defenders need to understand this — Shodan allows an attacker to query for specific vulnerable software versions across the entire internet, find all internet-facing instances of a particular service, or enumerate all internet-accessible systems belonging to a specific organization. An attacker who knows that a particular version of a VPN product has a critical vulnerability can search Shodan for all instances of that version and have a target list within minutes.
+
+The critical point for defenders: data collected by services like Shodan reflects what your internet-facing systems are broadcasting. If you have a server that shouldn't be on the internet, or that's running an old software version it shouldn't be running, Shodan may already know about it. Regular self-assessment using these tools is a legitimate and valuable defensive practice.
+
+Social Media and People OSINT.
+
+Technology doesn't attack organizations. People attack organizations — often by going through other people first. Social engineering (Chapter 33) is far more effective when the attacker has detailed knowledge of the target's organizational structure, personnel relationships, and communication style. Reconnaissance of the human layer is therefore just as important as technical reconnaissance.
+
+LinkedIn is the single richest source for organizational intelligence. A few minutes searching a target organization's LinkedIn presence can reveal: the names and titles of key IT staff, the specific technologies and certifications those employees list on their profiles, when people joined or left the organization (indicating possible turnover and access management issues), the email address pattern the company uses (if you can find one employee's email address, you can usually infer the pattern: firstname.lastname@company.com, or first initial plus last name, and so on), and which vendor relationships the company has (technology partners, managed service providers, security vendors).
+
+Twitter (now known as X), Facebook, Instagram, and other social platforms reveal employee personal habits that can inform social engineering. People announce when they're on vacation (leaving systems temporarily with no one monitoring them), share frustration about workplace technology (revealing what software they use and what's going wrong with it), and sometimes share photos that contain sensitive information in the background — visible sticky notes with passwords, network diagrams on whiteboards, access badge designs, and security camera positions.
+
+Job postings are particularly valuable. A job ad reading "We are looking for a senior engineer to manage our Cisco ASA firewall environment and our CrowdStrike endpoint detection deployment" tells an attacker exactly what security tools are in use, which helps them look for techniques that evade those specific tools. Defenders who are aware of this often deliberately make their job postings less technology-specific — describing functions and responsibilities rather than specific product names.
+
+GitHub and other code repositories are another goldmine. Developers frequently accidentally commit credentials to public repositories — AWS keys, database passwords, API keys, and even SSH private keys. Tools like truffleHog and git-secrets exist specifically to scan repositories for accidentally committed secrets, and attackers run similar tools against public repositories. Beyond credentials, public repositories reveal the organization's internal code structure, the technologies they use, and sometimes internal documentation, architectural diagrams, and configuration files. Even after a developer removes a committed credential from a repository, git's history preserves it — you have to specifically rewrite the repository history to truly remove it.
+
+Defenders should have a policy and tooling to scan their GitHub organizations (and any public repositories) for accidentally committed credentials. Many organizations use automated tools that run on every commit to check for credential patterns before the code is pushed.
+
+Email OSINT and Harvesting.
+
+Email addresses are valuable for two reasons: they're direct communication channels for phishing (Chapter 33), and they reveal the organization's email address format, which lets an attacker infer addresses for anyone in the organization even if they've never seen that specific person's address.
+
+Tools like theHarvester — widely used in authorized penetration tests — search public sources including search engines, LinkedIn, and DNS records to compile a list of email addresses associated with a domain. This kind of harvesting requires no access to the target's systems at all.
+
+Websites like Hunter.io provide this service commercially, aggregating email addresses from public sources and showing the format pattern used by an organization. This is a double-edged tool: sales teams use it to find business contacts, and security researchers use it to understand their own exposure. Defenders can submit their domains to such services and review what's available.
+
+Have I Been Pwned — at haveibeenpwned.com — is a different but related resource: it tracks known data breaches and lets you search whether email addresses associated with your organization have appeared in any public breach dumps. When an employee's work email and password appear in a breach of a third-party service, the risk of credential stuffing — trying those credentials on the organization's own services — is immediate. This is one of the strongest arguments for requiring unique passwords (Chapter 24) and multi-factor authentication across all organizational accounts.
+
+Metadata in Documents.
+
+Here is a subtle intelligence source that most people never think about: every file your organization publishes online may carry invisible metadata — structured information embedded in the file that was generated automatically when the file was created.
+
+A PDF exported from Microsoft Word may contain the author's full name (and Windows username), the organization name from their software license, the software version used to create it, the date and time it was created and last modified, and sometimes the full path where the file was saved on the author's computer — which can reveal internal server names like \\\\fileserver01\\marketing\\presentations\\.
+
+Image files in JPEG format often contain what's called EXIF data — Exchangeable Image File Format metadata — that can include the GPS coordinates where the photo was taken (if the photographer's phone had location services enabled), the camera make and model, and the exact date and time the photo was captured. An attacker who retrieves a photo from a corporate directory and finds GPS coordinates can infer the office's precise location, or even the photographer's home address if a photo was taken outside work.
+
+Tools like ExifTool can extract all metadata from a file, and this technique is routinely used in authorized penetration tests and by journalists and investigators doing OSINT research. Defenders should strip metadata from all files before publishing them. Many content management systems can be configured to do this automatically, and tools like ExifTool itself can strip metadata in bulk.
+
+Putting It Together: Building a Target Profile.
+
+A skilled reconnaissance practitioner doesn't just collect information randomly. They build a structured picture called a target profile — a dossier that answers specific questions about the target. Let's walk through what a complete target profile might contain for a fictional organization, to make this concrete.
+
+Suppose you've been hired as a penetration tester for Riverside Manufacturing, Inc. Your scope is their internet-facing infrastructure and public information. You start your reconnaissance:
+
+From WHOIS, you discover they own rivermanufacturing.com and three other domains for regional offices, registered through GoDaddy, with the organization name listed as "Riverside Manufacturing, Inc." Their DNS is hosted at Cloudflare.
+
+From DNS enumeration, you find that they have subdomains: www, mail, vpn, remote, hr, and dev. The vpn and remote subdomains are particularly interesting because they suggest VPN or remote-access services exposed to the internet. The dev subdomain suggests a development environment — sometimes less hardened than production systems.
+
+From certificate transparency logs, you find five additional subdomains that weren't in your initial enumeration: uat.rivermanufacturing.com (UAT stands for User Acceptance Testing — another potential test environment), erp.rivermanufacturing.com (ERP stands for Enterprise Resource Planning — this is likely a critical business system), and three others.
+
+From Shodan, you discover that the IP address behind vpn.rivermanufacturing.com is running a specific version of a commercial VPN product that has a known vulnerability. This is a finding of immediate significance.
+
+From LinkedIn, you identify the IT Director, two network engineers, a security analyst, and the help desk manager. You note that one network engineer has "Palo Alto Networks PCNSE" listed — this tells you they use Palo Alto firewalls. Another lists "VMware vSphere" — their virtualization platform.
+
+From GitHub, you find a public repository from a developer whose profile lists Riverside Manufacturing as their employer. The repository contains configuration files for a web application with what appears to be a database connection string — you flag this for the team to verify.
+
+From job postings, you find they're hiring a "Microsoft 365 Administrator" — confirming their email and collaboration platform.
+
+In about two to three hours of passive reconnaissance, you have a detailed map of an organization's internet-facing infrastructure, key personnel, technology stack, and at least one potentially critical vulnerability — all without sending a single packet to their servers.
+
+This is why defenders treat reconnaissance as seriously as they do.
+
+The Defender's Response: Attack Surface Management.
+
+Understanding what an attacker learns during reconnaissance naturally points toward what defenders should do: reduce the reconnaissance surface, monitor for reconnaissance activity, and fix problems discovered through self-assessment.
+
+Attack Surface Management — often abbreviated ASM — is the ongoing discipline of discovering and reducing the information and systems exposed to potential attackers. It involves:
+
+Periodic self-reconnaissance: Defenders should regularly search for their own organization using the same tools and techniques an attacker would use — Google Dork queries, Shodan searches, WHOIS checks, DNS enumeration of their own domains, and monitoring GitHub for accidentally committed credentials. Many organizations now use commercial ASM tools that do this continuously.
+
+Information minimization: Not everything that's technically public needs to be prominently public or permanently available. Remove employee personal information from WHOIS records using privacy services. Remove old job postings that reveal outdated technology details. Clean metadata from documents before publishing. Restrict DNS zone transfers. Remove development and test servers from internet exposure when they're not needed. Archive or remove old web content that's no longer relevant but still indexed.
+
+Subdomain hygiene: Audit all DNS records regularly. Remove CNAME records pointing to services no longer in use (to prevent subdomain takeover). Document every internet-facing subdomain and ensure each one has a responsible owner.
+
+Credential exposure monitoring: Set up alerts through Have I Been Pwned's notification service for your domain. Scan your public GitHub organizations for credential exposure. Review new employees during onboarding for credential exposure in known breach dumps.
+
+Employee awareness: Help employees understand that their LinkedIn profiles, Twitter posts, and even the photos they share can be reconnaissance sources. This doesn't mean employees should have no public presence — they have legitimate professional reasons to be visible — but awareness of what's sensitive is valuable.
+
+Security.txt: There is a convention — not yet universally adopted, but growing — of publishing a file at /.well-known/security.txt on your web server that tells security researchers how to report vulnerabilities they discover. When a well-meaning researcher finds something during their own reconnaissance, knowing how to reach your security team is valuable for everyone.
+
+Labs: Safe Reconnaissance Practice.
+
+The skills in this chapter become real through practice. Here are three completely legal and safe exercises you can do right now.
+
+The first exercise is self-reconnaissance. Using a domain you own, or your own home network's public IP address (find it by visiting whatismyipaddress.com), search for yourself in the same ways an attacker would. Run your domain through WHOIS lookup services. Search for it in Shodan. Check whether any subdomains appear in certificate transparency logs at crt.sh. Search for your domain in Google using "site:" queries. You may find information you didn't expect was public.
+
+The second exercise uses a deliberately vulnerable practice environment. TryHackMe, at tryhackme.com, has rooms specifically focused on OSINT and passive reconnaissance that give you legal, sandboxed targets to practice against. Platforms like HackTheBox also provide challenges specifically designed for reconnaissance practice. These environments are specifically designed and authorized for security practice.
+
+The third exercise is examining metadata. Find a few PDF files or JPEG images on your computer or in your organization's public documents, and run them through an online metadata extraction tool or install ExifTool on your own machine. Look at what information is embedded. Then check whether the same documents published on your organization's public website contain the same metadata — and whether that metadata contains anything that should be internal.
+
+A Word on Ethics.
+
+Reconnaissance is the phase of offensive security that most often crosses the legal and ethical line inadvertently. Because passive reconnaissance feels harmless — you're just reading things, not hacking anything — people sometimes fail to notice that they've shifted from researching their own exposure to investigating someone else's.
+
+As a rule: restrict your reconnaissance to your own domains, your own IP addresses, and explicitly authorized test targets. Reading publicly available information about yourself is always appropriate. Reading publicly available information about others for the purpose of finding vulnerabilities — without authorization — is a different matter legally and ethically, even if the information is technically public. The Computer Fraud and Abuse Act and similar laws in other countries can apply even to passive activities if the intent is unauthorized access.
+
+When in doubt about where the line is, consult Chapter 53, which covers law, ethics, and compliance in detail.
+
+Key Terms.
+
+Reconnaissance (Recon) — The intelligence-gathering phase of the Cyber Kill Chain, where an attacker learns about a target before making contact.
+
+Footprinting — The process of mapping a target's complete digital presence: IP ranges, domain names, services, personnel, and technology stack.
+
+Passive Reconnaissance — Intelligence gathering using only publicly available sources, leaving no trace on the target's systems.
+
+Active Reconnaissance — Intelligence gathering that involves sending packets or queries directly to the target's systems, potentially leaving log traces.
+
+OSINT (Open Source Intelligence) — Information gathered from publicly available sources, without direct interaction with the target.
+
+WHOIS — A public database recording the registration information for domain names and IP address blocks.
+
+DNS Zone Transfer — A DNS feature that copies all records from a zone to a secondary server; misconfigured to allow public access, it reveals an organization's complete internal naming structure.
+
+Subdomain Enumeration — The process of systematically querying many possible subdomain names to discover which ones exist for a target domain.
+
+Google Dork — A carefully crafted search query using advanced Google operators to find specific types of information or misconfigured resources.
+
+Shodan — A search engine that indexes internet-facing devices by scanning all public IP addresses, recording open ports, software versions, and certificate data.
+
+Certificate Transparency Logs — Public logs of all SSL/TLS certificates issued by trusted certificate authorities, which can be searched to discover subdomains.
+
+Subdomain Takeover — A vulnerability where a DNS CNAME record points to a cloud service the organization no longer uses, allowing an attacker to register that service and take control of the subdomain.
+
+Metadata — Structured information automatically embedded in files (documents, images, etc.) describing the file's origin, author, and creation environment.
+
+EXIF Data — Metadata embedded in image files, potentially including GPS coordinates, camera model, and timestamp.
+
+Attack Surface Management (ASM) — The ongoing discipline of discovering and reducing an organization's exposure to potential attackers.
+
+Credential Stuffing — Using username-and-password pairs obtained from one breach to attempt login to other services, exploiting password reuse.
+
+Have I Been Pwned — A public service that tracks known data breaches and lets individuals or organizations check whether their credentials have been exposed.
+
+Recap.
+
+Reconnaissance is where attacks truly begin — long before any exploitation, any malware, or any breach. In this chapter, we walked through the entire landscape of what attackers learn during the intelligence-gathering phase of the Cyber Kill Chain.
+
+We started by distinguishing passive reconnaissance — gathering public information without touching the target — from active reconnaissance, which involves direct probing. Passive techniques include search engines and Google Dorks, WHOIS and IP registry lookups, DNS record analysis and zone transfer checks, Shodan and Censys for internet device discovery, social media and LinkedIn for organizational intelligence, job postings as technology-stack leaks, GitHub for accidentally exposed credentials, and metadata buried inside documents and images.
+
+We saw how these individual data sources combine into a detailed target profile — a dossier that gives an attacker a sharp picture of where to aim before firing a single shot.
+
+We closed by looking at the defender's side: attack surface management as the discipline of knowing your own exposure, periodically assessing it using the same tools attackers use, and minimizing what you give away. Clean your WHOIS records. Restrict DNS zone transfers. Strip metadata from documents. Monitor GitHub for credential exposure. Search for yourself on Shodan.
+
+In Chapter 36, we pick up where passive reconnaissance leaves off and move into active scanning — how attackers probe target systems directly to discover open ports, running services, and operating system details. That's where nmap enters the story.

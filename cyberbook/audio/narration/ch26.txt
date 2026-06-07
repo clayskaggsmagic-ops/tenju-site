@@ -1,0 +1,176 @@
+Chapter 26. Identity, Certificates, and the Web of Trust.
+
+When you connect to a website and see the padlock icon in your browser, you are trusting a system that most people have never thought about: a hierarchy of institutions that vouch for each other's honesty, anchored by a set of root certificates that ship inside your operating system or browser. This chapter explains how digital identity works, why the system is more fragile than it looks, and how the community is working to make it more robust — from Certificate Authorities to the web of trust to certificate transparency logs.
+
+The Problem of Identity at a Distance.
+
+In the physical world, proving your identity relies on a combination of government-issued documents, recognizable faces, and social context. When you hand your driver's license to a police officer, the officer trusts the state that issued it, trusts that the license has not been forged, and compares the photograph to your face. The whole system rests on a chain of vouching: the state vouches for you, you present that vouching to the officer.
+
+The digital world has the same problem but in a more acute form. When your browser connects to a website claiming to be your bank, there is no face to compare, no physical document to examine. Every bit of information that arrives — including the claim "I am First National Bank" — could have been forged or intercepted by someone sitting between you and the real server. We discussed in Chapter 18 how TLS, Transport Layer Security, encrypts the connection to prevent eavesdropping. But encryption alone does not solve identity. You can have a perfectly encrypted conversation with an attacker. Encryption without authentication is a private channel to the wrong person.
+
+The missing piece is a mechanism for establishing that the public key you are using to encrypt your messages really does belong to the entity you think it does. That mechanism is the digital certificate, and the institutional framework that issues and verifies certificates is called the Public Key Infrastructure, or PKI.
+
+We introduced PKI briefly in Chapter 23, where we covered public-key cryptography and digital signatures. This chapter goes deeper — into how certificates are issued, how trust is established, how the system fails, and how it is being improved.
+
+What Is a Digital Certificate?.
+
+A digital certificate is a document — specifically a structured data file — that binds a public key to an identity, and asserts that binding with a digital signature. The standard format used on the web is called X.509, a specification maintained by the International Telecommunication Union. When you connect to a website over HTTPS, the server sends you its X.509 certificate, which contains:
+
+The entity's identity, typically a domain name like "bank.com" (called the Common Name or Subject)
+The entity's public key
+The name of the Certificate Authority, or CA, that issued and signed this certificate
+A validity period — a start date and an expiration date
+The CA's digital signature over all of the above
+
+The CA's signature is what makes the certificate useful. If you already trust the CA, and the CA has signed this certificate, then the CA is saying: "I have verified that the entity named here controls the domain listed here, and this is their legitimate public key." Your browser can then use that public key to establish an encrypted connection and know it is talking to the right party.
+
+Think of it like a notarized document. A notary public — someone the court system trusts — puts their seal on a document, asserting that they verified the signer's identity before witnessing the signature. You trust the notary, so you trust the document. A certificate is a digital notarization.
+
+Certificate Authorities and Chain of Trust.
+
+A Certificate Authority, or CA, is an organization that issues digital certificates after verifying the identity of the requester. Some well-known public CAs include DigiCert, Sectigo, Let's Encrypt, GlobalSign, and Entrust. Browser and operating system vendors maintain lists of CAs they trust — there are a few hundred of them globally.
+
+But here is the elegant — and important — part: CAs do not issue every certificate themselves from a single master key. They operate in a hierarchy. At the top is the root CA, which holds the most sensitive key of all. Root CA certificates are self-signed — there is no higher authority to sign them; they are trusted because they were manually embedded into your browser or operating system. Root CA private keys are kept offline in heavily physically secured facilities: air-gapped computers (computers with no network connection whatsoever), stored in vaults, sometimes requiring multiple people to be physically present to unlock them.
+
+Below the root CA are intermediate CAs, also called subordinate CAs. The root CA signs certificates for the intermediate CAs, vouching for their legitimacy. The intermediate CAs then sign certificates for end-entities — the websites and servers you connect to.
+
+When your browser receives a server's certificate, it needs to verify the chain:
+
+The server sends its certificate, signed by an intermediate CA.
+The server also sends the intermediate CA's certificate, signed by the root CA.
+Your browser already has the root CA's certificate embedded in its trust store.
+The browser verifies the root CA's signature on the intermediate's certificate, then verifies the intermediate's signature on the server's certificate. If both signatures are valid and neither certificate has expired, the chain is complete and trust is established.
+
+This chain structure exists because root CA keys are so sensitive that if they were used constantly, the risk of compromise would be much higher. Intermediate CAs do the day-to-day signing, and if an intermediate is compromised, it can be revoked without needing to replace the root. The root key stays locked away, used as rarely as possible.
+
+How Certificates Are Issued: Validation Levels.
+
+Not all certificates are created equal. The industry has defined several levels of validation:
+
+Domain Validation (DV) certificates are the simplest. The CA verifies only that the requester controls the domain — typically by asking them to add a specific DNS record or serve a specific file at a specific URL. The process is often fully automated. Let's Encrypt, a free CA launched in 2015, issues DV certificates at massive scale using an automated protocol called ACME. DV certificates prove domain control; they say nothing about who owns the domain or whether the site is trustworthy.
+
+Organization Validation (OV) certificates require the CA to verify that the requester is a real organization — checking business registration records and other documentation — and that the organization controls the domain. OV certificates include the organization's name in the certificate, visible to users who inspect it.
+
+Extended Validation (EV) certificates have the most rigorous vetting process, including verification of the organization's legal, physical, and operational existence. For years, browsers displayed a green address bar and the company name for EV certificates, though most major browsers have moved away from that visual distinction because research found that users did not reliably pay attention to it.
+
+The existence of DV certificates means that a padlock icon in your browser does not mean "this site is trustworthy" or "this is the real company." It means only that the connection is encrypted and that someone proved control of the domain. A criminal who registers "first-national-bank-secure.com" and gets a free DV certificate will display a padlock too. The padlock is about encryption, not legitimacy — an important subtlety that surprises many users.
+
+Certificate Revocation: When Trust Must Be Taken Back.
+
+Certificates have expiration dates, which provides some safety — a compromised certificate will eventually expire. But expiration alone is not sufficient. If a company's private key is stolen, or a CA discovers it mistakenly issued a certificate to an impostor, that certificate needs to be invalidated before it expires. This is revocation.
+
+Two traditional mechanisms exist for revocation:
+
+CRL — Certificate Revocation List — is a periodically published list of revoked certificate serial numbers, signed by the CA. Your browser can download the CRL and check whether a certificate's serial number appears on it. CRLs have problems: they can be very large, they are published on a delay, and if the browser fails to fetch the CRL it often fails open (it proceeds as if the certificate is valid), which is exactly the wrong behavior in a security-critical context.
+
+OCSP — Online Certificate Status Protocol — is a real-time query mechanism. Instead of downloading a whole list, your browser sends a request to an OCSP server (whose address is embedded in the certificate) asking whether a specific certificate is still valid. OCSP is faster and more current, but it has a privacy implication: the CA's OCSP server learns which websites you visit, at what times. It also has availability implications: if the OCSP server is slow or unreachable, browsers may again fail open.
+
+OCSP stapling is an improvement: the web server itself fetches a signed OCSP response (a "staple") periodically and sends it to the browser as part of the TLS handshake, so the browser gets the freshness check without making a separate request and without the CA seeing your traffic. OCSP stapling is widely supported but not universally implemented.
+
+Revocation remains one of the hardest problems in PKI. In practice, browsers have increasingly relied on custom revocation mechanisms — Google Chrome uses CRLSets, which are curated lists of the most critical revocations pushed directly to the browser, bypassing the traditional CRL/OCSP system for most certificates.
+
+Certificate Pinning.
+
+One response to the fragility of the CA system is certificate pinning: the practice of hardcoding a specific certificate or public key — or its hash — into an application, so the application refuses to connect to any server presenting a different certificate, even if that certificate is issued by a trusted CA.
+
+Mobile apps often use pinning as an additional layer of protection. If an attacker managed to get a fraudulent certificate issued by a compromised CA, a browser might accept it, but a pinned app would reject it because the certificate does not match what was hardcoded during development.
+
+Pinning has operational costs: when the legitimate certificate expires and is replaced, the pinned copy in the app must also be updated, requiring an app update. Getting pinning wrong — say, pinning a certificate that then expires with no update ready — results in an app that cannot connect to its own servers. For these reasons, pinning has declined somewhat in favor of the broader ecosystem approach described next.
+
+Certificate Transparency: Public Ledgers for Certificates.
+
+Introduced in 2013 by Google and standardized in RFC 6962, Certificate Transparency, or CT, is one of the most important improvements to the CA system in recent history. The core idea is elegant: every publicly trusted CA must submit every certificate it issues to one or more publicly readable, append-only CT logs — think of them as public ledgers that record every certificate ever issued.
+
+Before issuing a certificate, a CA submits a pre-certificate to CT logs and receives back signed certificate timestamps, or SCTs — cryptographic proofs that the certificate was logged. The SCTs are embedded in the final certificate. When your browser receives a certificate without valid SCTs, it rejects it.
+
+The benefit of CT is accountability. Domain owners can monitor CT logs for certificates issued for their domains. If a CA mistakenly or fraudulently issues a certificate for a domain you own, you will see it in the logs within minutes and can take action — contacting the CA, revoking the certificate, and publicizing the incident. Before CT, a rogue certificate could be used for months before anyone noticed. Several high-profile CA incidents — including the 2011 DigiNotar compromise, where an attacker used a breached CA to issue fraudulent certificates for Google, Yahoo, and many other sites — accelerated the push for CT.
+
+CT does not prevent bad certificates from being issued. It makes them visible, which is almost as good: a CA that issues fraudulent certificates and is caught via CT faces existential consequences — it will be removed from browser trust stores, effectively ending its business.
+
+The Web of Trust: A Different Approach.
+
+Everything described so far has been the hierarchical, CA-based model — centralized trust anchored by root CAs. There is an alternative model, older in some ways, that takes a fundamentally different approach: the web of trust.
+
+The web of trust is associated primarily with PGP — Pretty Good Privacy — a system for encrypting and signing email and files, created by Phil Zimmermann in 1991. PGP's underlying open standard is called OpenPGP, and its major free implementation is GnuPG, or GPG.
+
+In PGP, there is no central authority. Instead, individuals sign each other's public keys as a way of vouching for them. If Alice and Bob meet in person, verify each other's identity, and each sign the other's public key, they have established direct trust. If Bob then signs Carol's key, Alice can trust Carol transitively — not as strongly as direct verification, but with meaningful confidence. A public key that has been signed by many people she trusts is more credible than one signed by no one.
+
+The network of cross-signatures that emerges is called the web of trust. Public key servers — large databases of public keys and their attached signatures — allow anyone to publish their key and collect signatures. The density of your position in the web of trust — how many trusted people have signed your key — reflects how well-established your digital identity is in that community.
+
+The web of trust has real strengths: it is decentralized, it does not require trusting any corporation or government, and it can reflect real-world social relationships. It has real weaknesses too: it requires users to actively manage keys, signatures, and trust levels, which most people find impractical. It scales poorly — it works well within a technical community but not for the billions of users who want to browse the web without understanding PGP. And identity verification in the web of trust depends entirely on how carefully people checked identities before signing.
+
+In practice, PGP and the web of trust are used primarily in communities of developers, security researchers, and privacy advocates who exchange signed and encrypted communications and files. The model never achieved mainstream adoption for web browsing, which is why the CA hierarchy exists.
+
+DNSSEC: Extending Trust to Domain Names.
+
+We discussed DNS, the Domain Name System, in Chapter 15. DNS translates domain names like "bank.com" into IP addresses. But traditional DNS responses are unauthenticated — a malicious actor on the network (or a compromised DNS server) could return a false IP address for a domain, redirecting you to an attacker's server even before TLS gets involved.
+
+DNSSEC — DNS Security Extensions — adds digital signatures to DNS responses, allowing a resolver to verify that the answer it received was actually authorized by the domain's owner and has not been tampered with. DNSSEC creates its own chain of trust, rooted in the IANA root zone signing key, where IANA stands for Internet Assigned Numbers Authority, the organization that oversees global IP address allocation and DNS root zone management.
+
+DNSSEC protects the DNS lookup, not the TLS connection. It addresses a different attack: DNS spoofing or cache poisoning (where false records are injected into a DNS resolver's cache). Used together, DNSSEC and TLS with certificate validation create defense in depth at the name-resolution layer and the connection layer.
+
+DNSSEC adoption has been uneven — many domains are still not signed — but critical infrastructure and many top-level domains have adopted it.
+
+Identity in Practice: Enterprise and Cloud.
+
+The CA and PKI model described above is how the public web works. Inside enterprises and cloud environments, similar ideas appear in different forms.
+
+Enterprise PKI is a private CA infrastructure deployed internally. An organization may run its own root CA and intermediate CAs, issue certificates for internal services, user authentication (smart cards, for instance), device enrollment, and VPN authentication. Internal CAs are not trusted by public browsers by default; they must be explicitly added to devices' trust stores, which is typically managed by IT departments through device management tools.
+
+In cloud environments, services like AWS Certificate Manager or Google-managed certificates handle TLS certificates for cloud-hosted services, automating issuance and renewal in ways that reduce the operational burden on developers.
+
+SPIFFE — the Secure Production Identity Framework for Everyone — is an emerging open standard for service identity in cloud-native environments. In a microservices architecture where many small services communicate with each other, each service needs a cryptographic identity so that other services can verify they are talking to the right one and not an impostor. SPIFFE provides a standard way to issue and rotate short-lived cryptographic identities for services.
+
+The Fragility of the CA System.
+
+It would be dishonest not to address the genuine fragility in the CA model. There are roughly two hundred root CAs trusted by major browsers. If any one of them is compromised or acts maliciously, they can issue valid certificates for any domain on the internet. This is a significant concentration of trust, and incidents have shown it is not theoretical.
+
+DigiNotar in 2011 was breached and issued fraudulent certificates for over five hundred domains; when discovered, it was removed from all trust stores and went bankrupt within weeks. CNNIC, China's national CA, was caught issuing an intermediate CA certificate to a third party that used it to generate fraudulent certificates for Google; Google and Mozilla subsequently restricted CNNIC's trust. Symantec's CA business was removed from browser trust stores in 2018 after repeated incidents of misissuance.
+
+The CA/Browser Forum — a voluntary industry group of CAs and browser vendors — sets the rules that CAs must follow to remain trusted. These rules have become increasingly stringent over time, requiring things like Certificate Transparency, shorter certificate lifetimes, and improved verification practices. The trend has been toward shorter certificate lifetimes — pushing toward ninety days or even shorter as of this writing — which limits the window of damage from a compromised certificate and forces organizations to automate renewal, reducing the operational risk of forgetting to renew.
+
+Key Terms.
+
+Digital certificate — a structured data file that binds a public key to an identity, signed by a Certificate Authority to assert the binding.
+
+X.509 — the international standard format for digital certificates used on the web.
+
+Certificate Authority (CA) — an organization that verifies identities and issues signed digital certificates.
+
+Root CA — the top of the certificate trust hierarchy; its certificate is self-signed and embedded in browsers and operating systems.
+
+Intermediate CA — a CA whose certificate is signed by a root CA; used for day-to-day certificate issuance, limiting exposure of root keys.
+
+Certificate chain — the sequence of certificates from the end-entity certificate up through intermediate CAs to the root CA, verifiable at each step.
+
+Trust store — the collection of trusted root CA certificates pre-installed in a browser or operating system.
+
+Domain Validation (DV) — a certificate validation level that verifies domain control only, not organizational identity.
+
+Extended Validation (EV) — the most rigorous CA verification level, requiring confirmation of the organization's legal and operational existence.
+
+Certificate revocation — the process of invalidating a certificate before its expiration date, due to compromise or misissuance.
+
+CRL (Certificate Revocation List) — a periodically published list of revoked certificates.
+
+OCSP (Online Certificate Status Protocol) — a protocol for real-time checking of a certificate's revocation status.
+
+OCSP stapling — a method where the server fetches and includes a fresh OCSP response in the TLS handshake, avoiding the need for the browser to query separately.
+
+Certificate pinning — hardcoding a specific certificate or public key into an application, rejecting any other certificate even if CA-signed.
+
+Certificate Transparency (CT) — a system requiring CAs to submit all certificates to public append-only logs, enabling detection of mis-issued certificates.
+
+SCT (Signed Certificate Timestamp) — a cryptographic proof that a certificate was submitted to a CT log, embedded in the certificate.
+
+Web of trust — a decentralized trust model used in PGP where individuals sign each other's public keys to create a network of mutual vouching.
+
+PGP (Pretty Good Privacy) — the application and encryption system that popularized the web of trust for email encryption and file signing.
+
+DNSSEC — DNS Security Extensions; adds digital signatures to DNS responses to prevent spoofing and cache poisoning.
+
+SPIFFE — an open standard for cryptographic service identity in cloud-native microservices environments.
+
+Recap.
+
+Digital identity is the mechanism by which systems trust that a public key actually belongs to who it claims to belong to. We traced how digital certificates solve this: a Certificate Authority verifies an identity, signs a certificate binding that identity to a public key, and your browser checks the CA's signature using a root certificate pre-installed in its trust store. The hierarchy of root and intermediate CAs keeps the most sensitive keys offline while enabling the web-scale issuance of certificates. We noted that a DV certificate proves domain control, not trustworthiness — the padlock means encryption, not legitimacy. Revocation — taking back a certificate that should no longer be trusted — remains difficult, with CRLs and OCSP both having practical limitations. Certificate Transparency addresses the system's accountability gap by requiring all public certificates to be logged in auditable public ledgers, so rogue certificates become visible quickly. The web of trust offers a decentralized alternative, built on mutual vouching between individuals, but it is too complex for mainstream adoption. DNSSEC extends cryptographic assurance down to the DNS layer. The CA system works well when CAs behave honestly, but its history of breaches and misissuance underlines that it is a system of trust in human institutions, not just mathematics — and the community's response, through CT logs, shorter lifetimes, and stricter rules, is a continuous effort to hold those institutions accountable.

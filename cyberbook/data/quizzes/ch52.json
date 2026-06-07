@@ -1,0 +1,137 @@
+{
+  "chapter": "ch52",
+  "questions": [
+    {
+      "id": "ch52-q01",
+      "type": "mcq",
+      "prompt": "In the shared responsibility model for IaaS, which of the following is the customer's responsibility?",
+      "choices": [
+        "Physical security of the data center",
+        "Security patches for the customer's virtual machine operating system",
+        "Integrity of the hypervisor software",
+        "Redundancy of the physical network hardware"
+      ],
+      "answer": 1,
+      "explanation": "In IaaS, the customer manages the OS and everything above it — including patching. The provider manages physical security, hardware, and the hypervisor. This is the most common misunderstanding: customers expect the provider to patch their VMs, but that is squarely in the customer's zone."
+    },
+    {
+      "id": "ch52-q02",
+      "type": "mcq",
+      "prompt": "A developer accidentally commits an AWS access key to a public GitHub repository. Which attack is most likely to follow within minutes?",
+      "choices": [
+        "A phishing email targeting the developer",
+        "Automated scanning tools finding and using the key to access AWS services",
+        "A distributed denial-of-service attack on the repository",
+        "The repository being deleted by GitHub"
+      ],
+      "answer": 1,
+      "explanation": "Automated tools continuously scan GitHub for leaked cloud credentials. Within minutes of a commit containing an AWS key, bots will find it and attempt to use it. This is a well-documented, extremely common attack pattern — not a theoretical concern."
+    },
+    {
+      "id": "ch52-q03",
+      "type": "mcq",
+      "prompt": "What is the primary security risk of a cloud storage bucket configured to allow public access?",
+      "choices": [
+        "The bucket will be automatically deleted after 30 days",
+        "Anyone on the internet can read the bucket's contents without authentication",
+        "The encryption keys will be automatically rotated",
+        "The provider's compliance certifications will be invalidated"
+      ],
+      "answer": 1,
+      "explanation": "A publicly accessible storage bucket means anyone who knows the bucket's URL can read all the objects in it, without needing any credentials. This has been the cause of hundreds of major data breaches exposing millions of records."
+    },
+    {
+      "id": "ch52-q04",
+      "type": "mcq",
+      "prompt": "What does the principle of least privilege mean in the context of cloud IAM?",
+      "choices": [
+        "Giving every user administrator access so they can fix problems quickly",
+        "Giving each identity only the specific permissions it needs to perform its function",
+        "Encrypting all IAM credentials with a hardware security module",
+        "Requiring multi-factor authentication for all logins"
+      ],
+      "answer": 1,
+      "explanation": "Least privilege in IAM means precisely scoping permissions — a service that only needs to read one specific storage bucket should have read access to that bucket only, not administrator access to the entire account. Over-permissive IAM is a primary enabler of lateral movement after initial compromise."
+    },
+    {
+      "id": "ch52-q05",
+      "type": "short",
+      "prompt": "Explain why a startup might choose to use cloud infrastructure rather than buying physical servers, and identify two security challenges this choice creates that wouldn't exist with physical servers in an office.",
+      "answer": "Cloud infrastructure offers cost savings (pay-as-you-go), scalability, and no hardware management. The security challenges include: (1) the internet-reachable-by-default nature of cloud resources — a physical server in an office is behind a router and firewall; a cloud VM may be directly exposed; (2) managing complex IAM configurations that have no physical equivalent; (3) the risk of misconfiguration across many services vs. the simpler perimeter of a physical office network.",
+      "explanation": "Good answers should recognize that physical security and network perimeter are largely handled by physical location in an office setting, while cloud requires explicit security configuration for things that were implicit in a physical environment."
+    },
+    {
+      "id": "ch52-q06",
+      "type": "mcq",
+      "prompt": "What makes IMDSv2 (Instance Metadata Service version 2) more secure than IMDSv1?",
+      "choices": [
+        "It encrypts the credentials it returns using the instance's public key",
+        "It requires a session token for metadata requests, preventing simple SSRF attacks from retrieving credentials",
+        "It disables metadata access by default and must be explicitly enabled",
+        "It uses a different network port that is blocked by default in security groups"
+      ],
+      "answer": 1,
+      "explanation": "IMDSv1 would respond to any HTTP request to its address, making it trivially exploitable via SSRF attacks — the attacker's request through a vulnerable web app would succeed. IMDSv2 requires a PUT request to establish a session token first, which SSRF attacks typically cannot perform, making credential theft much harder."
+    },
+    {
+      "id": "ch52-q07",
+      "type": "short",
+      "prompt": "Describe what cryptojacking is and explain two specific controls that would help an organization detect or prevent it.",
+      "answer": "Cryptojacking is using a victim's compromised cloud account to mine cryptocurrency with their resources, running up massive bills. Controls include: (1) billing alerts that trigger when spending exceeds a threshold, catching unusual resource usage early; (2) IAM policies that restrict which instance types can be launched and in which regions, limiting an attacker's ability to spin up large mining fleets; (3) GuardDuty or similar threat detection that identifies unusual resource creation patterns.",
+      "explanation": "Strong answers should address both detection (alerts, monitoring) and prevention (IAM restrictions). Cryptojacking is often the first sign of a cloud credential compromise, making billing anomaly detection a practical early warning system."
+    },
+    {
+      "id": "ch52-q08",
+      "type": "mcq",
+      "prompt": "Your company's web application runs on a cloud VM. The VM's IAM role has administrator access to your entire cloud account. A SQL injection vulnerability in the app is discovered. What is the worst-case consequence enabled by the over-permissive IAM role?",
+      "choices": [
+        "An attacker can only see the database contents accessed by the application",
+        "An attacker can use SSRF to retrieve the VM's credentials and then do anything an admin can do — access all data, delete resources, create new accounts",
+        "An attacker can only affect the VM's local filesystem",
+        "Nothing beyond the SQL injection itself, because IAM controls cloud resources, not web application behavior"
+      ],
+      "answer": 1,
+      "explanation": "An SSRF attack via the SQL injection vulnerability could hit the IMDS endpoint and retrieve the VM's IAM credentials. Since those credentials have administrator access, the attacker now has full control of the entire cloud account. This is why least-privilege IAM is so important — the blast radius of any application vulnerability is bounded by the IAM permissions attached to that application."
+    },
+    {
+      "id": "ch52-q09",
+      "type": "mcq",
+      "prompt": "What does 'SaaS security' primarily involve for the customer?",
+      "choices": [
+        "Patching the operating system running the SaaS application",
+        "Configuring the application server's firewall rules",
+        "Managing identity, access control, and configuration within the service",
+        "Selecting the physical data center region where data is stored"
+      ],
+      "answer": 2,
+      "explanation": "In SaaS, the provider runs everything. The customer's security responsibilities are almost entirely at the identity and configuration layer — who has access, what sharing settings are configured, and whether account security (MFA, SSO) is properly enforced."
+    },
+    {
+      "id": "ch52-q10",
+      "type": "lab",
+      "prompt": "Hands-on: If you have a free-tier AWS, GCP, or Azure account, navigate to the IAM section of the console. Create a new IAM user or service account, and try to apply a policy that grants access to only a single specific resource (such as one S3 bucket or one Cloud Storage bucket) rather than a broad policy. Review what permissions the policy actually grants using the policy simulator or equivalent tool. Note: only do this in your own account and do not create real credentials for resources containing sensitive data.",
+      "answer": "You should see that a tightly scoped policy lists only specific actions (e.g., s3:GetObject, s3:ListBucket) on a specific resource ARN (Amazon Resource Name). Broader policies like 'AdministratorAccess' or 'AmazonS3FullAccess' grant far more than necessary. The policy simulator shows exactly which API calls a policy permits or denies.",
+      "explanation": "This exercise makes least privilege concrete. Most people begin with overly broad policies for convenience, and this exercise demonstrates how to correctly scope them and use the tools provided to verify the actual permissions granted."
+    },
+    {
+      "id": "ch52-q11",
+      "type": "short",
+      "prompt": "A cloud provider's compliance certification (like SOC 2 or ISO 27001) covers their infrastructure. Why does this not mean your organization's systems automatically comply with regulations like HIPAA?",
+      "answer": "The provider's certification covers their infrastructure layer — physical security, hardware, hypervisors. Your systems are built on top of that infrastructure, and your application code, database configuration, access controls, encryption settings, and logging practices are all your responsibility. A HIPAA-compliant application requires the provider's certified infrastructure plus your compliant configuration and security controls on top of it.",
+      "explanation": "This is the shared responsibility model applied to compliance. Many organizations make the mistake of assuming that using a certified provider makes them automatically compliant. Regulators and auditors look at the whole system, including the customer's configuration layer."
+    },
+    {
+      "id": "ch52-q12",
+      "type": "mcq",
+      "prompt": "Which of the following best describes the 'zero trust' security model and why it is well-suited to cloud environments?",
+      "choices": [
+        "Trusting all traffic that originates from within the corporate VPN",
+        "Treating all network traffic as untrusted and requiring authentication and authorization for every request regardless of source",
+        "Using zero encryption by default and adding it only for external traffic",
+        "Allowing only zero users to access cloud resources by keeping them private"
+      ],
+      "answer": 1,
+      "explanation": "Zero trust means no implicit trust based on network location — every request is authenticated and authorized on its own merits. This is well-suited to cloud because there is no meaningful perimeter; traffic flows between services across shared infrastructure, and assuming anything inside the network is 'safe' is dangerous."
+    }
+  ]
+}

@@ -1,0 +1,137 @@
+{
+  "chapter": "ch19",
+  "questions": [
+    {
+      "id": "ch19-q01",
+      "type": "mcq",
+      "prompt": "You send an email from your Gmail account to a friend at fastmail.com. Which protocol does Gmail's outgoing mail server use to deliver the message to Fastmail's server?",
+      "choices": [
+        "IMAP",
+        "POP3",
+        "SMTP",
+        "HTTP"
+      ],
+      "answer": 2,
+      "explanation": "SMTP (Simple Mail Transfer Protocol) is the protocol used for sending and relaying email between servers. IMAP and POP3 are used by email clients to retrieve mail from a server, not for server-to-server delivery."
+    },
+    {
+      "id": "ch19-q02",
+      "type": "mcq",
+      "prompt": "When Gmail's mail server needs to deliver email to fastmail.com, which type of DNS record does it look up to find the right destination server?",
+      "choices": [
+        "A record",
+        "CNAME record",
+        "TXT record",
+        "MX record"
+      ],
+      "answer": 3,
+      "explanation": "MX (Mail Exchanger) records tell a sending mail server which hostname receives email for a domain. A records map names to IP addresses and are used for web traffic; CNAME records are aliases; TXT records store text data (including SPF records, but that is a different lookup)."
+    },
+    {
+      "id": "ch19-q03",
+      "type": "mcq",
+      "prompt": "Which statement best explains why email spoofing (sending mail that falsely appears to come from any address) is technically easy?",
+      "choices": [
+        "Email protocols use symmetric encryption that attackers have cracked",
+        "The original SMTP design included no sender authentication mechanism",
+        "DNS MX records are publicly readable, exposing mail server locations",
+        "IMAP allows anyone to read mail stored on a server without a password"
+      ],
+      "answer": 1,
+      "explanation": "SMTP was designed in 1982 for a small trusted network with no authentication. The From address in an email is just a string; there is nothing in the original protocol to verify it. SPF, DKIM, and DMARC are later additions that partially address this, but they must be deliberately configured."
+    },
+    {
+      "id": "ch19-q04",
+      "type": "mcq",
+      "prompt": "A company configures SPF for their domain. An employee's email is forwarded by their university account to a personal Gmail. Gmail's SPF check fails. Why?",
+      "choices": [
+        "The employee's private key was not included in the SPF record",
+        "The university's forwarding server IP address is not in the company's SPF record",
+        "Gmail does not support SPF for forwarded email",
+        "The DMARC policy blocked the forwarding"
+      ],
+      "answer": 1,
+      "explanation": "SPF checks the IP address of the server that actually handed the message to the receiving server. When the university forwards the email, it is the university's server that delivers to Gmail — and the university's IP is not listed in the company's SPF record. This is a well-known limitation of SPF with email forwarding."
+    },
+    {
+      "id": "ch19-q05",
+      "type": "mcq",
+      "prompt": "What makes DKIM more resilient to email forwarding than SPF?",
+      "choices": [
+        "DKIM uses the recipient's public key to encrypt the message body",
+        "DKIM adds a cryptographic signature to the message headers that remains attached through relays",
+        "DKIM checks the MX record of the sending domain before delivery",
+        "DKIM requires both sender and recipient to configure matching records"
+      ],
+      "answer": 1,
+      "explanation": "DKIM signs the message with the sending domain's private key, and that signature travels with the message through all relaying servers. As long as the signed headers are not changed, the signature remains valid at any destination. SPF, by contrast, checks the delivering server's IP, which changes with each relay."
+    },
+    {
+      "id": "ch19-q06",
+      "type": "short",
+      "prompt": "Explain the difference between IMAP and POP3. In what scenario might someone still prefer POP3 over IMAP today?",
+      "answer": "IMAP keeps mail on the server and synchronizes state across all devices; deleting on one device deletes on all. POP3 downloads mail to a local device and removes it from the server. Someone might prefer POP3 if they have very limited server storage, want a local-only archive without server copies, or use a single device and want to minimize data stored with their email provider.",
+      "explanation": "A good answer correctly describes the server-vs-local distinction and the synchronization behavior of each protocol. Bonus credit for naming a valid use case for POP3 even if it is uncommon today."
+    },
+    {
+      "id": "ch19-q07",
+      "type": "short",
+      "prompt": "Why is it said that TLS protects email 'in transit' but not 'end to end'? What would be needed for true end-to-end email privacy?",
+      "answer": "TLS encrypts the connection between your client and your mail server, and between mail servers during delivery, but the servers themselves receive and store messages in plaintext. The mail provider can read your email. End-to-end encryption — where only sender and recipient can decrypt the content — requires tools like PGP/GPG, which encrypt the message body with the recipient's public key before it ever leaves the sender's device.",
+      "explanation": "This distinction is critical for understanding email privacy. A complete answer distinguishes transport encryption (TLS) from content encryption (PGP/GPG) and explains who can read the message in each case."
+    },
+    {
+      "id": "ch19-q08",
+      "type": "mcq",
+      "prompt": "Why do security professionals consider SSH key-based authentication more secure than password-based SSH authentication?",
+      "choices": [
+        "Key-based authentication uses a shorter, easier-to-remember credential",
+        "SSH private keys cannot be used to decrypt recorded traffic",
+        "The private key never crosses the network; the server only receives a cryptographic proof of possession",
+        "Key-based authentication uses symmetric encryption, which is faster"
+      ],
+      "answer": 2,
+      "explanation": "During SSH key-based authentication, the client proves it holds the private key by solving a cryptographic challenge. The private key itself never leaves the client machine. Password-based authentication transmits a credential that could be guessed (brute force), phished, or intercepted if the encryption is somehow broken."
+    },
+    {
+      "id": "ch19-q09",
+      "type": "mcq",
+      "prompt": "What security risk does NTP (Network Time Protocol) pose if clocks on a network are significantly out of sync?",
+      "choices": [
+        "IP addresses may be incorrectly assigned by DHCP",
+        "DNS lookups may time out",
+        "Authentication systems and certificate validity checks may break, and log files may be uncorrelatable",
+        "TLS handshakes will use an older, weaker cipher suite"
+      ],
+      "answer": 2,
+      "explanation": "Authentication protocols like Kerberos require clocks to be within a few minutes of each other. TLS certificate expiration is checked against the current time. Security logs from different machines with skewed clocks cannot be accurately correlated for incident response. Clock synchronization is a quietly critical security dependency."
+    },
+    {
+      "id": "ch19-q10",
+      "type": "lab",
+      "prompt": "Open your email client or webmail and view the full headers of any received email (in Gmail: click the three-dot menu on a message and choose 'Show original'; in most clients: look for 'View source' or 'Show raw'). Find the following fields and record what you see: (1) the 'Received' chain showing which servers handled the message, (2) the DKIM-Signature header if present, (3) the Authentication-Results header showing SPF, DKIM, and DMARC results. This is read-only analysis on your own mailbox.",
+      "answer": "You should see one or more 'Received' lines showing the path the message traveled. A DKIM-Signature header will be present on mail from properly configured senders. The Authentication-Results header will show pass or fail for SPF, DKIM, and DMARC. Legitimate mail from major services like Google or Microsoft will typically show 'pass' for all three.",
+      "explanation": "Reading raw email headers makes the abstract protocols tangible. The Received chain is especially illuminating — it shows real hostnames and timestamps for every server that handled the message. This is a common technique in email forensics and phishing analysis."
+    },
+    {
+      "id": "ch19-q11",
+      "type": "mcq",
+      "prompt": "Which of the following is NOT a valid reason to prefer SFTP over plain FTP?",
+      "choices": [
+        "SFTP encrypts both credentials and file content in transit",
+        "SFTP is supported on more platforms than FTP",
+        "SFTP authenticates via SSH key pairs, which are more secure than FTP passwords",
+        "FTP transmits usernames and passwords in plaintext"
+      ],
+      "answer": 1,
+      "explanation": "Platform support is not the primary reason to prefer SFTP over FTP. The key reasons are security: FTP transmits credentials and data in plaintext, while SFTP encrypts everything inside SSH. SFTP also supports key-based authentication. Wide platform support is a nice property of both protocols, not a differentiator."
+    },
+    {
+      "id": "ch19-q12",
+      "type": "short",
+      "prompt": "Explain what DMARC reporting does and why it is valuable to a domain owner beyond simply blocking spoofed email.",
+      "answer": "DMARC reporting causes receiving mail servers to send aggregate reports back to the domain owner showing what email was sent in their name and whether it passed or failed SPF and DKIM. This lets domain owners discover if a third-party service is legitimately sending on their behalf (and configure SPF/DKIM for it) or if someone is fraudulently spoofing their domain. Without reporting, domain owners are largely blind to how their domain is being used in email.",
+      "explanation": "A strong answer explains that DMARC serves both a defensive enforcement role and an intelligence/visibility role. The reporting aspect is often overlooked but is particularly valuable during initial deployment when a domain owner is still learning which services legitimately send mail on their behalf."
+    }
+  ]
+}

@@ -1,0 +1,101 @@
+{
+  "chapter": "ch28",
+  "cards": [
+    {
+      "id": "ch28-c01",
+      "front": "What is input validation, and why is its absence the most common root cause of security vulnerabilities?",
+      "back": "Input validation is the practice of checking that data received from the outside world is the correct type, length, format, and range before using it. Without it, a program may be fed hostile or malformed data that causes it to behave in unintended — and exploitable — ways.",
+      "tags": ["secure-coding", "input-validation"]
+    },
+    {
+      "id": "ch28-c02",
+      "front": "What is a CVE, and what does a CVE identifier tell you?",
+      "back": "CVE stands for Common Vulnerabilities and Exposures. Each CVE is a unique identifier — like CVE-2021-44228 — assigned to a specific known vulnerability in a specific piece of software. The year in the identifier is generally when the vulnerability was reported or disclosed.",
+      "tags": ["vulnerability-tracking", "CVE"]
+    },
+    {
+      "id": "ch28-c03",
+      "front": "What does CVSS measure, and what do the scores mean?",
+      "back": "CVSS, the Common Vulnerability Scoring System, rates the inherent severity of a vulnerability on a scale from zero to ten. The score reflects factors like how easy it is to exploit, whether remote access is needed, whether credentials are required, and the potential impact on confidentiality, integrity, and availability.",
+      "tags": ["vulnerability-tracking", "CVSS"]
+    },
+    {
+      "id": "ch28-c04",
+      "front": "What is the difference between a CVE and a CWE?",
+      "back": "A CVE identifies a specific vulnerability instance in a specific product (e.g., a particular buffer overflow in version 2.3 of a web server). A CWE — Common Weakness Enumeration — describes a category of recurring weakness patterns, like 'buffer copy without checking input size,' which can apply to thousands of products.",
+      "tags": ["vulnerability-tracking", "CWE"]
+    },
+    {
+      "id": "ch28-c05",
+      "front": "What is a dependency graph in software, and why does it matter for security?",
+      "back": "A dependency graph is the tree of all external libraries a program relies on, including libraries that those libraries rely on. It matters for security because your software inherits the vulnerabilities of every library in the graph — a flaw discovered in a deeply nested dependency can affect your application even if your own code is perfect.",
+      "tags": ["dependencies", "supply-chain"]
+    },
+    {
+      "id": "ch28-c06",
+      "front": "What is a TOCTOU race condition?",
+      "back": "TOCTOU — Time-Of-Check-To-Time-Of-Use — is a race condition where a program checks whether something is safe or permitted, but an attacker manages to change that thing in the window of time between the check and the action. The program then acts on a different reality than the one it verified.",
+      "tags": ["race-conditions", "TOCTOU"]
+    },
+    {
+      "id": "ch28-c07",
+      "front": "What is 'shift left' in the context of software security?",
+      "back": "Shift left means moving security activities earlier in the software development timeline — into the requirements, design, and coding phases — rather than adding security checks only after the software is built. Earlier discovery of flaws is vastly cheaper and more effective than patching them after release.",
+      "tags": ["secure-development", "shift-left"]
+    },
+    {
+      "id": "ch28-c08",
+      "front": "What is a supply-chain attack?",
+      "back": "A supply-chain attack targets the tools, libraries, build systems, or update mechanisms that software depends on, rather than the software itself. If an attacker compromises a widely used library or a build server, the malicious code can be automatically distributed to every organization that uses that software.",
+      "tags": ["supply-chain", "attack-types"]
+    },
+    {
+      "id": "ch28-c09",
+      "front": "What is an SBOM, and why do defenders care about it?",
+      "back": "An SBOM — Software Bill of Materials — is a formal inventory of every software component in a product: names, versions, and origins. Defenders use SBOMs to quickly determine whether a newly disclosed vulnerability in a library affects any of their systems.",
+      "tags": ["SBOM", "vulnerability-management"]
+    },
+    {
+      "id": "ch28-c10",
+      "front": "Why is security misconfiguration one of the most common vulnerability types despite involving no coding errors?",
+      "back": "Security misconfiguration happens when correctly written software is deployed with insecure settings — default credentials left unchanged, unnecessary services left enabled, debug modes left on, or excessive permissions granted. It is common because configuration is done under time pressure, defaults favor convenience, and many settings are not obviously security-relevant.",
+      "tags": ["misconfiguration", "hardening"]
+    },
+    {
+      "id": "ch28-c11",
+      "front": "What is a design-level security flaw, and why is it harder to fix than a coding error?",
+      "back": "A design flaw is a vulnerability baked into the architecture or logic of a system before any code is written — for example, a password reset flow that allows account takeover. It is harder to fix than a coding error because patching it may require rethinking and rebuilding entire features, not just changing a few lines of code.",
+      "tags": ["design-flaws", "threat-modeling"]
+    },
+    {
+      "id": "ch28-c12",
+      "front": "What is typosquatting in the context of software packages?",
+      "back": "Typosquatting is the practice of publishing a malicious software package under a name nearly identical to a popular legitimate package — for example 'reqeusts' instead of 'requests' — hoping developers will accidentally install the malicious one due to a typo.",
+      "tags": ["supply-chain", "typosquatting"]
+    },
+    {
+      "id": "ch28-c13",
+      "front": "What makes error handling a common hiding place for security vulnerabilities?",
+      "back": "Developers focus their testing and attention on the normal, happy-path flow. Error handling code is written hastily and tested rarely. Vulnerabilities hide there because errors can leave a program in an undefined state, reveal sensitive internal information in error messages, or cause logic to skip critical security checks.",
+      "tags": ["secure-coding", "error-handling"]
+    },
+    {
+      "id": "ch28-c14",
+      "front": "What is 'defense in depth,' and why does the inevitability of software bugs make it necessary?",
+      "back": "Defense in depth is the strategy of layering multiple independent security controls so that the failure of any single control does not compromise the whole system. Because software bugs cannot be entirely eliminated in complex systems, relying on a single layer of protection is insufficient — each layer bounds the damage that any single vulnerability can cause.",
+      "tags": ["defense-in-depth", "security-principles"]
+    },
+    {
+      "id": "ch28-c15",
+      "front": "What happened in the SolarWinds attack, and what security concept does it illustrate?",
+      "back": "In 2020, attackers compromised SolarWinds' build infrastructure and inserted malicious code into official software updates, which were then distributed to roughly eighteen thousand organizations. This illustrates a supply-chain attack: the malicious code arrived through a trusted, signed update — not through any vulnerability in the victims' own code.",
+      "tags": ["supply-chain", "real-world-examples"]
+    },
+    {
+      "id": "ch28-c16",
+      "front": "Why does running end-of-life software create ongoing security risk?",
+      "back": "End-of-life software no longer receives security patches from its vendor. As new vulnerabilities are discovered in it over time — and they will be — there is no remedy available. Attackers actively target known, unpatched vulnerabilities in widely used but unmaintained software because the attack is reliable and the victims cannot patch it away.",
+      "tags": ["patch-management", "end-of-life"]
+    }
+  ]
+}

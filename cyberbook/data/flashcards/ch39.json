@@ -1,0 +1,113 @@
+{
+  "chapter": "ch39",
+  "cards": [
+    {
+      "id": "ch39-c01",
+      "front": "What is a packet sniffer and what is the most widely used one?",
+      "back": "A packet sniffer is a tool that captures network packets as they pass through a network interface, displaying every header field and payload byte for analysis. Wireshark is the most widely used packet sniffer, with a graphical interface that decodes hundreds of protocols automatically.",
+      "tags": ["sniffing", "Wireshark", "tools"]
+    },
+    {
+      "id": "ch39-c02",
+      "front": "What is promiscuous mode and why does it matter for sniffing?",
+      "back": "Promiscuous mode is a network interface configuration in which the interface captures all frames it physically receives — not just those addressed to its own MAC address. On Wi-Fi networks without per-session encryption, promiscuous mode allows the attacker to capture traffic from all nearby devices, not just their own.",
+      "tags": ["promiscuous-mode", "sniffing", "Wi-Fi"]
+    },
+    {
+      "id": "ch39-c03",
+      "front": "Why is sniffing on a switched Ethernet network harder than on a hub or Wi-Fi network?",
+      "back": "A switch forwards frames only to the specific port where the destination MAC address is connected, so each device normally sees only its own traffic. A hub broadcasts every frame to every port, and unencrypted Wi-Fi broadcasts frames through the air — making passive capture of other devices' traffic trivial in those environments.",
+      "tags": ["switch", "hub", "sniffing", "Ethernet"]
+    },
+    {
+      "id": "ch39-c04",
+      "front": "What is ARP and why does it have no built-in authentication?",
+      "back": "ARP (Address Resolution Protocol) translates IP addresses to MAC addresses on local networks by broadcasting requests and caching replies. ARP was designed in the early days of networking when security was not a primary concern. It has no authentication mechanism: any device can send an ARP reply claiming any IP-to-MAC mapping and other devices will accept it.",
+      "tags": ["ARP", "authentication", "protocol-weakness"]
+    },
+    {
+      "id": "ch39-c05",
+      "front": "How does ARP spoofing work to create a man-in-the-middle position?",
+      "back": "The attacker sends forged ARP replies to the victim (claiming the gateway's IP maps to the attacker's MAC) and to the gateway (claiming the victim's IP maps to the attacker's MAC). Both devices update their ARP caches and send traffic to the attacker's machine. The attacker forwards the traffic in both directions while reading and optionally modifying it.",
+      "tags": ["ARP-spoofing", "MITM", "mechanism"]
+    },
+    {
+      "id": "ch39-c06",
+      "front": "What is a man-in-the-middle (MITM) position and what can an attacker do from it?",
+      "back": "A MITM position is one in which the attacker secretly relays communications between two parties, each of whom believes they are communicating directly with the other. From this position the attacker can: read all unencrypted traffic, modify packets in flight, perform SSL stripping, capture session cookies, and inject malicious content.",
+      "tags": ["MITM", "capabilities", "attack"]
+    },
+    {
+      "id": "ch39-c07",
+      "front": "What is SSL stripping and how does it avoid breaking TLS encryption?",
+      "back": "SSL stripping intercepts the initial unencrypted HTTP connection a browser makes before redirecting to HTTPS. The attacker maintains their own HTTPS connection to the real server but serves the victim an HTTP version of the page. The victim's traffic arrives at the attacker in plaintext — no cryptographic attack needed, because TLS was never established between victim and attacker.",
+      "tags": ["SSL-stripping", "HTTPS", "MITM"]
+    },
+    {
+      "id": "ch39-c08",
+      "front": "What is HSTS and how does it defeat SSL stripping?",
+      "back": "HSTS (HTTP Strict Transport Security) is a response header browsers store that instructs them to never connect to that domain over HTTP — always upgrade to HTTPS before making any network request. Because the browser upgrades to HTTPS before sending any HTTP request, there is no initial HTTP connection for an SSL stripping attack to intercept.",
+      "tags": ["HSTS", "SSL-stripping", "defense"]
+    },
+    {
+      "id": "ch39-c09",
+      "front": "What is HSTS preloading and why is it stronger than a regular HSTS header?",
+      "back": "HSTS preloading is a list, built into major browsers, of domains that must always be accessed over HTTPS. For preloaded domains, the HTTPS-only policy is enforced even on the very first visit — before the browser has ever received a server HSTS header. This eliminates the first-visit vulnerability that exists with standard HSTS.",
+      "tags": ["HSTS-preload", "defense", "first-visit"]
+    },
+    {
+      "id": "ch39-c10",
+      "front": "What is DNS cache poisoning and what did the Kaminsky attack demonstrate?",
+      "back": "DNS cache poisoning injects fraudulent DNS records into a resolver's cache, redirecting users to attacker-controlled servers. The Kaminsky attack (2008) showed that by querying for nonexistent subdomains and racing to inject fraudulent authority records, a resolver could be poisoned rapidly by guessing the 16-bit transaction ID. This led to immediate patches adding source port randomization.",
+      "tags": ["DNS-poisoning", "Kaminsky", "cache"]
+    },
+    {
+      "id": "ch39-c11",
+      "front": "What is DNSSEC and how does it protect against DNS cache poisoning?",
+      "back": "DNSSEC (Domain Name System Security Extensions) uses public-key cryptography to digitally sign DNS records. A validating resolver checks that the signature on a record was made by the legitimate authoritative server for that domain. A fraudulent record injected by an attacker lacks a valid signature and is rejected by validating resolvers.",
+      "tags": ["DNSSEC", "DNS", "defense", "cryptography"]
+    },
+    {
+      "id": "ch39-c12",
+      "front": "What is BGP hijacking and what is RPKI?",
+      "back": "BGP hijacking is when a network operator fraudulently announces ownership of IP prefixes they do not control, causing other routers to redirect internet traffic to the wrong destination. RPKI (Resource Public Key Infrastructure) is the cryptographic defense: network operators sign Route Origin Authorizations (ROAs) that specify which autonomous systems may announce which prefixes. Validating routers reject announcements that conflict with signed ROAs.",
+      "tags": ["BGP", "BGP-hijacking", "RPKI", "routing"]
+    },
+    {
+      "id": "ch39-c13",
+      "front": "What is an evil twin attack?",
+      "back": "An evil twin attack creates a rogue wireless access point broadcasting the same SSID (network name) as a legitimate network. Devices configured to auto-reconnect may join the evil twin instead of the real network. The attacker is now in a man-in-the-middle position for all traffic from those devices.",
+      "tags": ["evil-twin", "Wi-Fi", "SSID", "MITM"]
+    },
+    {
+      "id": "ch39-c14",
+      "front": "What is Dynamic ARP Inspection (DAI) and how does it defeat ARP spoofing?",
+      "back": "DAI is a feature on managed switches that validates ARP packets against a trusted database of IP-to-MAC bindings — typically derived from DHCP lease records. ARP packets that claim an IP-to-MAC mapping that does not match the trusted database are dropped by the switch before they can poison any device's ARP cache.",
+      "tags": ["DAI", "ARP-spoofing", "defense", "switch"]
+    },
+    {
+      "id": "ch39-c15",
+      "front": "Why does TLS certificate validation protect against DNS spoofing even after traffic is redirected?",
+      "back": "When DNS spoofing redirects traffic to an attacker's server, TLS requires the server to present a certificate proving it owns the domain. Certificate authorities only issue certificates to verified domain owners, so the attacker's server cannot obtain a valid certificate for the target domain. The browser displays a certificate error, alerting the user that something is wrong.",
+      "tags": ["TLS", "certificates", "DNS-spoofing", "defense"]
+    },
+    {
+      "id": "ch39-c16",
+      "front": "What is network flow data and how is it useful for detecting network attacks?",
+      "back": "Network flow data (from standards like NetFlow, sFlow, IPFIX) captures metadata about connections — source, destination, ports, volume, timing — without recording packet content. Even when traffic is encrypted, flow data reveals anomalous patterns: unexpected device-to-device communications, unusual volumes, new connections between hosts that never communicated before — all signals of an ongoing attack.",
+      "tags": ["NetFlow", "flow-data", "anomaly-detection", "defense"]
+    },
+    {
+      "id": "ch39-c17",
+      "front": "What is a gratuitous ARP and why is it suspicious from an unknown device?",
+      "back": "A gratuitous ARP is an ARP reply sent without a preceding request, used legitimately by a device to announce or update its IP-to-MAC mapping (for example, after an IP change). It is suspicious when it comes from an unknown device or when it claims a mapping for an IP already in use — both are patterns of ARP spoofing attacks.",
+      "tags": ["gratuitous-ARP", "detection", "ARP-spoofing"]
+    },
+    {
+      "id": "ch39-c18",
+      "front": "How does Wireshark serve defenders rather than just attackers?",
+      "back": "Defenders use Wireshark to: verify that sensitive traffic is actually encrypted (not just assumed to be), troubleshoot network problems, investigate suspected intrusions by analyzing captured traffic, understand what protocols internal applications use, and confirm that security controls are working as expected. Seeing your own traffic in Wireshark teaches you exactly what an attacker on the same network segment would see.",
+      "tags": ["Wireshark", "defense", "tools", "protocol-analysis"]
+    }
+  ]
+}

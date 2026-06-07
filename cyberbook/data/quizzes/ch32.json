@@ -1,0 +1,157 @@
+{
+  "chapter": "ch32",
+  "questions": [
+    {
+      "id": "ch32-q01",
+      "type": "mcq",
+      "prompt": "Which of the following best describes the key difference between a virus and a worm?",
+      "choices": [
+        "Viruses are more destructive than worms",
+        "A virus attaches to files and spreads when humans move those files; a worm spreads autonomously through networks by exploiting vulnerabilities",
+        "Worms only affect Windows systems; viruses affect all operating systems",
+        "A virus needs internet access to spread; a worm can spread without a network"
+      ],
+      "answer": 1,
+      "explanation": "The defining difference is the replication mechanism. Viruses need a carrier (an infected file that a human moves); worms spread themselves autonomously by exploiting network vulnerabilities. The other choices are incorrect — worms can be more or less destructive than viruses depending on their payload, both affect multiple OSes, and viruses historically spread via physical media without internet access."
+    },
+    {
+      "id": "ch32-q02",
+      "type": "mcq",
+      "prompt": "A company has good backups but they are stored on a network share connected to the same domain as the production servers. A ransomware attack hits. What is the most likely outcome regarding the backups?",
+      "choices": [
+        "The backups are safe because they are on a separate share",
+        "The backups will also be encrypted because ransomware can reach any connected storage",
+        "The backups will be deleted but not encrypted",
+        "The backups are protected by Windows permissions"
+      ],
+      "answer": 1,
+      "explanation": "Modern ransomware specifically searches for and encrypts network shares, mapped drives, and any connected backup storage. Backups that are reachable from the infected systems will be encrypted along with everything else. The 3-2-1 rule requires at least one offline or immutable copy for this reason."
+    },
+    {
+      "id": "ch32-q03",
+      "type": "mcq",
+      "prompt": "What is 'double extortion' in the context of ransomware?",
+      "choices": [
+        "Demanding payment twice if the first payment fails",
+        "Encrypting files and also threatening to publish stolen data unless the victim pays",
+        "Attacking both a company and its employees simultaneously",
+        "Using two separate ransomware programs on the same victim"
+      ],
+      "answer": 1,
+      "explanation": "Double extortion means the attacker both encrypts the victim's files AND steals a copy before encrypting. Even if the victim has backups and can restore without paying, the attacker can threaten to publish the stolen data. This gives attackers leverage even against well-prepared victims."
+    },
+    {
+      "id": "ch32-q04",
+      "type": "mcq",
+      "prompt": "Why is 'living off the land' (LOTL) particularly challenging for defenders?",
+      "choices": [
+        "LOTL attacks require no internet connection, so network defenses cannot see them",
+        "LOTL tools like PowerShell and WMI are used by legitimate administrators, so their presence alone is not a red flag",
+        "LOTL attacks encrypt all their activity so EDR cannot record it",
+        "LOTL is only used by nation-state attackers with classified tools"
+      ],
+      "answer": 1,
+      "explanation": "Living off the land uses built-in system tools that administrators use legitimately every day. File-based detection cannot flag a legitimate executable like PowerShell. Defenders must analyze the behavior of those tools — what commands they run, what they connect to — rather than simply checking whether the tool itself is malicious."
+    },
+    {
+      "id": "ch32-q05",
+      "type": "mcq",
+      "prompt": "Which malware type modifies the operating system's own data structures to hide running processes and files from security tools?",
+      "choices": [
+        "Adware",
+        "Worm",
+        "Rootkit",
+        "Ransomware"
+      ],
+      "answer": 2,
+      "explanation": "A rootkit achieves kernel-mode execution, allowing it to modify the OS's internal data structures (process lists, file system views, network connection tables) before they are shown to user-mode programs, including security tools. The other malware types do not operate at this level."
+    },
+    {
+      "id": "ch32-q06",
+      "type": "mcq",
+      "prompt": "The WannaCry ransomware was particularly widespread because it:",
+      "choices": [
+        "Was spread exclusively through phishing emails with convincing content",
+        "Included worm functionality that automatically spread via the EternalBlue SMB vulnerability",
+        "Was sold as Ransomware-as-a-Service to thousands of affiliates simultaneously",
+        "Exploited a zero-day vulnerability for which no patch existed"
+      ],
+      "answer": 1,
+      "explanation": "WannaCry combined ransomware functionality with worm-style spreading via the EternalBlue exploit in Windows SMB. This allowed it to propagate automatically between machines without any user action. EternalBlue had been patched by Microsoft two months prior — making the widespread impact a result of poor patch management, not an unpatched zero-day."
+    },
+    {
+      "id": "ch32-q07",
+      "type": "short",
+      "prompt": "Explain in your own words why a strong password on your computer account provides only limited protection against ransomware.",
+      "answer": "Ransomware typically does not try to guess your password. It arrives through other means — a phishing email attachment you open, a drive-by download, or exploitation of a vulnerable service. Once it is running with your user account's permissions, it can immediately start encrypting files you have access to. Your password only protects against someone trying to log in; it does nothing to stop malware that is already executing inside your session.",
+      "explanation": "A strong answer distinguishes between authentication (who can log in) and access control (what running code can do). Ransomware runs after authentication has already succeeded. Prevention requires blocking delivery and execution, not just authentication hardening."
+    },
+    {
+      "id": "ch32-q08",
+      "type": "short",
+      "prompt": "Describe two ways that polymorphic malware evades signature-based antivirus detection.",
+      "answer": "First, polymorphic malware re-encrypts or reorders its own code with each replication, producing a different byte sequence every time. Since signature databases contain specific byte patterns of known malware, the new variant does not match. Second, some polymorphic malware uses a mutation engine to rewrite its code while preserving behavior, so each copy is functionally identical but structurally different. Antivirus vendors respond with behavioral (heuristic) detection rather than relying solely on byte-level signatures.",
+      "explanation": "Good answers focus on the mechanism: signatures match specific byte patterns, and polymorphism changes those patterns while keeping behavior the same. Mentioning heuristic/behavioral detection as the defender's counter earns full marks."
+    },
+    {
+      "id": "ch32-q09",
+      "type": "short",
+      "prompt": "A hospital's entire file system is encrypted by ransomware at 3 AM. The IT team has offline tape backups from the previous night. Walk through the key steps they should take in the first 24 hours.",
+      "answer": "First, isolate affected systems by disconnecting them from the network to prevent further spread. Second, notify leadership, legal, and potentially law enforcement — many jurisdictions require reporting. Third, begin forensic evidence preservation on a sample of affected systems before attempting recovery. Fourth, identify the ransomware variant if possible to check for any known decryptors. Fifth, begin restoring from the verified clean offline backups to isolated, rebuilt systems — not the original infected ones. Sixth, understand the entry point so it is closed before restoration to prevent reinfection.",
+      "explanation": "A thorough answer covers: containment first, then notification, then recovery — not payment. Mentioning evidence preservation, verifying backups are clean, understanding the entry vector, and rebuilding rather than restoring-in-place all demonstrate deep understanding."
+    },
+    {
+      "id": "ch32-q10",
+      "type": "mcq",
+      "prompt": "What is the Ransomware-as-a-Service (RaaS) model, and what is its main security implication?",
+      "choices": [
+        "A model where victims can pay for ransomware removal as a service",
+        "A criminal model where ransomware groups provide tools and infrastructure to affiliates who carry out attacks, sharing proceeds — lowering the technical barrier for attackers",
+        "A government service that provides ransomware simulation for security training",
+        "A cloud service that automates backup encryption for compliance purposes"
+      ],
+      "answer": 1,
+      "explanation": "RaaS is a criminal business model mirroring legitimate software-as-a-service. Ransomware developers provide the malware, payment infrastructure, and support; affiliates do the actual intrusion work. The implication is that the technical barrier to deploying ransomware has dropped significantly — affiliates do not need to write their own malware."
+    },
+    {
+      "id": "ch32-q11",
+      "type": "mcq",
+      "prompt": "Which of the following is the MOST effective defense against a ransomware attack that has already encrypted files and backups?",
+      "choices": [
+        "Running an antivirus scan after encryption to recover files",
+        "Paying the ransom immediately to minimize downtime",
+        "Having offline or immutable backups that the ransomware could not reach",
+        "Negotiating with the attacker to decrypt a sample file as proof"
+      ],
+      "answer": 2,
+      "explanation": "If files and connected backups are encrypted, the only path to recovery without paying is offline or immutable backups. Antivirus cannot reverse encryption. Paying the ransom is not a reliable recovery strategy — attackers sometimes do not provide working keys, and payment funds future attacks. Sample decryption as negotiation leverage does not recover the files."
+    },
+    {
+      "id": "ch32-q12",
+      "type": "lab",
+      "prompt": "On a Windows or macOS machine you own, open your browser's extension/add-on list (in browser settings). Review what permissions each installed extension has requested. Write down any that have 'read and change all data on websites you visit' or equivalent broad permissions. Then research whether each such extension is from a well-known, reputable publisher. This exercise trains you to spot a common Trojan delivery channel — malicious browser extensions — on your own machine.",
+      "answer": "You should find that many extensions, even legitimate ones, request broad permissions. The key questions are: is the publisher known and reputable, was the extension installed from the official browser store, and does the permission level match the extension's stated purpose? An extension that claims to be a PDF viewer but requests access to all websites and your clipboard should raise concern. Remove any you did not intentionally install or whose publishers you cannot verify.",
+      "explanation": "Browser extensions run with the permissions of the browser itself, which can be substantial. Malicious extensions are a real Trojan delivery channel — they look like useful tools but harvest credentials, inject ads, or redirect traffic. This lab builds the habit of auditing installed software, connecting directly to the Trojan discussion in the chapter."
+    },
+    {
+      "id": "ch32-q13",
+      "type": "short",
+      "prompt": "Why is disabling macros in Office documents that arrive via email an effective malware defense, and what type of malware does it primarily target?",
+      "answer": "Macro viruses and Trojan droppers delivered through malicious Office documents rely on VBA macros running when the document is opened. If macros are disabled for documents received via email or downloaded from the internet, the malicious code cannot execute. This primarily targets macro-based malware — still a significant proportion of malware delivered through phishing campaigns — and eliminates an entire delivery pathway at low cost.",
+      "explanation": "Good answers identify: (1) the mechanism being blocked (VBA macro execution), (2) the malware types relying on it (macro viruses, Trojan droppers), and (3) the delivery context (email/internet-sourced documents). Microsoft's Protected View and Attack Surface Reduction rules implement this in practice."
+    },
+    {
+      "id": "ch32-q14",
+      "type": "mcq",
+      "prompt": "A DNS sinkhole is best described as:",
+      "choices": [
+        "A firewall rule that blocks all DNS traffic",
+        "Malware that attacks DNS servers to redirect all internet traffic",
+        "A defensive technique that redirects malware's C2 domain names to a harmless server, severing attacker control and revealing infected machines",
+        "An ISP-level service that blocks access to adult content"
+      ],
+      "answer": 2,
+      "explanation": "A DNS sinkhole redirects the domain names that malware uses to reach its command-and-control servers to a server controlled by defenders. Infected machines that try to check in with the C2 instead connect to the sinkhole, severing the attacker's control channel and letting defenders identify which machines are infected by watching sinkhole connection attempts."
+    }
+  ]
+}

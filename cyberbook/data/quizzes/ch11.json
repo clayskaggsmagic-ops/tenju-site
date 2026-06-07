@@ -1,0 +1,157 @@
+{
+  "chapter": "ch11",
+  "questions": [
+    {
+      "id": "ch11-q01",
+      "type": "mcq",
+      "prompt": "A switch receives a frame with a destination MAC address it has never seen before. What does it do?",
+      "choices": [
+        "It drops the frame and sends an error to the sender",
+        "It forwards the frame only to the port with the highest traffic",
+        "It floods the frame out every port except the port it arrived on",
+        "It queries a central server for the correct port"
+      ],
+      "answer": 2,
+      "explanation": "When a switch cannot find a destination MAC address in its MAC address table, it floods — sends the frame out every port except the one it arrived on. This ensures the frame reaches its destination. Once the destination device responds, the switch learns which port it is on and will forward future frames directly."
+    },
+    {
+      "id": "ch11-q02",
+      "type": "mcq",
+      "prompt": "What is the purpose of the Frame Check Sequence (FCS) at the end of an Ethernet frame?",
+      "choices": [
+        "To encrypt the frame contents so only the recipient can read them",
+        "To detect bit errors introduced during transmission",
+        "To identify which VLAN the frame belongs to",
+        "To carry the destination IP address for routing"
+      ],
+      "answer": 1,
+      "explanation": "The FCS is a four-byte cyclic redundancy check (CRC) value calculated over the frame's contents. The receiver runs the same calculation and compares the result to the FCS. If they match, the frame arrived without bit errors. If not, the frame is silently discarded. FCS is error detection, not encryption (A), not VLAN tagging (C), and not IP routing (D)."
+    },
+    {
+      "id": "ch11-q03",
+      "type": "mcq",
+      "prompt": "You are at a coffee shop on an open (password-free) Wi-Fi network using only HTTP websites. What can someone with a Wi-Fi adapter in monitor mode see?",
+      "choices": [
+        "Nothing — the router encrypts all traffic regardless of the security protocol",
+        "Only your device's MAC address, not the content of traffic",
+        "The full content of your HTTP traffic, including any passwords or form data you submit",
+        "Only TCP headers, not the HTTP payload"
+      ],
+      "answer": 2,
+      "explanation": "On an open (unencrypted) Wi-Fi network, the wireless medium carries unencrypted frames. Any device in monitor mode within range can receive and read all frames, including the full HTTP payload — URLs, form submissions, cookies, and any passwords typed into HTTP (not HTTPS) pages. Encryption at the Wi-Fi level is absent; encryption at the application level (HTTPS) would still protect content."
+    },
+    {
+      "id": "ch11-q04",
+      "type": "mcq",
+      "prompt": "What makes ARP cache poisoning possible?",
+      "choices": [
+        "ARP operates at Layer 3 and cannot be monitored by Layer 2 devices",
+        "ARP messages are encrypted and cannot be validated",
+        "ARP has no authentication — any device can send an ARP reply claiming any IP-to-MAC mapping",
+        "ARP caches are permanent and cannot be updated once set"
+      ],
+      "answer": 2,
+      "explanation": "ARP has no built-in authentication. Any device on the local network can broadcast or unicast an ARP reply claiming that a given IP address corresponds to any MAC address. Receiving devices update their caches without verification. ARP is not encrypted (B) — it is plaintext; and ARP caches expire and refresh regularly (D), which is actually what enables the poisoning to work."
+    },
+    {
+      "id": "ch11-q05",
+      "type": "mcq",
+      "prompt": "An organization places its servers on VLAN 20 and employee workstations on VLAN 10. A workstation on VLAN 10 is infected with malware that attempts to reach the servers. What Layer 2 protection does VLAN segmentation provide?",
+      "choices": [
+        "It encrypts all traffic between the VLANs, making the malware's traffic unreadable",
+        "It prevents frames from VLAN 10 from being forwarded to VLAN 20 at Layer 2, containing the spread",
+        "It automatically detects and removes malware from infected devices",
+        "It forces all cross-VLAN traffic through an intrusion detection system"
+      ],
+      "answer": 1,
+      "explanation": "VLAN segmentation creates isolated Layer 2 broadcast domains. A frame tagged for VLAN 10 is only forwarded to VLAN 10 ports; the switch never forwards it to VLAN 20 ports. The infected workstation cannot communicate with servers at Layer 2. Note that VLANs do not provide encryption (A), malware detection (C), or automatic IDS routing (D). Cross-VLAN routing, if needed, must go through a router or firewall, which can apply additional controls."
+    },
+    {
+      "id": "ch11-q06",
+      "type": "mcq",
+      "prompt": "Which Wi-Fi security protocol should be considered completely broken and never used?",
+      "choices": [
+        "WPA3",
+        "WPA2 with AES",
+        "WEP",
+        "WPA2 Enterprise"
+      ],
+      "answer": 2,
+      "explanation": "WEP (Wired Equivalent Privacy) has fundamental cryptographic flaws that allow an attacker to recover the encryption key after capturing as little as a few minutes of traffic, using freely available tools. WPA3 (A) is the current recommended standard. WPA2 with AES (B) is still considered secure when properly configured. WPA2 Enterprise (D) is a strong option for organizations."
+    },
+    {
+      "id": "ch11-q07",
+      "type": "short",
+      "prompt": "Explain in plain language how a switch builds its MAC address table without any manual configuration. Walk through a simple example with two computers exchanging frames for the first time.",
+      "answer": "A switch builds its MAC address table by watching the source MAC address of every incoming frame and recording which port it arrived on. Example: Computer A sends a frame to Computer B. The frame arrives on port 1. The switch records 'A's MAC address is on port 1.' Since the switch doesn't yet know where B is, it floods the frame out all other ports. B receives it and replies. B's reply frame arrives on port 2. The switch records 'B's MAC address is on port 2.' Future frames between A and B are forwarded directly — A's frames go only to port 2, B's replies go only to port 1.",
+      "explanation": "A complete answer explains the source-learning mechanism (not destination-based), the initial flooding behavior, and the direct forwarding that follows once both addresses are learned. The example should make clear that learning is passive and automatic."
+    },
+    {
+      "id": "ch11-q08",
+      "type": "short",
+      "prompt": "You are on a shared Wi-Fi network at a library. Describe the ARP poisoning attack an attacker on the same network could execute against your machine, step by step, in plain language.",
+      "answer": "The attacker first identifies your IP address and the router's IP address (e.g., by running an ARP scan). Then the attacker sends fake ARP replies to your machine saying 'the router's IP address belongs to my MAC address,' causing your ARP cache to map the router's IP to the attacker's MAC. The attacker simultaneously sends fake ARP replies to the router saying 'your target device's IP belongs to my MAC address.' Now all traffic between you and the router flows through the attacker's machine. The attacker can read unencrypted traffic, and potentially modify or drop it.",
+      "explanation": "A strong answer includes: (1) the two-directional nature of the attack (poisoning both victim and router), (2) the mechanism (fake ARP replies), (3) the result (traffic flows through the attacker), and (4) what can be done with the intercepted traffic. Mentioning that HTTPS would protect the content even if the attack succeeds is a bonus."
+    },
+    {
+      "id": "ch11-q09",
+      "type": "mcq",
+      "prompt": "What is the OUI portion of a MAC address, and where does it appear?",
+      "choices": [
+        "The last three bytes, assigned randomly at the factory",
+        "The first three bytes, assigned to the manufacturer by the IEEE",
+        "The full six bytes, all assigned by the IEEE",
+        "A separate eight-byte field appended after the standard MAC address"
+      ],
+      "answer": 1,
+      "explanation": "The OUI (Organizationally Unique Identifier) is the first three bytes (first six hexadecimal digits) of a MAC address. The IEEE assigns OUI blocks to manufacturers. This means a MAC address's first half reveals who made the network adapter. The last three bytes are assigned by the manufacturer to create a unique identifier for each NIC."
+    },
+    {
+      "id": "ch11-q10",
+      "type": "mcq",
+      "prompt": "Why is a wired Ethernet connection usually more reliable and lower-latency than Wi-Fi for the same Internet plan?",
+      "choices": [
+        "Wired connections use fiber optics, which are faster than Wi-Fi radio waves",
+        "Wi-Fi signals are encrypted, which adds processing delay that copper avoids",
+        "Wi-Fi is a shared broadcast medium where all devices contend for airtime, while a wired switch port is a dedicated point-to-point link",
+        "Wired connections automatically use TCP while Wi-Fi uses UDP"
+      ],
+      "answer": 2,
+      "explanation": "The fundamental reason is that Wi-Fi is a shared medium — all devices in range contend for the same airtime using CSMA/CA, waiting their turn and occasionally colliding. In a congested environment, this adds latency and reduces throughput. A wired switch port is a full-duplex, point-to-point link shared with no one else. Option A is wrong because most home wired connections use copper, not fiber. Option B is incorrect; Wi-Fi encryption adds negligible delay. Option D is false; both wired and wireless connections support both TCP and UDP."
+    },
+    {
+      "id": "ch11-q11",
+      "type": "lab",
+      "prompt": "On your own computer, find your network interface's MAC address and view your current ARP cache. On Windows: open Command Prompt and run 'ipconfig /all' to see your MAC address (listed as 'Physical Address'), then run 'arp -a' to see your ARP cache. On macOS or Linux: run 'ifconfig' or 'ip link show' to find your MAC address, then 'arp -a' to see the cache. Look at the ARP cache output. You will see IP addresses paired with MAC addresses. Identify your default gateway's entry. What do you notice about the format of the MAC addresses? Can you identify any OUI prefixes?",
+      "answer": "You should see your MAC address formatted as six pairs of hexadecimal digits. The ARP cache should show at minimum your default gateway (router) with its IP address and MAC address. You can look up OUI prefixes at the IEEE's website or at macvendors.com to identify the manufacturer of your router's network adapter. The gateway entry may show the router manufacturer's OUI, often a networking company like Cisco, Netgear, TP-Link, or a cloud provider if you are on a virtual machine.",
+      "explanation": "This exercise connects the abstract concept of MAC addresses and ARP to real, observable data on the student's own machine. The safe commands read-only system information. Understanding what the ARP cache contains is directly relevant to understanding ARP poisoning attacks."
+    },
+    {
+      "id": "ch11-q12",
+      "type": "short",
+      "prompt": "A security engineer says: 'We segment our IoT devices onto a separate VLAN from our corporate servers, but we still worry about VLAN hopping.' What is VLAN hopping and what steps should the engineer take to prevent it?",
+      "answer": "VLAN hopping is an attack where a malicious device crafts frames that cross VLAN boundaries intended to be isolated. The most common method exploits the Dynamic Trunking Protocol (DTP), tricking a switch port into negotiating a trunk link that carries all VLANs. Prevention steps include: (1) explicitly configure all access ports as access ports and disable DTP negotiation on them, (2) explicitly configure trunk ports and limit which VLANs they carry, (3) never use VLAN 1 for any user or device traffic, and (4) use 802.1X authentication to prevent unauthorized devices from connecting at all.",
+      "explanation": "A strong answer defines the attack mechanism, names DTP as the key protocol exploited, and gives concrete configuration steps rather than vague advice. The four preventions listed are the standard industry guidance."
+    },
+    {
+      "id": "ch11-q13",
+      "type": "mcq",
+      "prompt": "Which of the following best describes why fiber-optic cables are more secure against physical eavesdropping than copper cables?",
+      "choices": [
+        "Fiber cables use encryption built into the glass itself",
+        "Fiber cables carry digital signals rather than analog signals, which cannot be intercepted",
+        "Tapping a fiber cable requires physically cutting it and inserting a splitter, which causes a detectable signal loss",
+        "Fiber cables transmit data too fast for any current interception equipment"
+      ],
+      "answer": 2,
+      "explanation": "Tapping fiber requires physically interrupting the cable and inserting optical splitters — an action that causes measurable signal loss and is physically detectable during monitoring or inspection. Copper cable can be wiretapped with induction clamps or by piercing insulation without cutting the wire, making interception harder to detect. Options A and B are incorrect; fiber does not use glass-based encryption, and digital-vs-analog is not the security distinction here. Option D is false; speed is not the barrier to interception."
+    },
+    {
+      "id": "ch11-q14",
+      "type": "short",
+      "prompt": "Explain why using HTTPS protects your data even if an attacker successfully executes an ARP cache poisoning attack on the same Wi-Fi network as you.",
+      "answer": "ARP cache poisoning operates at Layer 2, making the attacker a man-in-the-middle at the network level — all your TCP connections pass through their machine. However, TLS (the encryption behind HTTPS) operates at the application layer, encrypting your HTTP data before it leaves your device. When the attacker intercepts your HTTPS traffic, they see only ciphertext — they cannot read your actual request or response content without the TLS session keys, which are negotiated using public-key cryptography and never transmitted in plaintext. The attacker would have to perform a separate TLS interception attack (requiring a trusted certificate), which is much harder and typically detectable.",
+      "explanation": "The key insight is that security layers are independent. A Layer 2 attack can compromise the transport path without compromising Layer 7 encryption. A complete answer explains that TLS encrypts at the source and decrypts only at the legitimate server, so the man-in-the-middle sees encrypted data they cannot read without breaking TLS separately."
+    }
+  ]
+}

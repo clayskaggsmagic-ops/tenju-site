@@ -1,0 +1,144 @@
+{
+  "chapter": "ch03",
+  "questions": [
+    {
+      "id": "ch03-q01",
+      "type": "mcq",
+      "prompt": "On an x86 processor, at which privilege ring does the kernel run, and at which ring do ordinary user applications run?",
+      "choices": [
+        "Kernel runs at ring three; applications run at ring zero",
+        "Kernel runs at ring zero; applications run at ring three",
+        "Kernel and applications both run at ring zero but in separate memory spaces",
+        "Ring levels are a software concept defined by the operating system, not the hardware"
+      ],
+      "answer": 1,
+      "explanation": "The kernel runs at ring zero — the most privileged level — where it can execute any CPU instruction and access any memory. User applications run at ring three — the least privileged level — where the CPU hardware enforces restrictions. This privilege separation is enforced by the CPU hardware itself, not by software conventions. Option A has the levels reversed. Option C is incorrect — applications cannot run at ring zero. Option D is incorrect — privilege rings are a CPU hardware feature."
+    },
+    {
+      "id": "ch03-q02",
+      "type": "mcq",
+      "prompt": "A user-space program wants to read data from a file. Why can it not do this directly without the kernel's involvement?",
+      "choices": [
+        "The file system is stored in a separate part of RAM that user programs cannot see",
+        "Reading files requires communicating with the storage hardware, which requires ring-zero privilege — which user programs don't have",
+        "The file data is encrypted by the OS and only the kernel has the decryption key",
+        "User programs can read files directly but need the kernel only for writing"
+      ],
+      "answer": 1,
+      "explanation": "Reading a file ultimately requires communicating with storage hardware and traversing the file system, both of which are ring-zero operations. The CPU hardware enforces that ring-three code cannot execute privileged instructions or access hardware directly — attempting to do so causes a hardware exception. The program must make a system call, which transfers control to the kernel, which performs the read and returns the data. Options A, C, and D are all incorrect descriptions of how the system works."
+    },
+    {
+      "id": "ch03-q03",
+      "type": "mcq",
+      "prompt": "Virtual memory gives each process the illusion of its own private address space. What security guarantee does this primarily provide?",
+      "choices": [
+        "It prevents programs from using more RAM than the computer has installed",
+        "It ensures that one process cannot read or write the memory of another process",
+        "It encrypts each process's memory so that even the kernel cannot read it",
+        "It prevents programs from storing sensitive data in memory"
+      ],
+      "answer": 1,
+      "explanation": "Virtual memory's primary security benefit is process isolation: each process has its own virtual address space, mapped to different physical RAM locations by the kernel and MMU. A process accessing virtual address X reaches its own physical RAM — not any other process's. Option A describes a side effect (paging), not the primary security guarantee. Option C is incorrect — the kernel has access to all physical memory. Option D is incorrect — programs routinely and legitimately store sensitive data in memory."
+    },
+    {
+      "id": "ch03-q04",
+      "type": "mcq",
+      "prompt": "What is a privilege escalation attack?",
+      "choices": [
+        "An attack that causes a program to use more CPU time than it should",
+        "An attack that allows a process or user to gain more permissions than they were granted",
+        "An attack that prevents the kernel from switching between processes",
+        "An attack that overwrites the kernel's page tables with random data"
+      ],
+      "answer": 1,
+      "explanation": "Privilege escalation is any attack that allows a principal (a user, a process, or a program) to gain capabilities or access beyond what they were legitimately granted. A common example is a non-root process exploiting a kernel vulnerability to gain root privileges. This is one of the most sought-after outcomes of a system compromise, because it can turn a limited foothold into full control. Options A, C, and D describe denial-of-service or memory corruption attacks, not privilege escalation specifically."
+    },
+    {
+      "id": "ch03-q05",
+      "type": "short",
+      "prompt": "Explain in your own words why a web server should be run as a low-privilege dedicated user account rather than as root, and what the difference is in impact if the web server is compromised.",
+      "answer": "If a web server runs as root and is compromised (through a vulnerability in the server software), the attacker immediately has root access to the entire system — they can read any file, modify any configuration, install malware, create new accounts, and control the machine completely. If the web server runs as a dedicated low-privilege user (e.g., a user called 'www-data' on Linux), a compromise only gives the attacker the permissions of that limited account — they can read and write files the web server is supposed to access, but they cannot touch system files, other users' data, or sensitive system configuration. The limited account turns a total compromise into a contained one.",
+      "explanation": "The key insight is the contrast between the blast radius of compromise under root versus under a limited account. Strong answers will note: (1) root grants unrestricted access to everything, (2) the dedicated web server account grants access only to what the web server legitimately needs, and (3) this is an application of least privilege. Bonus for noting that the attacker would still need an additional privilege escalation attack to gain root from the limited account."
+    },
+    {
+      "id": "ch03-q06",
+      "type": "mcq",
+      "prompt": "What is the scheduler's role in the operating system, and what would happen without preemptive multitasking?",
+      "choices": [
+        "The scheduler manages disk access; without it, files would be corrupted",
+        "The scheduler decides which process runs on the CPU; without preemption, a misbehaving process could monopolize the CPU forever",
+        "The scheduler handles network packet routing; without it, network performance would degrade",
+        "The scheduler allocates RAM; without it, multiple processes would use the same memory addresses"
+      ],
+      "answer": 1,
+      "explanation": "The scheduler is the kernel component that decides which process gets CPU time and for how long. Preemptive multitasking means the kernel can forcibly interrupt any process to switch to another — the process does not need to cooperate. Without preemption (cooperative multitasking), a process could simply never yield the CPU, starving all other processes including the OS itself. This would be both a stability problem and a security problem, enabling trivial denial-of-service attacks."
+    },
+    {
+      "id": "ch03-q07",
+      "type": "short",
+      "prompt": "Describe the concept of a 'VM escape' vulnerability and explain why it is especially serious in cloud computing environments.",
+      "answer": "A VM escape is a hypervisor vulnerability that allows code running inside one virtual machine to break out of its isolation and access the host system or other VMs. In cloud computing, many customers' VMs run on the same physical hardware, isolated only by the hypervisor. A VM escape would allow a malicious customer to access other customers' data and systems — breaking the fundamental security guarantee of cloud infrastructure. It is especially serious because: (1) cloud providers share physical hardware among many customers, (2) those customers may include competitors, government agencies, or businesses with highly sensitive data, and (3) the isolation between them is entirely dependent on the hypervisor's correctness.",
+      "explanation": "Strong answers identify what a VM escape is (breaking hypervisor isolation), why cloud is the critical context (shared physical hardware, multi-tenant), and the severity of the consequence (one customer's code reading another's data). The connection to the process isolation analogy — VM escape is to the hypervisor what privilege escalation is to the kernel — is a strong conceptual connection."
+    },
+    {
+      "id": "ch03-q08",
+      "type": "mcq",
+      "prompt": "On Linux, the seccomp facility works by doing which of the following?",
+      "choices": [
+        "Encrypting all memory belonging to a restricted process",
+        "Intercepting system calls and checking them against an allowed list before the kernel executes them",
+        "Preventing a process from allocating more RAM than a specified limit",
+        "Running a process in a separate VM so it cannot affect other processes"
+      ],
+      "answer": 1,
+      "explanation": "seccomp (secure computing mode) is a Linux kernel feature that filters system calls. A policy defines which system calls a process is allowed to make; any call not on the list can be blocked, returning an error or killing the process. This is powerful for sandboxing: a compromised process is limited to only the system calls it was pre-authorized to make, drastically reducing what an attacker can do. Web browser sandboxes use seccomp to limit what happens if a malicious web page exploits the renderer process. Options A, C, and D describe other mechanisms, not seccomp."
+    },
+    {
+      "id": "ch03-q09",
+      "type": "lab",
+      "prompt": "On your own computer, look at what processes are currently running. On Windows, open Task Manager (Ctrl+Shift+Esc) and click the 'Details' tab to see a full process list with PID (process ID) and user name. On Linux or macOS, open a terminal and run the command 'ps aux' to see a full process list. Note: (1) How many processes are running? (2) How many are running as root (on Linux/macOS) or SYSTEM (on Windows)? (3) Can you identify processes running as dedicated service accounts (e.g., 'www-data', '_www', 'sshd')? Reflect: why does the OS run so many processes, and why do different processes run as different users?",
+      "answer": "You should observe dozens to hundreds of processes — far more than you are consciously using. Some will run as root/SYSTEM (kernel-level services), some as your user account, and many as dedicated service accounts. The variety of user accounts illustrates the principle of least privilege in action: each service runs as a user with only the permissions it needs. The large number of processes shows that the scheduler is managing far more work than the core count — all the context switching described in this chapter is happening continuously.",
+      "explanation": "This lab makes process management, least privilege, and dedicated service accounts concrete and observable. Students often don't realize how many processes are running or that they run as different users. Discovering 'www-data' or '_sshd' or similar dedicated service accounts is the moment the least-privilege principle becomes real rather than theoretical."
+    },
+    {
+      "id": "ch03-q10",
+      "type": "short",
+      "prompt": "Explain why monitoring system calls is a powerful technique for detecting malware behavior, even if you cannot read the malware's source code.",
+      "answer": "System calls are the only way a process can affect anything outside its own virtual address space — they are how it reads files, communicates over the network, creates child processes, and modifies system state. By intercepting and logging every system call a suspicious program makes, a security analyst can determine exactly what it is doing: which files it is reading (possibly looking for credentials), which network addresses it is connecting to (possibly command-and-control servers), whether it is creating new processes (possibly spawning additional malware), and whether it is modifying system files (possibly for persistence). This behavioral view is independent of the source code — the analyst does not need to understand the program's internal logic, only observe its interactions with the OS.",
+      "explanation": "This question builds on the insight that system calls are the complete interface between a process and the outside world. Strong answers will note: (1) system calls are the only way to affect external state, (2) this makes them a complete behavioral record, and (3) this approach (dynamic analysis) works even for obfuscated or compiled malware where source code is unavailable."
+    },
+    {
+      "id": "ch03-q11",
+      "type": "mcq",
+      "prompt": "What is the boot chain, and why does security need to be maintained at every step rather than just when the OS is running?",
+      "choices": [
+        "The boot chain is a type of encryption used to secure the hard drive during startup",
+        "The boot chain is the sequence of software that runs from power-on to a running OS; compromise at any step persists below the OS, where the OS's own defenses cannot reach",
+        "The boot chain refers to a cryptographic certificate chain used for user authentication",
+        "The boot chain is the sequence of network packets sent when a computer first connects to the internet"
+      ],
+      "answer": 1,
+      "explanation": "The boot chain is the sequence: UEFI firmware → bootloader → OS kernel → OS services. Each step loads and trusts the next. An attack at any step runs before the subsequent software that would detect or remove it — UEFI malware runs before the bootloader, bootloader malware runs before the kernel, and so on. This is why Secure Boot exists: to cryptographically verify the bootloader before the UEFI firmware trusts it, breaking the chain of trust that a bootloader-replacing attacker would need to exploit."
+    },
+    {
+      "id": "ch03-q12",
+      "type": "short",
+      "prompt": "You are setting up a new web server. A colleague suggests running the web server process as root so it can use port 80 without any complications. Explain why this is a bad idea and propose a better approach.",
+      "answer": "Running the web server as root means that any vulnerability in the web server software — a buffer overflow, a code injection flaw, a misconfiguration — gives an attacker root access to the entire server. Root can read any file, including private SSH keys, database credentials, and other sensitive configuration. The better approach: create a dedicated low-privilege user account (e.g., 'www-data') to run the web server. On Linux, binding to privileged ports below 1024 (including port 80) requires a brief moment of elevated privilege, but modern approaches handle this without running the entire server as root: you can use a capability called CAP_NET_BIND_SERVICE to allow the server to bind to port 80 without needing full root privileges, or you can run a minimal root-level proxy on port 80 that forwards traffic to the server running on an unprivileged port.",
+      "explanation": "This is a classic real-world least-privilege application. Strong answers will identify the risk (compromise = root access), propose a limited-privilege service account, and demonstrate awareness that the port 80 binding problem has solutions that don't require full root (capabilities, privilege drop after bind, or a reverse proxy). The last point shows understanding beyond the basic principle."
+    },
+    {
+      "id": "ch03-q13",
+      "type": "mcq",
+      "prompt": "A security researcher observes that a process is making system calls to read from '/etc/passwd' and '/etc/shadow' (Linux files containing user account information and password hashes) and then making network connections to an external IP address. What is the most likely explanation?",
+      "choices": [
+        "The process is a legitimate system update checking online for a newer version of these files",
+        "The process may be malware harvesting credential data and exfiltrating it to a remote server",
+        "The process is the kernel's password manager, which normally syncs credentials to the cloud",
+        "The process is performing routine file system maintenance"
+      ],
+      "answer": 1,
+      "explanation": "Reading credential files and then making outbound network connections is a classic pattern of credential harvesting and exfiltration malware. '/etc/shadow' in particular contains hashed passwords and is only readable by root — a process accessing it must have elevated privileges, which deepens the concern. A legitimate update process would not need to read password files. The kernel does not have a cloud sync feature for passwords. File system maintenance does not involve network connections to external addresses."
+    }
+  ]
+}

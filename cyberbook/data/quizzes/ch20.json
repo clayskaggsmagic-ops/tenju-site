@@ -1,0 +1,157 @@
+{
+  "chapter": "ch20",
+  "questions": [
+    {
+      "id": "ch20-q01",
+      "type": "mcq",
+      "prompt": "Which last-mile technology sends data as pulses of light and is not subject to signal degradation over distance the way copper cables are?",
+      "choices": [
+        "DSL (Digital Subscriber Line)",
+        "Cable internet (DOCSIS)",
+        "Fiber to the home (FTTP)",
+        "Satellite internet"
+      ],
+      "answer": 2,
+      "explanation": "Fiber optic cables transmit data as light pulses. Light does not degrade over distance the way electrical signals on copper do, allowing fiber to achieve gigabit speeds over long runs. DSL and cable internet use copper, which suffers distance-related signal loss. Satellite internet is wireless."
+    },
+    {
+      "id": "ch20-q02",
+      "type": "mcq",
+      "prompt": "A Tier 1 internet provider is best described as:",
+      "choices": [
+        "A local ISP that serves consumers in a single city",
+        "A network large enough to exchange traffic with all other Tier 1 networks via free mutual peering",
+        "A content delivery network that caches content at the edge",
+        "A government-regulated utility providing universal internet access"
+      ],
+      "answer": 1,
+      "explanation": "Tier 1 providers have global reach and exchange traffic with each other freely via peering agreements, paying no transit costs. They are at the top of the ISP hierarchy. Local ISPs are Tier 3; CDNs are separate infrastructure; regulatory status is unrelated to the tier definition."
+    },
+    {
+      "id": "ch20-q03",
+      "type": "mcq",
+      "prompt": "Why does BGP prefer a more-specific route announcement over a less-specific one? Why did this contribute to the 2008 YouTube outage?",
+      "choices": [
+        "More-specific routes are always faster; Pakistan Telecom had faster links",
+        "BGP assumes a narrower prefix is more authoritative about routing for that block; Pakistan Telecom's announcement of a subset of YouTube's addresses was treated as the best path globally",
+        "More-specific routes have stronger cryptographic signatures; Pakistan Telecom had a valid RPKI certificate",
+        "BGP counts hops and Pakistan Telecom was geographically closer to most users"
+      ],
+      "answer": 1,
+      "explanation": "BGP's longest-prefix-match rule means a more-specific (narrower) announcement for a subset of addresses is preferred over a less-specific one covering the same range. When Pakistan Telecom announced YouTube's prefix as a very specific route, routers worldwide treated it as the authoritative path, directing all YouTube traffic to a network that had nowhere to send it."
+    },
+    {
+      "id": "ch20-q04",
+      "type": "mcq",
+      "prompt": "What fundamental security property does basic BGP lack that makes hijacking possible?",
+      "choices": [
+        "Encryption of routing updates",
+        "Cryptographic verification that a network is authorized to announce a given IP prefix",
+        "Rate limiting to prevent too many route announcements",
+        "Authentication of individual packet headers"
+      ],
+      "answer": 1,
+      "explanation": "BGP has no built-in mechanism to verify that a network announcing a prefix actually controls or is authorized to route traffic for that prefix. Any connected AS can announce any prefix and other networks may accept and propagate it. RPKI addresses this gap partially, but basic BGP is a trust-based system."
+    },
+    {
+      "id": "ch20-q05",
+      "type": "mcq",
+      "prompt": "What does RPKI (Resource Public Key Infrastructure) protect against, and what does it NOT protect against?",
+      "choices": [
+        "It protects against route origin hijacking (unauthorized AS announcing a prefix); it does NOT protect against full AS path manipulation",
+        "It protects against all forms of BGP manipulation; it does not protect against DDoS attacks",
+        "It protects against submarine cable tapping; it does not protect against route leaks",
+        "It protects against misconfigured MX records; it does not protect against BGP hijacking"
+      ],
+      "answer": 0,
+      "explanation": "RPKI validates Route Origin Authorizations — which AS is allowed to originate a given prefix. This catches origin hijacking (a rogue AS announcing a prefix it does not own). However, RPKI does not validate the entire AS path, so attacks that manipulate the path without changing the origin are not caught. BGPsec addresses path security but is much less deployed."
+    },
+    {
+      "id": "ch20-q06",
+      "type": "short",
+      "prompt": "Explain what anycast routing is and why Cloudflare uses it for its 1.1.1.1 DNS resolver.",
+      "answer": "Anycast assigns the same IP address to servers in multiple geographic locations. BGP announces that address from all locations simultaneously. When a packet is sent to an anycast address, normal BGP routing delivers it to whichever server is topologically nearest. Cloudflare uses anycast for 1.1.1.1 so that DNS queries from users around the world are answered by the nearest Cloudflare server, minimizing round-trip time and distributing load. It also spreads DDoS attacks across all locations rather than concentrating them.",
+      "explanation": "A complete answer explains how anycast works (shared IP, BGP announces from multiple locations, nearest wins), why it is used for DNS (low latency through geographic distribution), and ideally mentions the DDoS resilience benefit."
+    },
+    {
+      "id": "ch20-q07",
+      "type": "short",
+      "prompt": "A country in Africa is served by only two submarine cable systems. One is cut by a ship's anchor. Describe the likely internet impact and explain which principle of security design this situation violates.",
+      "answer": "With one of two cables cut, international internet bandwidth for that country is halved, causing significant slowdowns or partial outages for services hosted outside the country. If the remaining cable is also damaged or overloaded, the country could be largely isolated from the global internet. This violates the security principle of redundancy (and more broadly, availability as part of the CIA triad covered in Chapter 21) — critical systems should have enough independent paths that the failure of any single one does not cause a total outage.",
+      "explanation": "A strong answer names the specific impact (bandwidth reduction, potential isolation), identifies that single points of failure are the core problem, and connects to redundancy as a security design principle. Bonus for mentioning that some regions' vulnerability is a known, real geopolitical concern."
+    },
+    {
+      "id": "ch20-q08",
+      "type": "mcq",
+      "prompt": "What is the role of an Internet Exchange Point (IXP) in reducing internet costs?",
+      "choices": [
+        "IXPs provide free internet access to consumers in their city",
+        "IXPs allow networks to exchange traffic directly rather than paying Tier 1 providers for transit",
+        "IXPs subsidize submarine cable maintenance for regional networks",
+        "IXPs offer government-regulated pricing for backbone connectivity"
+      ],
+      "answer": 1,
+      "explanation": "At an IXP, networks can peer with each other — exchange traffic directly, without routing through (and paying for) Tier 1 transit providers. This is the primary cost-saving mechanism. IXPs also reduce latency by shortening the path between networks. They do not provide consumer access, subsidize cable maintenance, or regulate prices."
+    },
+    {
+      "id": "ch20-q09",
+      "type": "mcq",
+      "prompt": "WDM (Wavelength Division Multiplexing) increases submarine cable capacity by:",
+      "choices": [
+        "Using wider diameter fiber strands to carry more light",
+        "Sending multiple independent data streams simultaneously on different wavelengths of light through the same fiber",
+        "Compressing data before transmission and decompressing at the destination",
+        "Splitting the fiber into multiple physical strands inside the cable jacket"
+      ],
+      "answer": 1,
+      "explanation": "WDM sends many distinct channels of light — each at a slightly different wavelength (color) — through the same physical fiber strand simultaneously. Each channel carries independent data, so the total capacity is multiplied by the number of channels. The fiber itself is not split; all wavelengths travel together."
+    },
+    {
+      "id": "ch20-q10",
+      "type": "lab",
+      "prompt": "Using a tool like traceroute (on Mac/Linux) or tracert (on Windows), trace the path from your computer to a server on another continent — try 'traceroute google.co.jp' or 'tracert bbc.co.uk'. Observe: (1) how many hops the path takes, (2) where the latency jumps significantly (this often indicates a crossing of a submarine cable or a transcontinental backbone link), and (3) whether any hops show the name of a major ISP or backbone provider. This is read-only, passive observation of your own outgoing traffic.",
+      "answer": "You should see 15 to 30 or more hops. Latency often jumps by 50 to 150 milliseconds at one particular hop — this typically corresponds to a transatlantic or transpacific submarine cable crossing. Hop names may include recognizable backbone provider names like att.net, level3.net, telia.net, or ntt.net.",
+      "explanation": "Traceroute makes the abstract BGP routing path tangible. Significant latency jumps reveal major long-haul segments, and the hop names reveal which Tier 1 or Tier 2 providers carry your traffic. This is safe, standard diagnostic tool usage on your own network."
+    },
+    {
+      "id": "ch20-q11",
+      "type": "short",
+      "prompt": "Explain why no single government or company 'owns' or 'controls' the internet, and describe the roles of IANA and the IETF in coordinating it.",
+      "answer": "The internet grew organically from interconnected independent networks, each operated by different entities under different jurisdictions. Coordination bodies provide governance without operational ownership. IANA (operated by ICANN) coordinates global IP address allocation and ASN assignments, delegating address blocks to five regional registries. The IETF develops internet protocol standards through open working groups that anyone can join, producing RFCs by rough consensus. Neither body can compel compliance — the internet's cohesion depends on voluntary adoption of standards and the technical and economic incentives for networks to interconnect.",
+      "explanation": "A strong answer distinguishes between operational control (none) and coordination (IANA, IETF), explains what each body actually does, and notes that participation is voluntary and the system works through technical and economic incentives rather than authority."
+    },
+    {
+      "id": "ch20-q12",
+      "type": "mcq",
+      "prompt": "Which of the following is the most common cause of submarine cable cuts?",
+      "choices": [
+        "Deliberate sabotage by nation-state actors",
+        "Deep-sea pressure crushing the cable insulation",
+        "Ships dragging anchors or fishing gear in shallow coastal water",
+        "Corrosion from saltwater at cable landing stations"
+      ],
+      "answer": 2,
+      "explanation": "The vast majority of submarine cable cuts are accidents caused by ships — dragging anchors in shallow water near ports and coastlines, or fishing trawlers snagging cables. Deliberate sabotage is rare and harder to confirm; the deep ocean environment is less damaging than shallow coastal zones; and landing station corrosion is managed by maintenance."
+    },
+    {
+      "id": "ch20-q13",
+      "type": "short",
+      "prompt": "An attacker wants to intercept traffic between two countries without being detected. How might a BGP hijack help them accomplish this, and what would RPKI do — and not do — to prevent it?",
+      "answer": "The attacker could announce the victim's IP prefix from their own AS, attracting traffic to their infrastructure where it can be inspected before being forwarded normally. If done carefully (as a more-specific prefix that attracts only some traffic), detection is delayed. RPKI would prevent this specific attack if the victim's prefix has a valid ROA — the attacker's unauthorized origin announcement would be flagged as invalid and rejected by RPKI-validating routers. However, RPKI only validates the origin AS. If the attacker is an on-path AS in the legitimate route (e.g., a transit provider), RPKI does not help — BGPsec would be needed for path-level security, but it is not widely deployed.",
+      "explanation": "A strong answer explains the attack mechanism (announce victim prefix, attract traffic), RPKI's protective scope (origin validation), and its limitations (no path validation, not universally deployed). This connects BGP security theory to real threat scenarios."
+    },
+    {
+      "id": "ch20-q14",
+      "type": "mcq",
+      "prompt": "Early geostationary satellite internet had round-trip latency of roughly 600 milliseconds. Why does low-earth orbit satellite internet (like Starlink) have much lower latency?",
+      "choices": [
+        "Low-earth orbit satellites use a different transmission protocol that adds less overhead",
+        "Low-earth orbit satellites are far closer to earth (a few hundred km vs. 36,000 km), so light travels a much shorter distance in each round trip",
+        "Starlink satellites use higher-frequency radio waves that travel faster than the microwaves used by geostationary satellites",
+        "Starlink compresses data more efficiently, reducing the time needed for transmission"
+      ],
+      "answer": 1,
+      "explanation": "Latency is dominated by the speed of light and the distance the signal must travel. Geostationary satellites orbit at approximately 36,000 kilometers; the round trip to the satellite and back is over 70,000 kilometers, taking about 240 milliseconds just at the speed of light — and that is each way. Low-earth orbit satellites orbit at a few hundred kilometers, reducing the round-trip distance and latency by roughly a factor of 100."
+    }
+  ]
+}

@@ -1,0 +1,113 @@
+{
+  "chapter": "ch02",
+  "cards": [
+    {
+      "id": "ch02-c01",
+      "front": "What is a bit, and what two values can it hold?",
+      "back": "A bit — short for binary digit — is the smallest unit of digital information. It can hold exactly one of two values: zero or one. Physically, a bit is represented by the state of a transistor — either conducting (one) or not conducting (zero).",
+      "tags": ["fundamentals", "bits", "hardware"]
+    },
+    {
+      "id": "ch02-c02",
+      "front": "How many bytes is a kilobyte, and why is it 1,024 rather than 1,000?",
+      "back": "A kilobyte is 1,024 bytes. It is 1,024 rather than 1,000 because 1,024 equals two to the power of ten, making it a natural boundary in binary arithmetic. Powers of two are fundamental to how computing hardware is organized.",
+      "tags": ["fundamentals", "bytes", "units"]
+    },
+    {
+      "id": "ch02-c03",
+      "front": "How many distinct values can a single byte represent, and why?",
+      "back": "A byte — eight bits — can represent exactly 256 distinct values (zero through 255). This is because each bit doubles the number of possible patterns: two to the power of eight equals 256.",
+      "tags": ["fundamentals", "bytes"]
+    },
+    {
+      "id": "ch02-c04",
+      "front": "What is the fetch-decode-execute cycle, and which component of the CPU performs it?",
+      "back": "The fetch-decode-execute cycle (also called the instruction cycle) is the repeating sequence a CPU performs: fetch the next instruction from the address in the Program Counter, decode what the instruction means, and execute the operation. The CPU as a whole performs this cycle, relying on the ALU for arithmetic and logic steps.",
+      "tags": ["cpu", "instruction-cycle"]
+    },
+    {
+      "id": "ch02-c05",
+      "front": "What is the Program Counter, and why is it a security-relevant component?",
+      "back": "The Program Counter is a special CPU register that holds the memory address of the next instruction to be executed. It is security-relevant because if an attacker can corrupt memory in a way that overwrites the Program Counter (or a stored return address used to restore it), they can redirect execution to arbitrary code — the core mechanism of many buffer overflow attacks.",
+      "tags": ["cpu", "registers", "security"]
+    },
+    {
+      "id": "ch02-c06",
+      "front": "What is RAM, and what does 'volatile' mean in this context?",
+      "back": "RAM — Random Access Memory — is the computer's main working memory where running programs and their data are stored. 'Volatile' means RAM loses all of its contents when power is removed. This is why open documents, in-memory encryption keys, and running processes vanish when a computer is switched off.",
+      "tags": ["memory", "ram", "volatile"]
+    },
+    {
+      "id": "ch02-c07",
+      "front": "What is the memory hierarchy, and why does it exist?",
+      "back": "The memory hierarchy is the layered arrangement of storage from fastest and smallest to slowest and largest: CPU registers → L1/L2/L3 caches → RAM → persistent storage. It exists because faster storage is exponentially more expensive to produce. Caches hold recently used data close to the CPU so it does not have to wait for slower RAM on every access.",
+      "tags": ["memory", "cache", "performance"]
+    },
+    {
+      "id": "ch02-c08",
+      "front": "What is a memory address?",
+      "back": "A memory address is a unique numerical identifier for each byte in RAM — like a street address for each location in memory. The CPU uses addresses to retrieve specific bytes. On a 64-bit computer, addresses are 64-bit numbers, giving an address space of roughly 18 quintillion possible locations.",
+      "tags": ["memory", "addresses"]
+    },
+    {
+      "id": "ch02-c09",
+      "front": "What is the ALU, and what does it do?",
+      "back": "The ALU — Arithmetic Logic Unit — is the part of the CPU that performs arithmetic operations (addition, subtraction) and logical operations (AND, OR, comparison). When the CPU decodes an instruction that involves math or comparison, the ALU is the circuit that actually performs the computation.",
+      "tags": ["cpu", "alu"]
+    },
+    {
+      "id": "ch02-c10",
+      "front": "What is the difference between a hard disk drive (HDD) and a solid-state drive (SSD)?",
+      "back": "An HDD uses spinning magnetic platters and a physical read/write head to store data — it has moving parts and slower seek times. An SSD uses NAND flash memory (no moving parts) and is faster, quieter, and more shock-resistant. Both are non-volatile — they retain data without power. HDDs are cheaper per gigabyte; SSDs are faster.",
+      "tags": ["storage", "hardware"]
+    },
+    {
+      "id": "ch02-c11",
+      "front": "What is UEFI (or BIOS), and why is firmware-level compromise especially dangerous?",
+      "back": "UEFI (Unified Extensible Firmware Interface) is firmware stored on a motherboard chip that runs before the operating system, initializes hardware, and launches the OS bootloader. Firmware-level compromise is especially dangerous because it runs below the OS and all security software — antivirus and other defensive tools cannot see or remove firmware malware.",
+      "tags": ["firmware", "uefi", "security"]
+    },
+    {
+      "id": "ch02-c12",
+      "front": "What is a race condition, and how can it create a security vulnerability?",
+      "back": "A race condition occurs when two concurrent operations access the same shared resource and the outcome depends on which one runs first. It creates security vulnerabilities when an attacker can influence the timing to win the 'race' — for example, bypassing a security check that is performed between when data is read and when it is acted upon.",
+      "tags": ["race-condition", "concurrency", "security"]
+    },
+    {
+      "id": "ch02-c13",
+      "front": "What is the Rowhammer attack, and what physical property of DRAM does it exploit?",
+      "back": "Rowhammer is an attack that exploits DRAM's physical property of capacitor charge leakage. By repeatedly reading from the same row of memory cells at high speed, an attacker causes charge to leak into adjacent rows, flipping bits in memory they should not be able to modify — potentially changing data in another process or the operating system.",
+      "tags": ["rowhammer", "dram", "hardware", "security"]
+    },
+    {
+      "id": "ch02-c14",
+      "front": "What are CPU registers, and how do they differ from RAM?",
+      "back": "Registers are tiny, extremely fast storage locations built directly into the CPU, used as immediate working space during computation. RAM is external to the CPU, much larger, and slower — roughly 100 times slower than registers in terms of access time. The CPU must load data from RAM into registers before it can operate on it.",
+      "tags": ["cpu", "registers", "memory"]
+    },
+    {
+      "id": "ch02-c15",
+      "front": "What is the Stack Pointer, and why is it important in the context of buffer overflow attacks?",
+      "back": "The Stack Pointer is a CPU register that tracks the current top of the program's call stack — the memory region used for function calls and local variables. It is security-critical because the stack also stores return addresses (where execution should resume after a function returns). A buffer overflow that overwrites a return address on the stack can redirect the Program Counter to attacker-controlled code.",
+      "tags": ["stack-pointer", "buffer-overflow", "security"]
+    },
+    {
+      "id": "ch02-c16",
+      "front": "Why is it potentially a mistake to 'pull the plug' on a running machine during a security investigation?",
+      "back": "Because RAM is volatile — it loses its contents when power is removed. A running machine may hold forensic evidence in RAM: active encryption keys, the state of running processes, network connections, recently typed passwords, or malware that exists only in memory and has no on-disk footprint. Cutting power destroys all of this evidence permanently.",
+      "tags": ["forensics", "ram", "volatile", "incident-response"]
+    },
+    {
+      "id": "ch02-c17",
+      "front": "What is a transistor, and what role do transistors play in computing?",
+      "back": "A transistor is a tiny semiconductor switch that can be either conducting (representing one) or non-conducting (representing zero). Modern CPUs contain tens of billions of transistors packed onto a thumbnail-sized chip. Every bit of computation — every stored bit, every logic operation — is ultimately implemented as transistors switching states.",
+      "tags": ["hardware", "transistor", "fundamentals"]
+    },
+    {
+      "id": "ch02-c18",
+      "front": "What were the Spectre and Meltdown vulnerabilities, and what hardware property did they exploit?",
+      "back": "Spectre and Meltdown (discovered in 2018) were vulnerabilities affecting virtually all modern CPUs. They exploited the interaction between CPU caches and speculative execution — the CPU's practice of guessing which code path will run next and executing it in advance. By observing timing differences in cache behavior, an attacker could read memory belonging to other processes or the operating system kernel.",
+      "tags": ["spectre", "meltdown", "side-channel", "security"]
+    }
+  ]
+}

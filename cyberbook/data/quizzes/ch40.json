@@ -1,0 +1,157 @@
+{
+  "chapter": "ch40",
+  "questions": [
+    {
+      "id": "ch40-q01",
+      "type": "mcq",
+      "prompt": "A web application builds its database query like this: 'SELECT * FROM users WHERE username = '' + userInput + '''. An attacker types: admin'--\n\nWhat most likely happens?",
+      "choices": [
+        "The query fails because the username contains a quote character",
+        "The attacker is logged in as admin without knowing the password",
+        "The database locks the account after detecting the injection",
+        "The application returns an empty result set"
+      ],
+      "answer": 1,
+      "explanation": "The single quote closes the username string, and the double-dash comments out the rest of the SQL (including the password check). The query becomes 'WHERE username = 'admin'' with the password condition removed, so the database finds the admin row and the application grants access. Choices A, C, and D assume the database or application detect the attack, but without parameterized queries or input validation, they don't."
+    },
+    {
+      "id": "ch40-q02",
+      "type": "mcq",
+      "prompt": "Which defense completely prevents SQL injection by design, rather than merely filtering for known bad patterns?",
+      "choices": [
+        "A web application firewall (WAF)",
+        "Input length limits on form fields",
+        "Parameterized queries (prepared statements)",
+        "HTTPS encryption of the connection"
+      ],
+      "answer": 2,
+      "explanation": "Parameterized queries separate query structure from data, so user input can never become SQL code — the parsing is done before data is supplied. WAFs and length limits are useful layers but can be bypassed with encoding tricks. HTTPS protects data in transit but doesn't affect how the server processes the data it receives."
+    },
+    {
+      "id": "ch40-q03",
+      "type": "mcq",
+      "prompt": "A comment section on a blog allows users to post text. An attacker posts a comment containing a script tag that loads a remote JavaScript file. Two weeks later, thousands of users who read the comments page have their session cookies stolen. This is an example of which attack?",
+      "choices": [
+        "Reflected XSS",
+        "DOM-based XSS",
+        "Stored XSS",
+        "Cross-site request forgery"
+      ],
+      "answer": 2,
+      "explanation": "The malicious script was saved in the database (stored) and executed in every visitor's browser — classic stored XSS. Reflected XSS would require each victim to click a crafted URL. DOM-based XSS doesn't involve server-side storage. CSRF exploits cookie behavior, not script injection."
+    },
+    {
+      "id": "ch40-q04",
+      "type": "mcq",
+      "prompt": "A Content Security Policy header is set on a web page to allow scripts only from the same origin. An attacker successfully injects a script tag pointing to their own server into the page's HTML. What happens?",
+      "choices": [
+        "The script runs normally because it's in the page HTML",
+        "The browser refuses to load and execute the external script",
+        "The server blocks the response before it reaches the browser",
+        "The script runs but cannot read cookies"
+      ],
+      "answer": 1,
+      "explanation": "A strict same-origin CSP tells the browser to refuse scripts from any other domain. The browser enforces this before executing the script — it doesn't matter that the script tag is in the HTML. The server doesn't enforce CSP; the browser does. Choice D describes the HttpOnly cookie attribute, not CSP."
+    },
+    {
+      "id": "ch40-q05",
+      "type": "mcq",
+      "prompt": "You are logged into your email service. You visit an unrelated website. Without clicking anything else, money is transferred from your bank account through a form on that website. No popup appeared. What attack category best describes this?",
+      "choices": [
+        "SQL injection",
+        "Stored XSS",
+        "Cross-site request forgery (CSRF)",
+        "Session fixation"
+      ],
+      "answer": 2,
+      "explanation": "CSRF causes the victim's browser to silently make a request to a legitimate site using the victim's session cookie, all triggered by visiting the attacker's page. SQL injection attacks a database. Stored XSS injects scripts into pages. Session fixation forces a predictable session ID before login."
+    },
+    {
+      "id": "ch40-q06",
+      "type": "mcq",
+      "prompt": "A web application returns medical records at the URL /records/12345. A logged-in user changes the number to /records/12344 and receives another patient's records without any error. Which vulnerability does this demonstrate?",
+      "choices": [
+        "SQL injection",
+        "Insecure Direct Object Reference (IDOR)",
+        "Directory traversal",
+        "Session hijacking"
+      ],
+      "answer": 1,
+      "explanation": "The application uses a sequential numeric ID as a direct reference to a record and fails to verify that the requesting user owns record 12344 — a classic IDOR. SQL injection would involve database query manipulation. Directory traversal involves filesystem paths. Session hijacking involves stealing a session token."
+    },
+    {
+      "id": "ch40-q07",
+      "type": "short",
+      "prompt": "Explain in your own words why authentication alone is not sufficient to prevent broken access control vulnerabilities like IDOR.",
+      "answer": "Authentication answers 'who are you?' — it verifies identity. Authorization answers 'are you allowed to do this?' — it checks permissions. IDOR vulnerabilities exist because the application checks the first question (you are logged in) but skips the second (this specific record belongs to you). A logged-in user with a valid session token is still not automatically entitled to every record the application stores.",
+      "explanation": "A good answer distinguishes authentication from authorization and explains that IDOR is an authorization failure, not an authentication failure. The server must check per-resource ownership on every request, not just at login time."
+    },
+    {
+      "id": "ch40-q08",
+      "type": "short",
+      "prompt": "Why is SSRF particularly dangerous in cloud environments, and what kind of resource does it most commonly expose?",
+      "answer": "In cloud environments, virtual machines have access to an internal metadata service (e.g., the cloud provider's instance metadata endpoint) that returns credentials, configuration data, and API tokens. A regular user's browser cannot reach this service, but the web server can. An SSRF vulnerability lets the attacker use the server as a proxy to query the metadata service and retrieve cloud credentials, potentially granting access to the entire cloud account.",
+      "explanation": "A strong answer names the cloud metadata service specifically, explains why the server has privileged network access that the attacker's browser lacks, and connects credential exposure to broader cloud compromise."
+    },
+    {
+      "id": "ch40-q09",
+      "type": "mcq",
+      "prompt": "What is the primary purpose of output encoding when displaying user-supplied data in HTML?",
+      "choices": [
+        "To compress the data so pages load faster",
+        "To convert special characters so the browser displays them as text rather than interpreting them as HTML or script",
+        "To encrypt the data before storing it in the database",
+        "To validate that the input matches expected formats"
+      ],
+      "answer": 1,
+      "explanation": "Output encoding converts characters like < and > into their HTML entity equivalents (&lt; and &gt;). The browser renders these as visible text — the literal less-than sign — instead of treating them as HTML tags or script delimiters, preventing injected code from executing."
+    },
+    {
+      "id": "ch40-q10",
+      "type": "lab",
+      "prompt": "Install OWASP Juice Shop locally using Docker (the official image is bkimminich/juice-shop). Navigate to the search bar and try typing a single quote character. Observe the error message or page behavior. Then explore the Score Board (accessible from the navigation menu) to find the SQL injection challenges and attempt the Login Admin challenge. Work entirely within your local Juice Shop instance.",
+      "answer": "The single quote in the search bar typically produces a database error message or an unexpected response, indicating the input is being incorporated into a query without sanitization. On the Login Admin challenge, submitting a crafted input in the email field that closes the SQL string and makes the WHERE condition always true will log you in as the admin without knowing the password.",
+      "explanation": "This exercise makes SQL injection visceral: you see the error that reveals the vulnerability, then you exploit it in a consequence-free environment. Juice Shop is intentionally vulnerable and locally hosted — you are not interacting with any external system. The Score Board gives you hints if you get stuck."
+    },
+    {
+      "id": "ch40-q11",
+      "type": "mcq",
+      "prompt": "Which MITRE ATT&CK technique number covers the exploitation of public-facing applications such as web servers for initial access?",
+      "choices": [
+        "T1078 (Valid Accounts)",
+        "T1190 (Exploit Public-Facing Application)",
+        "T1539 (Steal Web Session Cookie)",
+        "T1059 (Command and Scripting Interpreter)"
+      ],
+      "answer": 1,
+      "explanation": "T1190 specifically covers exploiting vulnerabilities in internet-facing applications — web servers, databases exposed to the internet, VPNs — to gain initial access. T1078 involves using legitimate credentials. T1539 is session cookie theft, which may follow exploitation. T1059 covers code execution via interpreters."
+    },
+    {
+      "id": "ch40-q12",
+      "type": "short",
+      "prompt": "A developer argues that using UUIDs (long random strings) as record identifiers instead of sequential numbers 'fixes' the IDOR problem because attackers can't guess them. Is this argument correct? Why or why not?",
+      "answer": "UUIDs make IDOR harder to exploit by guessing, but they don't fix the underlying vulnerability. If an attacker obtains a UUID through another means (e.g., a verbose error message, another API endpoint, or shared links), they can still access unauthorized records if the server doesn't verify ownership. The real fix is server-side authorization checks on every request — verifying that the requesting user is entitled to the specific resource, regardless of how the identifier is obtained.",
+      "explanation": "A good answer distinguishes obscurity (hard to guess) from security (verified authorization). Defense through obscurity alone fails when identifiers leak through other channels. The server must enforce authorization regardless of identifier type."
+    },
+    {
+      "id": "ch40-q13",
+      "type": "mcq",
+      "prompt": "A security analyst notices that a single authenticated user account made 847 HTTP GET requests to /api/invoices/ in three minutes, each with a different sequential number in the path. What attack does this pattern most likely indicate?",
+      "choices": [
+        "SQL injection scanning",
+        "IDOR enumeration (broken access control probing)",
+        "Reflected XSS testing",
+        "Brute-force password attack"
+      ],
+      "answer": 1,
+      "explanation": "Rapidly iterating through sequential numeric identifiers in a resource URL is the signature of IDOR enumeration — an attacker (or automated tool) probing whether sequential IDs return unauthorized data. SQL injection would appear as unusual characters in parameters. XSS testing would include script tags. Brute-force password attacks target login endpoints."
+    },
+    {
+      "id": "ch40-q14",
+      "type": "short",
+      "prompt": "A web application offers a 'link preview' feature: you paste a URL and the server fetches that page to show a thumbnail. How could this feature be abused as an SSRF attack vector, and what controls would limit the risk?",
+      "answer": "An attacker could submit an internal IP address or a cloud metadata endpoint URL instead of a public URL. The server fetches it using its own privileged network access, potentially returning internal service responses or cloud credentials. Controls include: maintaining an allowlist of permitted URL patterns (public domains only), blocking requests to private IP ranges and the cloud metadata IP, resolving the URL and checking the resolved IP before fetching, and applying network-level egress controls that prevent the server from reaching internal subnets.",
+      "explanation": "A good answer identifies both the attack mechanism (server uses its internal network position) and layered defenses: application-level URL validation plus network-level egress filtering. Either alone is insufficient."
+    }
+  ]
+}

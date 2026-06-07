@@ -1,0 +1,294 @@
+Chapter 14. TCP and UDP: The Transport Layer.
+
+Chapter 14 introduces the transport layer — the layer that sits above IP and makes raw packet delivery useful for real applications. We explore port numbers, which let many applications share one IP address simultaneously. We examine TCP, the Transmission Control Protocol, in careful detail: its three-way handshake, its acknowledgment and retransmission system for reliable delivery, flow control, and congestion control. We then look at UDP, the User Datagram Protocol, and understand why simplicity and speed sometimes matter more than reliability. We close with sockets — the programming interface through which every application touches the network.
+
+What IP Left Unfinished.
+
+In the previous two chapters we built up a picture of IP: addresses, subnets, packets, routing. IP takes a packet from one machine to another, anywhere on Earth, using the best path it can find at that moment. But IP is, by design, rough around the edges. It delivers packets on a best-effort basis — no guarantees, no acknowledgments, no retries. Packets can arrive out of order, get duplicated, or simply vanish without a trace.
+
+For simple uses, this is fine. If you send a single diagnostic ping and it is lost, no real harm is done. But try building a file transfer on top of raw IP. The file is split into thousands of packets. Some arrive in the wrong order. Some are lost entirely. Some arrive twice. The receiving machine would have to piece together a jigsaw puzzle in which pieces arrive from different directions, some pieces arrive twice, and some are missing altogether. Without additional machinery, you cannot reliably receive a file over IP.
+
+That additional machinery lives in the transport layer, which is Layer 4 of both the OSI model and the TCP/IP stack we introduced in Chapter 10. The transport layer sits above IP and below the application. It takes raw IP packet delivery and transforms it — sometimes into a reliable, ordered, full-duplex byte stream (that is TCP), and sometimes into a lightweight, independent, fast delivery service (that is UDP).
+
+The two transport layer protocols — TCP (the Transmission Control Protocol) and UDP (the User Datagram Protocol) — are so important that they give the Internet's protocol suite half its common name: TCP/IP.
+
+Port Numbers: Many Conversations, One IP Address.
+
+Before we dive into TCP and UDP individually, we need to talk about port numbers, because both protocols use them.
+
+Your laptop might have one IP address, but many things are happening on it simultaneously. A web browser has several connections open to different servers. A video call is running. A cloud backup program is uploading files. An email client is checking for new messages. All of these conversations are going through the same IP address, the same network interface, the same physical cable or Wi-Fi connection. How does the operating system know which arriving packet belongs to which application?
+
+The answer is port numbers. A port number is a 16-bit integer — a number from zero to sixty-five thousand five hundred thirty-five — that identifies a specific service or conversation endpoint on a machine. Think of the IP address as the street address of an apartment building, and the port number as the apartment number. The building has one address, but each apartment is a distinct destination.
+
+When your browser connects to a web server, the server is listening on port four four three (for HTTPS, the encrypted web). Your browser itself uses a randomly chosen high port number — say forty-seven thousand two hundred twelve — as its own end of the conversation. The combination of your IP address, your port, the server's IP address, and the server's port uniquely identifies this conversation. This four-element combination is called a socket pair or a connection tuple.
+
+The socket pair looks like: your IP, colon, your port, and the server's IP, colon, its port. In notation it might appear as: one ninety-two dot one sixty-eight dot one dot fifty, colon, forty-seven thousand two hundred twelve, arrow, ninety-three dot one hundred eighty-four dot two hundred sixteen dot thirty-four, colon, four hundred forty-three. Both TCP and UDP use exactly this four-value tuple to demultiplex — that is, to sort — incoming packets to the correct receiving application.
+
+Port numbers are divided into three ranges:
+
+The well-known ports, from zero to one thousand twenty-three, are assigned by IANA (the Internet Assigned Numbers Authority) to standard services. Port eighty is HTTP, the standard web protocol. Port four four three is HTTPS, encrypted web. Port twenty-two is SSH, the secure shell. Port twenty-five is SMTP, email submission. Port fifty-three is DNS. Port twenty-one is FTP. A server running one of these services is expected to listen on the corresponding well-known port so that clients everywhere know where to connect.
+
+The registered ports, from one thousand twenty-four to forty-nine thousand one hundred fifty-one, are registered with IANA for specific applications but are not as strictly reserved. Many popular applications and databases use ports in this range — for example, port three thousand three hundred six is MySQL, port five thousand four hundred thirty-two is PostgreSQL, and port eight thousand eighty is a common alternative for HTTP.
+
+The dynamic or ephemeral ports, from forty-nine thousand one hundred fifty-two to sixty-five thousand five hundred thirty-five, are used by client applications as their temporary source port for outgoing connections. When your browser opens a connection, the operating system picks a free port in this range for the browser's end.
+
+Now, with port numbers in hand, let us look at the two transport protocols that use them.
+
+TCP: Making Reliability From Chaos.
+
+TCP, the Transmission Control Protocol, is one of the great engineering achievements of the Internet era. It takes the unreliable, unordered, unduplicated-delivery-not-guaranteed IP layer and builds on top of it a reliable, ordered, full-duplex byte stream — a communications channel that acts, from the application's perspective, like a pipe into which you pour bytes at one end and they come out in exactly the same order at the other end, with no duplicates and no gaps.
+
+Full-duplex means both sides can send simultaneously — it is not like walkie-talkies where only one party speaks at a time. Byte stream means the application does not see individual packets; it sees a continuous flow of bytes, with TCP handling the division into packets and reassembly transparently.
+
+To understand how TCP achieves this, we need to look at its mechanisms one by one.
+
+The Three-Way Handshake: Opening a Connection.
+
+TCP is connection-oriented. Before any application data is exchanged, the two machines must establish a connection. This establishment happens through a process called the three-way handshake.
+
+Think of it like a very formal phone call setup. Before you and a friend can talk, you ring them, they pick up, and you both confirm you're on the line. TCP's handshake has three steps, abbreviated by the flags in the TCP header as SYN, SYN-ACK, and ACK.
+
+Step one: The client sends a SYN segment. SYN stands for "synchronize." The SYN segment says "I want to open a connection, and my starting sequence number is X." The sequence number is a random number chosen by the client. We will explain why sequence numbers matter in a moment.
+
+Step two: The server receives the SYN and replies with a SYN-ACK segment. This says "I received your SYN (ACK), and I also want to synchronize. My starting sequence number is Y." The server picks its own random starting sequence number, independent of the client's.
+
+Step three: The client receives the SYN-ACK and replies with an ACK segment. "I got your SYN-ACK. Let's talk." After this, the connection is established and both sides can send data.
+
+Why three steps and not two? Because each side needs to tell the other its starting sequence number, and each side needs to acknowledge the other's number. Two steps would let the server send its sequence number but would not give the server confirmation that the client received it. Three steps — one exchange in each direction, plus a final acknowledgment — ensures both sides have synchronized.
+
+Why do we need sequence numbers at all? Because IP can deliver packets out of order. If the client sends ten packets and they arrive at the server in the order seven, three, one, nine, two, and so on, the server needs a way to reassemble them into the correct order. Sequence numbers label each byte in the stream with a position. The server can sort by sequence number regardless of arrival order.
+
+The three-way handshake is also the mechanism that makes TCP stateful: the client and server both know that a connection exists, that the connection belongs to them, and what state it is in. Every TCP connection has state — both sides maintain information about the connection (current sequence numbers, receive buffers, timers) for as long as the connection is open.
+
+Acknowledgments and Retransmission: Guaranteeing Delivery.
+
+Once the connection is open, TCP uses acknowledgments to confirm that data arrived. When the receiver gets data, it sends back an ACK segment that says "I have received all bytes up through position N — send me whatever comes after N." If the sender does not receive an ACK within a certain time window (called the retransmission timeout), it assumes the data was lost and retransmits it.
+
+This is the core of TCP's reliability mechanism. No matter how many packets are lost in the underlying IP network, TCP will keep retrying until every byte is acknowledged or the connection is declared dead after too many failed retransmissions.
+
+Modern TCP uses a feature called cumulative acknowledgment: a single ACK acknowledges all bytes up to that point, not just a specific packet. If the client sends bytes numbered one through one thousand in several packets and they all arrive, the server sends ACK one thousand and one, meaning "I got everything through one thousand, send me one thousand one and beyond." If packet two was lost but packets one and three arrived, the server sends ACK for one thousand (it has all of one through one thousand except for the gap where two was), and eventually the sender retransmits the missing segment.
+
+There is also a more efficient mechanism called selective acknowledgment, or SACK, where the receiver tells the sender exactly which ranges it has received, allowing the sender to retransmit only the missing pieces rather than everything from the lost packet onward. SACK is an optional extension to TCP but is widely supported.
+
+Sequence Numbers and Ordering.
+
+Let us be concrete about sequence numbers. When the client sends its SYN with a starting sequence number, let's say it picks the number one thousand (the actual numbers are large random values chosen to reduce the chance of collisions with stale connections, but one thousand is easier to follow).
+
+After the handshake, the first byte of data the client sends is sequence number one thousand one. If the client sends one hundred bytes, those bytes are numbered one thousand one through one thousand one hundred. The server receives them and acknowledges with ACK one thousand one hundred one: "I got through one thousand one hundred, send me one thousand one hundred one next."
+
+The receiver buffers data that arrives out of order and waits for the gaps to be filled before passing it to the application. From the application's perspective, the bytes always arrive in the correct order.
+
+Flow Control: Not Overwhelming the Receiver.
+
+Imagine a fast server sending data as fast as it can to a slow client. The client's receive buffer — the temporary memory space where incoming data waits before the application reads it — could overflow. Data would be lost, requiring retransmission, wasting bandwidth.
+
+TCP prevents this with flow control. The receiver tells the sender how much buffer space it has available at any moment, using a field in the TCP header called the receive window, or window size. The sender must not have more unacknowledged data in flight than this window size. If the window shrinks (because the application is slow reading from the buffer), the sender slows down. If it grows (because the application caught up), the sender can speed up.
+
+This is a cooperative throttling mechanism. The receiver is in control of how fast data comes in. The sender is obligated to respect the window limit.
+
+Congestion Control: Not Overwhelming the Network.
+
+Flow control manages the speed between sender and receiver. But there is another potential problem: overwhelming the routers and links in the network itself. If every sender on the Internet sent at full speed at all times, routers would be flooded with more traffic than they could handle, their queues would fill up, and packets would be dropped in large numbers — a phenomenon called network congestion collapse, which actually happened in the early Internet in 1986 and prompted the development of TCP's congestion control mechanisms.
+
+Congestion control is TCP's way of being a good citizen on the network. TCP tries to infer how much bandwidth the network path can handle, and it limits its sending rate to avoid pushing the network over the edge.
+
+Modern TCP congestion control works roughly like this. When a connection first opens, TCP starts with a small sending window and increases it rapidly — this phase is called slow start, though it grows exponentially fast. When packet loss is detected (which TCP interprets as a signal that the network is congested), TCP cuts its sending rate sharply and then gradually increases again, probing for available bandwidth. The current sending limit is called the congestion window, and TCP constantly adjusts it based on feedback from the network.
+
+This is a simplification — there are dozens of variants of TCP congestion control (Reno, CUBIC, BBR, and many others), each with different ways of interpreting network signals and adjusting the window. The key point is that TCP tries not to take more than its fair share of bandwidth. When you download a large file and the speed varies over time, you are often watching TCP's congestion control at work, probing for headroom and backing off when it finds resistance.
+
+The Four-Way Termination: Closing a Connection.
+
+Since TCP is full-duplex — both sides can send simultaneously — closing a connection requires closing both directions independently. This leads to a four-step process sometimes called the four-way FIN.
+
+Either side can initiate closing. Let us say the client wants to close. It sends a FIN (finish) segment, saying "I am done sending." The server acknowledges this with an ACK. But the server may not be done sending yet — it can continue sending data even after acknowledging the client's FIN. When the server is also done sending, it sends its own FIN. The client acknowledges it with an ACK. Now both directions are closed and the connection is fully terminated.
+
+After sending the final ACK, the client enters a special state called TIME_WAIT and waits for a period (usually twice the maximum expected round-trip time, often two minutes) before fully closing. This ensures that any delayed ACKs or retransmitted FINs from the network drain away before the port is reused. If you have ever seen many connections in a TIME_WAIT state on a busy server, this is why.
+
+The TCP Header.
+
+TCP segments have their own header that rides inside IP packets. The key fields are:
+
+The source port and destination port: 16 bits each. These, combined with the IP source and destination addresses, identify the connection.
+
+The sequence number: 32 bits. Identifies the position in the byte stream of the first byte in this segment's payload.
+
+The acknowledgment number: 32 bits. If the ACK flag is set, this is the next sequence number the sender is expecting — in other words, "I have received everything up through acknowledgment number minus one."
+
+The flags: A set of single-bit fields. SYN, ACK, FIN, and RST (reset — used to abruptly abort a connection) are the most important.
+
+The window size: 16 bits. The amount of data the receiver is willing to accept before the sender must wait for an acknowledgment. This is the flow control mechanism.
+
+The checksum: 16 bits. A checksum covering the TCP header and data, ensuring integrity in transit. Unlike IP's header-only checksum, TCP's checksum covers the payload too.
+
+The urgent pointer: Rarely used, allows marking some data as "urgent" to be delivered before the rest.
+
+Options: Variable-length optional extensions. SACK (selective acknowledgment), maximum segment size negotiation, window scaling (extending the window size beyond 16 bits), and timestamps are common options negotiated during the handshake.
+
+When to Use TCP.
+
+TCP is the right choice whenever the application needs:
+
+Reliable, ordered delivery. Every byte must arrive, and in the right order. Web pages, file downloads, database queries, SSH sessions, email — all use TCP.
+
+Full-duplex communication where both sides send independently. A chat session, for example, where either party can type at any time.
+
+Applications where the cost of retransmitting lost data is lower than the cost of receiving incorrect or incomplete data.
+
+HTTP (the web protocol, Chapter 17), SMTP (email, Chapter 19), SSH (Chapter 6's command line over a network), and FTP are all examples of application protocols that run over TCP.
+
+UDP: Simplicity and Speed.
+
+UDP, the User Datagram Protocol, is TCP's sibling — but it could not be more different in philosophy.
+
+UDP is connectionless, unreliable, and unordered. It takes a payload, wraps it in a tiny header, and fires it off as an IP packet. There is no handshake. No acknowledgment. No retransmission. No flow control. No congestion control. No sequencing. If the packet is lost, UDP does not know or care. If packets arrive out of order, UDP delivers them out of order. If a packet arrives duplicated, UDP delivers it twice.
+
+This sounds terrible. Why would anyone use UDP?
+
+Because sometimes, you do not want all that machinery. Sometimes, the overhead of TCP — the handshake latency, the retransmission delays, the window management — is more harmful than the occasional lost packet.
+
+The Classic UDP Use Cases.
+
+Real-time audio and video. Consider a video call. Frames of video arrive thirty times per second. If a frame is lost, the right response is not to wait for a retransmitted copy of that frame — by the time it arrives, thirty more frames have passed and the retransmitted frame is ancient history. The right response is to display a slightly degraded frame or briefly glitch and move on. Retransmitting old video frames would make the call laggy and erratic in a way far more disruptive than a quick momentary artifact. So video calls (and voice calls, and live video streaming) use UDP and handle quality themselves at the application level.
+
+Online gaming. A game needs to know where players are right now, not where they were when a retransmitted packet eventually arrives. Packet loss is handled by the game's own prediction and interpolation logic. The game engine decides whether to trust late-arriving position updates or discard them.
+
+DNS queries. When you look up a domain name, your computer sends a tiny UDP packet to a DNS server and gets a tiny packet back. The whole transaction is one request and one response. If the response is lost, the application just retries the whole query. A TCP handshake for such a tiny transaction would triple the number of round trips — complete overkill. We will look at DNS in Chapter 15.
+
+DHCP. The protocol that assigns your IP address when you join a network (Chapter 16) also uses UDP. Sending a UDP broadcast is exactly the right mechanism when you don't yet have an IP address and cannot establish a TCP connection.
+
+SNMP, the Simple Network Management Protocol, and TFTP, the Trivial File Transfer Protocol, use UDP for their simplicity.
+
+QUIC: A Modern Synthesis.
+
+It is worth mentioning that the 2020s have brought a new transport protocol that blurs the line between TCP and UDP. QUIC — originally developed by Google and now standardized by the IETF — runs over UDP but builds reliability, flow control, and congestion control on top, much like TCP. It also integrates TLS encryption (which we will cover in Chapter 18) directly, so there is no separate handshake for security. QUIC can establish a connection and start sending encrypted data in fewer round trips than TCP+TLS, and it handles packet loss per-stream rather than blocking all streams the way TCP does.
+
+QUIC is the transport protocol for HTTP/3, the most recent version of the web protocol. If you are using a modern browser, a significant fraction of your web traffic is probably running over QUIC without you knowing. This shows that UDP, despite its simplicity, is powerful enough to be a foundation for sophisticated transport protocols.
+
+The UDP Header.
+
+UDP has the simplest possible header: just four fields, each sixteen bits.
+
+Source port: the sender's port number. Optional — if the sender does not need a reply, this can be zero.
+
+Destination port: the receiver's port number. Required.
+
+Length: the total length of the UDP datagram in bytes, including the header.
+
+Checksum: a checksum over the header and data. Optional in IPv4 (though almost always used), required in IPv6.
+
+That's the entire header: eight bytes. Compare that to TCP's minimum of twenty bytes with optional extensions. UDP's simplicity is its strength for applications that want low overhead.
+
+Sockets: The Interface Between Applications and the Network.
+
+We have talked about TCP and UDP as if they are abstract things that happen in the network. But from the perspective of a programmer writing an application, how do you actually use these protocols?
+
+The answer is sockets. A socket is a programming abstraction — an interface provided by the operating system — that lets an application send and receive network data. Think of a socket as a door in the wall between your application and the network. Your application opens a door (creates a socket), configures it (specifies TCP or UDP, the address family like IPv4 or IPv6), connects it to a destination, and then reads from it and writes to it as if it were a file.
+
+The socket abstraction hides all the complexity of TCP connection management, packet segmentation, acknowledgments, and retransmission. Your application says "send these bytes to this address on this port" and the operating system takes care of the rest. The receiver's application says "wait for bytes to arrive" and the operating system delivers them in the correct order.
+
+Sockets were introduced in the BSD Unix operating system in the 1980s and the model became universal. Almost every programming language has a socket library. In Python, the code to open a TCP connection to a web server on port eighty looks like this:
+
+A narrator would skip the code block above, but here is the meaning in words: the programmer creates a socket configured for IPv4 and TCP, connects to the web server's address on port eighty, sends an HTTP request as bytes, receives up to four thousand ninety-six bytes of response, closes the socket, and prints the result. The socket library makes the entire TCP connection look like reading and writing to a simple channel.
+
+For UDP, the code is even simpler — you create a socket configured for UDP and send datagrams without any connection setup.
+
+A server application works similarly but in reverse: it creates a socket, binds it to a local port (saying "I will listen on port four four three"), calls listen, and then calls accept to wait for incoming connections. Each accepted connection returns a new socket representing that specific client-server conversation.
+
+You will hear the word "socket" frequently in security contexts. When we talk about an application "listening on a socket," we mean it has a TCP or UDP socket bound to a specific port, waiting for connections. When a port scanner finds "an open socket," it means a server socket is accepting connections on that port. This vocabulary, introduced here, will appear throughout Parts IV and V of this book when we discuss how attackers scan for and exploit network services.
+
+TCP Attacks: A Preview.
+
+Because TCP's mechanisms are complex and stateful, they create attack opportunities. We will cover network attacks fully in Chapter 39, but a brief preview here connects the theory to practice.
+
+SYN flood attack: an attacker sends many SYN segments to a server, initiating connections, but never sends the final ACK. The server allocates state for each half-open connection and eventually runs out of resources. Modern servers defend against this with a technique called SYN cookies, which allows the server to respond to a SYN without storing any state, and only allocates resources when the final ACK arrives with a valid proof of the handshake.
+
+TCP RST attack (reset attack): because TCP has a RST flag that immediately terminates a connection, an attacker who can guess or observe the correct sequence numbers can forge a RST segment and tear down a legitimate connection. This is used, famously, to disrupt connections — some national-level censorship systems use RST injection to terminate connections to forbidden sites.
+
+Session hijacking: if an attacker can observe the sequence numbers in use by a TCP connection, they might be able to inject forged TCP segments that the receiver accepts as legitimate — effectively hijacking the session and injecting malicious data or commands. TLS encryption (Chapter 18) makes this much harder, because the contents are encrypted and the attacker cannot produce valid encrypted data.
+
+Port scanning: tools like Nmap send TCP SYN segments to a target on many ports. If the target responds with SYN-ACK, the port is open (a server is listening there). If it responds with RST, the port is closed. Silence means a firewall is filtering the port. We will explore this in detail in Chapter 36.
+
+Understanding TCP's mechanisms is essential for understanding these attacks. And understanding these attacks is essential for building systems that resist them.
+
+Choosing Between TCP and UDP in Practice.
+
+Here is a practical guide to help you think through the choice:
+
+Choose TCP when:
+Every piece of data must arrive, in order, with no gaps. Examples: web pages, file downloads, email, database queries, SSH sessions, chat messages.
+You are writing an application protocol and do not want to reinvent reliability yourself. Let TCP handle it.
+Latency from retransmission is acceptable — the user can wait an extra round trip for a missing packet.
+
+Choose UDP when:
+The data is time-sensitive and slightly stale data is useless. Examples: live video, voice calls, game state updates.
+The application will handle lost packets in its own way (by interpolating, discarding, or re-requesting at a higher level).
+You are sending a single small request and expecting a single small response, where a TCP handshake would be wasteful overhead. Examples: DNS, DHCP, SNMP.
+You are building a custom protocol that will implement its own reliability selectively — like QUIC.
+
+Many modern protocols blur this line. Some use UDP but add application-level reliability for some messages and not others. A video game might use UDP for player position (where fresh data is all that matters) and TCP or a reliable channel over UDP for critical game events like "player was killed" (which must not be missed).
+
+The key insight is that neither TCP nor UDP is universally better. They are tools, and the job determines which tool to pick.
+
+The Full Stack, Layer by Layer.
+
+Now that we have TCP and UDP, we can complete the picture of how data travels from an application on your machine to an application on a server, layer by layer.
+
+Your browser wants to load a web page. It calls into the HTTP library (application layer). The HTTP library asks the socket library to send the request over a TCP connection to the server's IP on port four four three (transport layer — TCP). TCP wraps the request bytes in TCP segments with source and destination ports, sequence numbers, and a checksum. Each TCP segment is handed to IP (network layer). IP wraps it in a packet with source and destination IP addresses, TTL, Protocol field set to six for TCP, and a header checksum. The IP packet is handed to the link layer (Chapter 11). The link layer wraps the packet in a frame with MAC addresses and sends it out the wire or over Wi-Fi. The physical layer (Chapter 11) converts it to electrical signals or radio waves.
+
+At each router along the path, the process partially runs in reverse and forward: the link layer frame is stripped off, the IP header is examined, the TTL is decremented, a new link-layer frame is constructed for the next hop, and the process repeats.
+
+At the destination server, everything runs in reverse all the way up: physical bits become a frame, frame becomes an IP packet, IP packet becomes a TCP segment, TCP segment is sorted by port to the correct application, bytes are delivered to the web server software.
+
+This layered encapsulation — each layer wrapping the layer above in its own envelope — is called encapsulation. Each layer adds its own header at the sender and strips it off at the receiver. You can think of it as a series of nested envelopes, each addressed for its own purpose.
+
+Key Terms.
+
+Transport layer: Layer 4 of the OSI model. Sits above IP and below the application layer. Responsible for delivering data to the correct application (via port numbers) and, in TCP's case, providing reliable, ordered delivery.
+
+Port number: A 16-bit number (zero to sixty-five thousand five hundred thirty-five) that identifies a specific service or conversation endpoint on a machine. Used by both TCP and UDP to direct traffic to the correct application.
+
+Well-known ports: Port numbers zero through one thousand twenty-three, assigned by IANA to standard services. Port eighty (HTTP), four four three (HTTPS), twenty-two (SSH), twenty-five (SMTP), and fifty-three (DNS) are examples.
+
+Ephemeral port: A temporary port number chosen by the OS for the client's end of an outgoing connection, typically in the range forty-nine thousand one hundred fifty-two to sixty-five thousand five hundred thirty-five.
+
+Socket: The operating system's programming interface for network communication. A socket is bound to a specific IP address and port; applications read from and write to sockets to send and receive network data.
+
+Connection tuple: The four values — source IP, source port, destination IP, destination port — that uniquely identify a TCP connection.
+
+TCP (Transmission Control Protocol): A connection-oriented, reliable, ordered, full-duplex transport protocol. Guarantees that all bytes arrive and in order, using sequence numbers, acknowledgments, and retransmission.
+
+Three-way handshake: The process TCP uses to establish a connection: SYN from client, SYN-ACK from server, ACK from client. Synchronizes sequence numbers on both sides.
+
+Sequence number: A 32-bit number labeling the position in the byte stream of the first byte in a TCP segment. Allows out-of-order segments to be reassembled in correct order.
+
+Acknowledgment (ACK): A TCP signal from the receiver to the sender confirming receipt of bytes up to a certain position. If the sender does not receive an ACK in time, it retransmits.
+
+Retransmission timeout: The time TCP waits for an acknowledgment before assuming a segment was lost and resending it.
+
+Flow control: TCP's mechanism for preventing the sender from overwhelming the receiver's buffer. The receiver advertises a window size indicating how many bytes it can accept.
+
+Congestion control: TCP's mechanism for avoiding overwhelming the network's routers and links. TCP limits its sending rate based on signals of congestion (primarily packet loss).
+
+Slow start: The initial phase of TCP congestion control where the sending window grows exponentially until packet loss is detected or a threshold is reached.
+
+FIN: The TCP flag used to signal the end of data from one side. Closing a TCP connection requires FIN from each side, acknowledged by the other.
+
+UDP (User Datagram Protocol): A connectionless, unreliable, unordered transport protocol. No handshake, no acknowledgment, no retransmission. Fast and simple; suitable for time-sensitive data.
+
+Datagram: The unit of data in UDP — a self-contained packet with a header and payload, delivered independently.
+
+QUIC: A modern transport protocol built on UDP that adds reliability, flow control, and TLS encryption, used as the basis for HTTP/3.
+
+SYN flood: A denial-of-service attack that sends many TCP SYN packets without completing the handshake, exhausting the server's connection state table.
+
+Encapsulation: The process of wrapping data from a higher layer inside the header (and sometimes trailer) of a lower layer. Each layer adds its own envelope.
+
+Recap.
+
+The transport layer takes the raw packet delivery of IP and makes it useful for applications. Port numbers are the key innovation: they let many applications share one IP address, each using a different port. Together with the IP address, a port gives you a socket — a specific endpoint for a conversation.
+
+TCP builds reliability on top of IP. It starts with a three-way handshake — SYN, SYN-ACK, ACK — to establish a connection and synchronize sequence numbers. From then on, every byte is labeled with a sequence number and must be acknowledged by the receiver. If an acknowledgment doesn't arrive in time, TCP retransmits. TCP also manages flow control (not overwhelming the receiver's buffer) and congestion control (not overwhelming the network), adjusting its sending speed dynamically. TCP is the right tool for web pages, file transfers, email, and anything where every byte must arrive correctly.
+
+UDP strips all of that away. No handshake, no acknowledgment, no retransmission. A UDP datagram goes out and either arrives or it doesn't. This makes UDP faster and simpler — perfect for real-time audio and video, DNS queries, online gaming, and any application where speed matters more than guaranteed delivery.
+
+Every application interacts with the network through sockets — OS-provided interfaces that hide the complexity of TCP and UDP behind a simple read-write model. Understanding ports, sockets, TCP, and UDP is the bedrock for everything that follows in this book: web protocols, encryption, network attacks, and defense.

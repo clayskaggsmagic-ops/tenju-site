@@ -1,0 +1,267 @@
+Chapter 8. Programs, Compilers, and What 'Running Code' Means.
+
+A program starts as text a human writes — readable words arranged according to the rules of a programming language. By the time a CPU actually follows those instructions, the text has been through a remarkable transformation: parsed, translated, linked, loaded, and finally executed as streams of binary instructions that operate on memory addresses. This chapter walks through every stage of that journey, explains what lives where in memory when a program runs, and connects those mechanics to the security vulnerabilities that arise when programs behave in unexpected ways.
+
+You have written code, or you have at least seen it: lines of text in a file, words and symbols arranged with particular rules, doing something useful when you run them. But what does "running" actually mean? The CPU you met in Chapter 2 executes instructions, and those instructions are binary numbers — sequences of zeros and ones representing machine operations like "add these two values" or "store this result at that memory address." The words you write in Python, Java, or C are not those binary instructions. So how does the gap get bridged? And why does the way that gap gets bridged matter for security?
+
+This chapter answers those questions thoroughly, because the mechanics of program execution are the foundation for understanding everything from operating system security (Chapter 31) to memory corruption vulnerabilities (Chapter 29) to malware (Chapter 32) and beyond. A security professional who understands this material sees attack surfaces that remain invisible to everyone else.
+
+Source Code: The Human-Readable Layer.
+
+Let's begin at the beginning. A program in its raw form is a text file — or a collection of text files — that a human writes in a programming language. This text is called source code. Source code obeys the grammar of its language: Python has its indentation rules and colon syntax; C uses curly braces and semicolons; JavaScript uses a syntax broadly similar to C. These rules are strict — miss a semicolon in C or get the indentation wrong in Python and the program will not run.
+
+But here's the thing: a CPU knows nothing about Python syntax or C grammar. The CPU only understands machine code: binary instructions in its own specific format. The CPU in an Intel laptop understands the x86-64 instruction set. The CPU in your iPhone understands ARM instructions. These are fundamentally different binary formats. A program compiled for x86 cannot run on an ARM chip without translation, and vice versa. This is why programs are sometimes distributed in source code form so they can be compiled fresh for each target architecture — and why compiled programs for Windows don't run on Linux without compatibility layers.
+
+So the first question is: how does human-written source code become machine instructions?
+
+Compilers: The Great Translator.
+
+A compiler is a program that reads source code written in one language and produces equivalent code in another language — typically machine code or an intermediate form. The process is not a simple word-for-word substitution; compilers analyze the meaning of your code at multiple levels and produce optimized machine instructions that achieve the same effect, often in ways quite different from how you expressed the idea in source.
+
+Let's trace what a compiler does in order. Think of it as a pipeline, where the source code enters one end and machine code comes out the other, having passed through several stages.
+
+Lexical Analysis: Breaking Text Into Tokens.
+
+The first stage of compilation is lexical analysis, sometimes called lexing or scanning. The compiler reads your source file character by character and groups the characters into meaningful chunks called tokens. Tokens are the vocabulary of the language: keywords like "if," "while," and "return"; identifiers like variable names and function names; literal values like the number forty-two or the string "hello"; operators like plus, minus, and equals; and punctuation like parentheses and semicolons.
+
+Imagine you have a line of C code: int x = 42; The lexer sees i, n, t — three characters that form the keyword "int." Then a space (usually discarded). Then x — a one-character identifier. Then a space, then an equals sign, then a space, then four and two forming the integer literal 42, then a semicolon. Those tokens, in order, are: keyword-int, identifier-x, operator-equals, integer-42, semicolon. Everything that follows knows nothing about individual characters; it works entirely with these tokens.
+
+Parsing: Building a Grammar Tree.
+
+The second stage is parsing, which takes the stream of tokens and checks that they form valid grammatical structures in the language — and, crucially, figures out what structure the code represents. The output is typically a tree called an abstract syntax tree, often abbreviated AST.
+
+Think about how you parse a sentence in English. "The cat sat on the mat" has a structure: a noun phrase ("the cat") is the subject, a verb ("sat") is the action, and a prepositional phrase ("on the mat") is the location. You recognize this structure even without being taught grammar formally; your brain builds the parse tree automatically.
+
+Compilers do the same thing, but mechanically. In our example, "int x = 42;" parses as a variable declaration: type is int, name is x, initializer is the literal 42. The parser checks that this structure is legal in C and represents it as a tree node. If you wrote "42 = x int" instead — grammatically nonsensical — the parser would reject it with a syntax error.
+
+Semantic Analysis: Checking Meaning.
+
+Grammar correctness is necessary but not sufficient. After parsing, the compiler performs semantic analysis: checking that the code actually makes sense. This includes things like type checking — verifying that you're not, say, trying to add an integer to a string when the language forbids it — and scope analysis — ensuring that every variable name you reference has been properly declared and is visible in the current part of the code.
+
+Semantic analysis is where the compiler catches most logic errors that it can catch at all. Note the qualification: a compiler can only check what the language's rules can express. It cannot tell you that your program produces the wrong business logic, only that it obeys the mechanical rules of the language.
+
+Intermediate Representation and Optimization.
+
+Many compilers translate the abstract syntax tree into an intermediate representation, or IR — a kind of generic pseudo-instruction set that is not tied to any specific CPU architecture. LLVM, the compiler infrastructure used by the Clang compiler for C and C++, the Swift compiler, and many others, uses an intermediate representation called LLVM IR. Java compiles to bytecode for the Java Virtual Machine, which is another intermediate representation.
+
+Intermediate representations are valuable for two reasons. First, optimization: the compiler can analyze and rearrange the IR to produce faster or smaller code, regardless of the target CPU. Second, retargeting: a compiler front-end that parses one language can emit IR, and a compiler back-end that generates machine code for a specific CPU can consume that IR. To support a new CPU, you write a new back-end. To support a new language, you write a new front-end. Both can share all the optimization logic in between.
+
+Optimization is a fascinating stage that often surprises even experienced programmers. A compiler might notice that you wrote a loop adding one to a variable one thousand times, and replace it with a single instruction that adds one thousand directly. It might move an expensive calculation outside a loop if the result doesn't change between iterations. It might inline a tiny function's body at every call site to avoid the overhead of actually calling the function. Modern compilers at high optimization levels produce machine code that looks very different from the source code — a fact that matters when security researchers try to reverse-engineer programs, as we'll explore in Chapter 34 and Chapter 37.
+
+Code Generation and Assembly.
+
+The final stage of compilation is code generation: translating the (possibly optimized) IR into actual machine instructions for the target CPU. The output is typically assembly language, a human-readable text representation of machine instructions, or directly binary machine code.
+
+Assembly language is worth a brief description because you will encounter it in security contexts. Each assembly instruction corresponds to one machine instruction. Instead of binary numbers, instructions are written as short mnemonic codes. On x86-64, the instruction to move a value from one register (a tiny, super-fast storage location inside the CPU) to another is written as "mov" followed by the destination and the source. An addition is "add." A comparison is "cmp." An unconditional jump (like a goto) is "jmp."
+
+Here is a tiny snippet of x86-64 assembly just to give you the flavor; the narrator will describe this in words. This assembly snippet adds the value five to a register called rax and then compares rax with the value ten. The first instruction is: mov rax, 5 — which means "put the value five into the rax register." The next is: add rax, 5 — which means "add five to whatever is already in rax," making it ten. Then: cmp rax, 10 — which means "compare rax with ten and set internal flag bits based on the result." A conditional jump instruction would then branch based on those flag bits.
+
+For audio listeners: this is four assembly instructions. The first loads the number five into a CPU register named rax. The second adds five to it, making rax equal to ten. The third compares rax to the literal value ten. The fourth says "jump to the label 'equal_label' if the comparison found them equal." Assembly reads almost like compressed English once you know the mnemonics.
+
+An assembler is a program that converts assembly language text into raw binary machine code. The binary machine code is what the CPU actually executes. In many compilation pipelines, the compiler emits assembly text, and then the assembler converts it to binary — the two stages are conceptually distinct even if modern tools often do both in one step.
+
+The Linker: Bringing Code Together.
+
+Real programs are almost never a single file. They call functions from standard libraries — things like code to print text to the screen, to open a file, to make a network connection. Those library functions were compiled separately, possibly years ago by someone else, and they live in compiled library files on your system. The program you just compiled needs to be connected to those library functions.
+
+The linker does this work. It takes one or more compiled object files — the machine code output of the compiler for each source file — and combines them with any library files they depend on, resolving all the references between them, and produces a final executable file.
+
+Think of linking like assembling a book. Each chapter is written by a different author (your source files, and the library files). Each author might refer to concepts defined in another chapter. The editor (the linker) takes all the chapters, figures out where each reference points, fixes up all the cross-references, and binds them together into a single complete book.
+
+There are two kinds of linking: static linking and dynamic linking. In static linking, the linker copies the actual machine code from any library into the final executable. The result is a single large file that contains everything it needs to run. In dynamic linking, the linker does not copy library code; instead, it just records which libraries and which functions within them the program will need. Those libraries — called shared libraries on Linux (with the extension .so for shared object) and dynamic link libraries on Windows (with the extension .dll) — are loaded into memory at runtime when the program is launched.
+
+Dynamic linking is the norm for most software because it saves disk space (many programs sharing one copy of a library), saves memory (multiple running programs can share the same library code in RAM), and allows libraries to be updated independently of the programs that use them. But it also introduces a security surface: if an attacker can replace or corrupt a shared library, every program that loads it is potentially compromised. This kind of attack is called DLL hijacking on Windows, and we'll return to it in Chapter 42.
+
+Interpreters: The Other Path.
+
+Compilation is not the only way to execute a programming language. An alternative is interpretation. An interpreter is a program that reads source code and executes it directly, instruction by instruction, without first translating it to machine code.
+
+Python is the most widely known interpreted language. When you run a Python script, the Python interpreter reads your source file, parses it, and executes each statement in turn, using its own internal logic to carry out the actions your code describes. The interpreter itself is a compiled program — the CPython interpreter is written in C and compiled to native machine code — but the Python code you write is never directly compiled to native machine code by default.
+
+This distinction has practical consequences. Interpreted programs are generally slower than compiled ones for CPU-intensive tasks, because every operation goes through an extra layer of translation at runtime. But interpreted languages are often faster to develop in because the edit-and-run cycle is shorter (no compilation step), and the interpreter can provide more helpful error messages because it knows more about your code's context while running.
+
+Many modern languages blur this distinction. Just-in-time compilation, often abbreviated JIT, is a technique where the interpreter monitors which parts of code run frequently and compiles those parts to native machine code on the fly during execution. Java's HotSpot JVM, JavaScript engines like V8 (used in Chrome and Node.js), and Python's PyPy alternative interpreter all use JIT compilation to get close to compiled-language performance for hot code paths.
+
+The browser is now one of the most sophisticated execution environments in existence. When you visit a web page, the JavaScript engine in your browser receives text source code, parses it, interprets or JIT-compiles it, and executes it — all in milliseconds. Understanding this pipeline helps explain why browser security is so complex: any bug in the parsing, optimization, or execution of JavaScript is a potential attack surface. Chapter 30 covers web vulnerabilities in detail.
+
+What Happens in Memory When a Program Runs.
+
+Let's put compilation and interpretation aside and focus on what happens when a program is actually executing. You met processes in Chapter 5 and memory layout in Chapter 2. Now we can connect those ideas to the specific structure of a running program's memory.
+
+When the operating system launches a program, it creates a process — an isolated execution environment — and loads the program's machine code into memory. That memory is laid out in a specific, conventional way that matters enormously for security. Let's walk through the sections from the bottom of the address space up.
+
+The Code (Text) Segment.
+
+The lowest region of a typical process memory layout is the text segment (also called the code segment). This is where the machine code lives — the actual binary instructions the CPU will execute. The text segment is typically marked read-only by the operating system: you can execute it, you can read it, but you cannot write to it while the program is running. This protection is fundamental to security: if an attacker could overwrite the code segment, they could redirect the CPU to execute arbitrary instructions. The read-only marking prevents that, at least directly. We'll see in Chapter 29 that clever attackers can work around this limitation.
+
+The Data Segments.
+
+Above the text segment are the data segments, which store variables that exist for the entire lifetime of the program — what programmers call global and static variables. There are typically two: an initialized data segment for variables that have a starting value defined in the source code, and an uninitialized data segment (sometimes called BSS, for historical reasons) for variables declared without an initial value. The OS fills the BSS region with zeros when the program starts.
+
+The Heap: Dynamic Memory.
+
+Above the data segments lives the heap — a large region of memory used for dynamic allocation. When a program needs to create an object whose size or lifetime is determined at runtime — for example, a list that grows as users add items, or a data structure read from a file — it requests memory from the heap. In C, this is done with the malloc function; in C++, with the new keyword; in Python and Java, the runtime manages heap allocation automatically.
+
+Memory allocated from the heap must eventually be released back to the system. In languages like C, this is the programmer's responsibility: you call malloc to allocate and free to release. Forgetting to call free causes a memory leak — the heap grows over time as allocations accumulate without being released, and the program eventually exhausts available memory.
+
+Higher-level languages use garbage collection — an automatic process that periodically identifies heap memory that the program can no longer reach and releases it. Python, Java, Go, and JavaScript all use garbage collection. Garbage collection eliminates memory leaks (mostly) but introduces its own performance costs: the collector occasionally pauses program execution to do its work.
+
+The Stack: Function Calls and Local Variables.
+
+At the high end of the address space — growing downward toward the heap in most architectures — is the stack. The stack is the bookkeeping mechanism for function calls, and understanding it is crucial for security.
+
+Imagine you are reading a recipe. The recipe says "add the sauce from the other recipe on page forty." You flip to page forty, follow those instructions, and then come back to your original recipe and continue. The stack is the mechanism that makes this work inside a CPU.
+
+When your program calls a function, the CPU needs to track several things: where to return after the function finishes, what arguments were passed to the function, and space for the function's local variables. All of this gets packaged into a structure called a stack frame (also called an activation record), and that frame is pushed onto the top of the stack.
+
+The key information in a stack frame includes: the return address (where in the caller's code to resume after the function returns), the saved registers (the state of certain CPU registers that need to be restored), the function arguments (for some calling conventions), and the local variables (the temporary workspace the function uses while it runs).
+
+When a function returns, its stack frame is popped off the top of the stack. The CPU reads the return address from the frame, jumps to that address, and execution resumes in the calling code as if the function call were a single instruction that took some time and produced a result.
+
+The stack operates as what computer scientists call a LIFO data structure — Last In, First Out. If function A calls function B, which calls function C, the stack has three frames, with C's frame on top. When C returns, its frame is removed and B's frame is back on top. When B returns, A's frame is on top. When A returns, the stack is empty (or back to the state before A was called).
+
+There is a fixed limit to how deep the stack can grow — the stack size limit, typically a few megabytes in modern operating systems. If a program calls functions so deeply that it exceeds this limit — which commonly happens with runaway recursive functions — you get a stack overflow. The name "stack overflow" for the famous programmer Q&A website is a reference to this error.
+
+Why the Stack Layout Is a Security Critical Point.
+
+The security significance of the stack became clear in the 1980s and 1990s: if an attacker can write more data into a local variable than was allocated for it, the excess bytes overflow into neighboring parts of the stack frame — possibly overwriting the return address. If the return address is overwritten to point to code the attacker controls, the CPU will jump there when the function returns, executing the attacker's instructions.
+
+This attack is called a stack-based buffer overflow, and it is one of the oldest and most historically important classes of vulnerability in software. You will study it in full in Chapter 29. For now, the key takeaway is that the layout of the stack — local variables, saved registers, and the return address all sitting in adjacent memory — is a structural consequence of how function calls work, and it creates a vulnerability space that attackers have exploited for decades.
+
+Modern operating systems and compilers have numerous defenses against this attack. Stack canaries — random values placed between local variables and the return address and checked before a function returns — catch overflows that reach the return address. Address Space Layout Randomization, known as ASLR, randomizes where the stack, heap, and code are placed in memory, making it harder for attackers to know what address to jump to. Non-executable stack protections, often called NX (for No-Execute) or DEP (for Data Execution Prevention), mark the stack as a region where data can be stored but code cannot be executed. Each defense raises the difficulty of exploitation; none is perfect. Chapter 29 covers all of these.
+
+Processes vs. Threads.
+
+So far we've talked about a program running as a single thread of execution — one stream of instructions executing in sequence. But most real programs have multiple concurrent activities happening at once. A web browser is downloading a file, rendering a web page, and responding to your mouse clicks, all seemingly simultaneously. How?
+
+Threads are the answer. A thread is a single sequence of execution within a process. A process can have many threads, all sharing the same memory space — the same heap, the same global variables, the same code — but each with its own stack. Threads within the same process can communicate simply by reading and writing shared memory, which makes them faster to use than separate processes, but also more dangerous: a bug in one thread can corrupt memory that another thread is reading, causing unpredictable behavior.
+
+This is different from multiple processes. Processes are isolated from each other by the operating system's memory management (we discussed this in Chapter 3 and Chapter 5). One process cannot directly read or write another process's memory. Threads within a process have no such isolation from each other.
+
+In security terms, multi-threading introduces a class of bugs called race conditions. A race condition occurs when two threads access shared data simultaneously, and the correctness of the program depends on which thread reaches the data first — a race the programmer may not be able to control. Some race conditions are security-critical: the time-of-check to time-of-use bug, abbreviated TOCTOU and pronounced "tock-too," occurs when a security check is performed on a resource (like a file) and then that resource is accessed, but an attacker manages to swap the resource between the check and the access. The access then operates on a different resource than the one that was checked.
+
+Dynamic Libraries at Runtime.
+
+Let's return to dynamic libraries, because what happens at runtime is worth understanding in detail.
+
+When the operating system loads a dynamically linked executable, a special program called the dynamic linker (or dynamic loader) runs before your program's main code starts. It reads a table in the executable listing all the shared libraries the program needs and all the functions it calls from them. The dynamic linker finds each library file on disk, loads it into the process's memory, and then fixes up the references — patching in the actual memory addresses of the library functions so that calls to them go to the right place.
+
+This table of external function references that needs to be patched at load time is called the Procedure Linkage Table on Unix-like systems and the Import Address Table on Windows. Security researchers and attackers pay close attention to these tables because injecting a library or overwriting these addresses is a way to hijack a running program's execution. Malware techniques like DLL injection exploit exactly this mechanism.
+
+The Execution Environment: The Runtime.
+
+Every language carries along a runtime — a collection of code that runs alongside your program and provides services the language needs to function. These services might include: the garbage collector, the standard library functions, the thread management system, the exception handling mechanism, and more.
+
+In C, the runtime is minimal — just a thin startup layer that sets up the process environment and calls your main function. In Java, the runtime is the Java Virtual Machine — a complex system that can easily weigh hundreds of megabytes. In Python, the runtime is the CPython interpreter. In Go, the runtime includes a garbage collector, a goroutine scheduler, and memory management.
+
+Understanding what a language's runtime does is important for security. The runtime has elevated privilege within the process — it manages memory allocation, so a vulnerability in the runtime affects every program written in that language. JIT compilers in particular have historically been sources of security vulnerabilities because the generated machine code passes through complex optimization machinery, and bugs in that machinery can produce exploitable behavior.
+
+Bytecode and Virtual Machines.
+
+We touched on this when discussing Java, but it's worth a dedicated explanation. Some languages compile to bytecode — an instruction set for an imaginary, ideal CPU called a virtual machine — rather than directly to native machine code. The virtual machine is then implemented in software and runs on the real hardware.
+
+Java compiles to bytecode for the Java Virtual Machine, commonly abbreviated JVM. The bytecode is stored in class files with the .class extension. When you run a Java program, the JVM interprets or JIT-compiles the bytecode. Similarly, Python source code is compiled to Python bytecode stored in .pyc files. The CPython interpreter then executes that bytecode.
+
+The virtual machine approach has security advantages. Because all memory accesses go through the virtual machine's own code, the VM can enforce safety rules that raw native code cannot — preventing, for example, accessing memory outside an array's bounds. Java's "write once, run anywhere" promise relies on every JVM implementation enforcing the same safety rules the same way.
+
+But virtual machines are complex pieces of software, and complexity breeds bugs. Attackers who find a bug in a JVM or a JavaScript engine — a way to escape the sandbox the VM is supposed to enforce — can execute arbitrary native code. Browser exploits frequently target JavaScript engine vulnerabilities. These "VM escape" bugs are among the most severe vulnerabilities discovered because they undermine the safety guarantees that many layers of security depend on.
+
+Scripting Languages and Glue Code.
+
+In the security world, you will constantly encounter scripting languages — Python, PowerShell, Bash, Ruby, Perl. These languages are often called "glue" languages because they are used to connect other tools and automate tasks rather than building standalone applications. Security tools are frequently written in Python. Operating system administration scripts are written in Bash on Linux and PowerShell on Windows.
+
+PowerShell deserves particular mention because it has become both an enormously useful administrative tool and a favorite vehicle for malware and post-exploitation activity. PowerShell scripts run inside a full-featured language runtime that has deep access to Windows APIs, can download and execute code from the network, and is built into every modern Windows system. Defenders must monitor PowerShell execution closely; attackers use it because it's always available and legitimate, making their activity blend in with normal administrative work. Chapter 42 covers post-exploitation techniques including this kind of "living off the land."
+
+Source Code, Object Code, and Reverse Engineering.
+
+A compiled program on disk is a binary file — just bytes. If you open it with a text editor you will see garbage, because the bytes are machine instructions and data, not characters in a text encoding. The original source code is not present in a compiled binary unless the programmer deliberately included it (which almost no one does for production software).
+
+Reverse engineering is the discipline of reconstructing an understanding of what a program does from its binary form alone — without access to the source code. Security researchers reverse-engineer malware to understand what it does. Vulnerability researchers reverse-engineer closed-source software looking for bugs. Attackers reverse-engineer security software looking for ways to defeat it.
+
+Tools called disassemblers convert binary machine code back into assembly language, which is at least human-readable. Tools called decompilers go further, attempting to reconstruct high-level source code from the binary. The reconstruction is never perfect — variable names are lost, compilers optimize in ways that don't cleanly map back to source code, and comments are gone — but good decompilers produce output that experienced analysts can read and understand.
+
+Ghidra, developed by the NSA and released as open-source software, and IDA Pro, a widely used commercial tool, are the dominant disassembly and decompilation platforms in professional security work. Understanding the compilation pipeline we described earlier makes you a better reverse engineer, because you can recognize the patterns compilers produce and interpret them correctly.
+
+Why All of This Matters for Security.
+
+We've now seen the complete journey from source code to running process. Let's consolidate the security implications.
+
+First, vulnerabilities often arise from mismatches between what the programmer intended and what the hardware actually does. A programmer writing C thinks about high-level operations — "store this string here" — but the hardware does something more mechanical: copy bytes one at a time until a zero byte is found, and don't stop even if you've gone past the end of the allocated buffer. The mismatch between the programmer's mental model and the hardware's literal behavior is where buffer overflows are born.
+
+Second, the structure of a process — text segment, data, heap, stack — is not arbitrary. It's the product of decades of decisions about how to efficiently run programs. Security defenses like ASLR, stack canaries, and NX bits are layered on top of this structure, and understanding the structure is prerequisite to understanding both the attacks and the defenses.
+
+Third, trust boundaries change throughout the execution pipeline. Source code is written by a human you trust (presumably yourself or your colleague). Libraries and runtimes are written by third parties you mostly trust. Machine code generated by the compiler is trusted because you trust the compiler. But if any link in this chain is compromised — a malicious compiler that inserts backdoors, a library with a vulnerability, a runtime with a bug — trust breaks down in ways that can be extremely difficult to detect. The supply chain attacks discussed in Chapter 50 exploit exactly these trust relationships.
+
+Fourth, the execution environment affects what's possible. A program running inside a JVM with its safety checks has a narrower attack surface than the same logic written in C and compiled to native code. A script running in a heavily restricted PowerShell policy is harder to misuse than one running with no restrictions. Knowing what execution environment you're in — and what its safety guarantees are — is part of threat modeling, which we'll encounter throughout the security chapters.
+
+Key Terms.
+
+Source code — Human-readable text written in a programming language that describes what a program does.
+
+Compiler — A program that translates source code from a high-level language into machine code or an intermediate form.
+
+Lexical analysis — The first stage of compilation, breaking source code into tokens (the vocabulary of the language).
+
+Token — The smallest meaningful unit of source code, such as a keyword, identifier, operator, or literal value.
+
+Abstract syntax tree (AST) — A tree data structure representing the grammatical structure of source code, produced by the parser.
+
+Semantic analysis — A compilation stage that checks whether code is meaningfully correct, including type checking and scope resolution.
+
+Intermediate representation (IR) — A language-independent representation of a program used internally by compilers for analysis and optimization.
+
+Assembly language — A human-readable text representation of machine instructions, where each line corresponds to one CPU instruction.
+
+Assembler — A program that converts assembly language text into binary machine code.
+
+Linker — A program that combines compiled object files and library files into a single executable.
+
+Static linking — A linking mode where library code is copied directly into the executable file.
+
+Dynamic linking — A linking mode where the executable records which libraries it needs, and those libraries are loaded into memory at runtime.
+
+Shared library — A file of compiled code loaded into memory at runtime and shared among multiple programs; on Linux it has a .so extension, on Windows a .dll extension.
+
+Interpreter — A program that reads and executes source code directly, without first compiling it to machine code.
+
+Just-in-time compilation (JIT) — A technique where frequently executed code is compiled to native machine code during runtime to improve performance.
+
+Text segment — The read-only region of a process's memory that contains the program's machine code instructions.
+
+Stack — A region of memory used to track function calls; each function call adds a stack frame containing the return address, saved registers, and local variables.
+
+Stack frame — The data structure pushed onto the stack for each function call, containing the return address, local variables, and saved CPU state.
+
+Return address — The memory address stored in a stack frame so the CPU knows where to resume execution when a function returns.
+
+Heap — A region of memory used for dynamic allocation of objects whose size or lifetime is determined at runtime.
+
+Memory leak — A bug where dynamically allocated memory is never released, causing the process's memory usage to grow over time.
+
+Garbage collection — Automatic memory management that identifies and frees heap memory that is no longer reachable by the program.
+
+Stack overflow — An error that occurs when a program's call stack grows beyond its size limit, typically caused by runaway recursion.
+
+Stack-based buffer overflow — A vulnerability where writing past the end of a stack-allocated buffer overwrites adjacent data, potentially including the return address.
+
+ASLR (Address Space Layout Randomization) — A security defense that randomizes the memory locations of the stack, heap, and libraries, making it harder for attackers to predict addresses.
+
+Bytecode — An instruction set for a virtual machine, produced by compiling a high-level language and interpreted or JIT-compiled at runtime.
+
+Virtual machine (VM, in the execution sense) — Software that implements an imaginary CPU and executes bytecode; examples include the JVM and Python's CPython interpreter.
+
+Reverse engineering — The practice of reconstructing an understanding of a binary program without access to its source code.
+
+Disassembler — A tool that converts binary machine code back into assembly language.
+
+Race condition — A bug where the program's behavior depends on the timing of operations in multiple threads, and incorrect timing produces wrong or unsafe results.
+
+Recap.
+
+This chapter traced the full journey from the text you write to the machine instructions your CPU executes. Source code passes through a compiler, which performs lexical analysis (breaking code into tokens), parsing (building a grammar tree), semantic analysis (checking meaning and types), optimization, and code generation to produce assembly and then machine code. An assembler converts assembly to binary, and the linker combines all the pieces — including shared libraries — into a final executable.
+
+Alternatively, an interpreter executes source code directly without first compiling it. JIT compilers blend the two approaches, compiling hot code paths on the fly for better performance. Languages like Java and Python use bytecode and virtual machines, adding a layer of safety checking between the programmer's code and the hardware.
+
+When a program runs, its memory is organized into distinct regions: the read-only text segment holding machine code, the data segments for global variables, the heap for dynamically allocated objects, and the stack for function call bookkeeping. The stack's structure — return addresses, saved registers, and local variables packed together — is what makes stack-based buffer overflows possible when programs write past the end of their buffers. Defenses like stack canaries, ASLR, and non-executable stacks make exploitation harder but not impossible.
+
+Understanding this machinery is not academic. The vulnerabilities in Chapter 29, the malware analysis in Chapter 32, and the exploitation concepts in Chapters 37 and 42 all rest directly on the foundation you have built here. When you see a hex dump, a disassembly listing, or a crash report, you will now know what layer of the pipeline produced it and what it means.

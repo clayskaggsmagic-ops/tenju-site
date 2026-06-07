@@ -1,0 +1,157 @@
+{
+  "chapter": "ch44",
+  "questions": [
+    {
+      "id": "ch44-q01",
+      "type": "mcq",
+      "prompt": "Which principle states that every user and process should have only the permissions strictly needed for its function?",
+      "choices": [
+        "Defense in depth",
+        "Least privilege",
+        "Separation of duties",
+        "Economy of mechanism"
+      ],
+      "answer": 1,
+      "explanation": "Least privilege directly addresses permission scope — grant only what is needed. Defense in depth is about layering controls. Separation of duties is about splitting responsibilities across people. Economy of mechanism is about simplicity in design."
+    },
+    {
+      "id": "ch44-q02",
+      "type": "mcq",
+      "prompt": "A firewall rule that says 'deny all traffic by default and allow only what is explicitly permitted' is an example of which principle?",
+      "choices": [
+        "Separation of duties",
+        "Open design",
+        "Fail-safe defaults",
+        "Complete mediation"
+      ],
+      "answer": 2,
+      "explanation": "Fail-safe defaults means starting from the most restrictive configuration and explicitly opening access. The 'deny-all' firewall rule is the classic example. Open design is about not relying on secrecy; separation of duties splits responsibilities; complete mediation requires checking permissions at each access."
+    },
+    {
+      "id": "ch44-q03",
+      "type": "mcq",
+      "prompt": "What is the primary security purpose of a DMZ in network architecture?",
+      "choices": [
+        "To encrypt all traffic between the internet and internal servers",
+        "To host external-facing services while isolating them from internal systems",
+        "To replace the internal firewall entirely",
+        "To store backup copies of the most sensitive data"
+      ],
+      "answer": 1,
+      "explanation": "A DMZ places public-facing services in a zone reachable from the internet but separated from the internal network, limiting the blast radius of a compromise. It does not provide encryption itself, does not replace internal firewalls, and is the last place you would store sensitive data."
+    },
+    {
+      "id": "ch44-q04",
+      "type": "mcq",
+      "prompt": "Zero trust differs from traditional perimeter security primarily because it:",
+      "choices": [
+        "Uses stronger encryption for all traffic",
+        "Treats all connections — including internal ones — as untrusted until verified",
+        "Eliminates the need for firewalls entirely",
+        "Requires all employees to work on-site"
+      ],
+      "answer": 1,
+      "explanation": "Zero trust assumes no network location is inherently trusted, requiring verification for every connection regardless of whether it originates inside or outside the traditional perimeter. It does not replace encryption (it uses it), does not eliminate firewalls, and has nothing to do with physical work locations."
+    },
+    {
+      "id": "ch44-q05",
+      "type": "mcq",
+      "prompt": "In a three-tier web application architecture, which tier should the database live in?",
+      "choices": [
+        "The presentation tier, alongside the web servers",
+        "The DMZ, to allow fast external access",
+        "The data tier, accessible only from the application tier",
+        "The perimeter, to allow direct backup to cloud storage"
+      ],
+      "answer": 2,
+      "explanation": "The data tier holds databases and sensitive storage and should only be reachable from the application tier — never directly from the internet or the DMZ. Placing it in the presentation tier or DMZ would expose it to internet-facing attacks."
+    },
+    {
+      "id": "ch44-q06",
+      "type": "short",
+      "prompt": "Explain the 'defender's dilemma' in your own words, and describe how defense in depth helps address it.",
+      "answer": "The defender's dilemma is the asymmetry between attacker and defender: an attacker only needs to find one successful path in, while a defender must block every possible path simultaneously, forever. Defense in depth helps by ensuring that no single failure produces a total compromise — an attacker who gets through one layer immediately faces the next, slowing them down and giving defenders time to detect and respond.",
+      "explanation": "A good answer names the asymmetry (one path vs. all paths), explains why it is a dilemma, and connects depth to buying time and limiting damage, not to eliminating the asymmetry entirely."
+    },
+    {
+      "id": "ch44-q07",
+      "type": "short",
+      "prompt": "You are designing a new internal HR system that handles employee salaries. Apply the principle of least privilege to describe what permissions different roles should have.",
+      "answer": "Least privilege applied to an HR salary system means: payroll processors can view and update salary data; managers can view salary data for their own direct reports but not update it; IT administrators can manage the infrastructure but should not be able to read salary records; employees can view their own salary history but nothing else. No role should have broader access than their specific function requires.",
+      "explanation": "A good answer identifies specific roles, limits each to what it actually needs, and avoids the temptation to give IT admins data access just because they have system-level access — database-level access controls must be separate from OS-level access."
+    },
+    {
+      "id": "ch44-q08",
+      "type": "mcq",
+      "prompt": "Which of the following is NOT a valid response to a security risk in risk management?",
+      "choices": [
+        "Mitigate the risk by adding controls",
+        "Transfer the risk by purchasing cyber insurance",
+        "Ignore the risk and hope it never occurs",
+        "Accept the risk after consciously deciding it is tolerable"
+      ],
+      "answer": 2,
+      "explanation": "The four recognized risk responses are mitigate, transfer, avoid, and accept. 'Ignore' is not acceptance — acceptance requires a conscious, documented decision that the risk is tolerable. Ignoring a risk means it is never evaluated, which is not a valid risk management strategy."
+    },
+    {
+      "id": "ch44-q09",
+      "type": "short",
+      "prompt": "Why does the principle of 'open design' say that security should not depend on keeping the design secret? Isn't secrecy always better?",
+      "answer": "Open design recognizes that secrets are fragile. Designs leak, disgruntled employees leave, reverse engineering reveals internals. A system whose security depends on secret design fails the moment the design is exposed — and exposure is always a matter of when, not if. A system whose security comes from sound mathematics (like modern encryption) or solid procedures remains secure even after the design is fully public, because the security does not live in the design but in the hardness of the underlying problem.",
+      "explanation": "A good answer distinguishes between design secrecy (weak, brittle) and mathematical or procedural security (robust, survives disclosure). It is fine to note that some obscurity adds minor friction — but the core security cannot rest on it."
+    },
+    {
+      "id": "ch44-q10",
+      "type": "mcq",
+      "prompt": "A jump server (bastion host) improves security primarily by:",
+      "choices": [
+        "Encrypting all administrative commands sent across the network",
+        "Providing a single, hardened, audited choke point for administrative access",
+        "Replacing the need for individual host firewalls",
+        "Automatically patching all systems in the zone it protects"
+      ],
+      "answer": 1,
+      "explanation": "The jump server's value is being the single required path for administrative access, making it easier to harden (one system to protect), audit (one log of all admin activity), and monitor. It does not automatically encrypt, patch, or replace host-level controls."
+    },
+    {
+      "id": "ch44-q11",
+      "type": "lab",
+      "prompt": "Threat model a simple scenario: your personal laptop. List three realistic threats, estimate their likelihood and impact, and for each one identify at least one control you could put in place today. Refer to the defense-in-depth layers from this chapter.",
+      "answer": "Example threats: (1) Theft — high likelihood for mobile use, high impact if unencrypted data is on disk; control: enable full-disk encryption (e.g., FileVault on macOS, BitLocker on Windows). (2) Phishing email leading to malware — moderate likelihood, moderate-to-high impact; control: use a password manager and MFA, keep browser and OS updated. (3) Weak password — moderate likelihood if reused; control: use a long unique password for each account stored in a password manager. Each of these maps to a different defense-in-depth layer: physical (theft/encryption), host (patching/AV), and human/authentication layers.",
+      "explanation": "This exercise builds the habit of structured threat thinking: name the threat, estimate risk, pick a proportionate control. It also reinforces that threats map to layers, and different layers require different kinds of controls."
+    },
+    {
+      "id": "ch44-q12",
+      "type": "mcq",
+      "prompt": "Which of the following best describes the principle of 'separation of privilege'?",
+      "choices": [
+        "Giving different employees different passwords",
+        "Requiring multiple independent conditions or credentials to be met before granting access",
+        "Splitting the network into multiple VLANs",
+        "Assigning each server a unique IP address"
+      ],
+      "answer": 1,
+      "explanation": "Separation of privilege means that no single credential or condition is sufficient by itself — multiple independent conditions must be satisfied simultaneously. Multi-factor authentication is the most common implementation. VLANs and IP assignment are network concepts unrelated to this principle."
+    },
+    {
+      "id": "ch44-q13",
+      "type": "short",
+      "prompt": "Describe how the defense-in-depth architecture you learned in this chapter would limit the damage from a post-breach lateral movement attack (as described in Chapter 42).",
+      "answer": "Lateral movement relies on an attacker being able to reach other systems from their initial foothold. Defense in depth limits this through: network segmentation (so the compromised machine cannot reach systems in other zones); least privilege (so the compromised account does not have credentials valid elsewhere); separate management credentials (so server admin accounts are different from user accounts); and monitoring/detection (so lateral movement attempts generate alerts). The attacker is not stopped from trying, but each segment they try to cross requires defeating another control, giving defenders time to detect and respond.",
+      "explanation": "A good answer names at least two or three specific controls, explains mechanistically why each limits lateral movement, and acknowledges that the goal is to slow and detect — not necessarily to achieve perfect prevention."
+    },
+    {
+      "id": "ch44-q14",
+      "type": "mcq",
+      "prompt": "An organization decides not to store customer credit card numbers themselves, instead outsourcing payment processing to a certified third party. Which risk management strategy does this represent?",
+      "choices": [
+        "Accept",
+        "Mitigate",
+        "Transfer",
+        "Avoid"
+      ],
+      "answer": 3,
+      "explanation": "By choosing not to handle credit card data at all, the organization avoids the risk entirely — the data never touches their systems, so the risk of losing it from their systems ceases to exist. Transfer would be keeping the data but buying insurance. Mitigate would be keeping it with added controls. Accept would be keeping it and deciding the risk is tolerable."
+    }
+  ]
+}

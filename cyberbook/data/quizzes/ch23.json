@@ -1,0 +1,157 @@
+{
+  "chapter": "ch23",
+  "questions": [
+    {
+      "id": "ch23-q01",
+      "type": "mcq",
+      "prompt": "In the Diffie-Hellman paint-mixing analogy, what represents the shared secret that both Alice and Bob arrive at?",
+      "choices": [
+        "The publicly agreed-upon starting color (yellow)",
+        "Alice's private color (red) or Bob's private color (blue) individually",
+        "The final mixed color containing all three components, which neither ever transmitted",
+        "The orange that Alice sent to Bob over the public channel"
+      ],
+      "answer": 2,
+      "explanation": "The shared secret is the final three-component color (yellow + red + blue) that both Alice and Bob independently compute by combining their private color with what the other person sent. Neither transmitted this final color — Eve only saw the two intermediate mixtures (orange and green), from which she cannot reconstruct the secret without solving the 'unmixing' problem."
+    },
+    {
+      "id": "ch23-q02",
+      "type": "mcq",
+      "prompt": "Why is perfect forward secrecy (PFS) valuable, even if a server's long-term private key is never compromised?",
+      "choices": [
+        "PFS makes encryption faster, so it is worth using even without a security benefit.",
+        "PFS prevents an adversary who records encrypted traffic today from decrypting it later if they ever obtain the session keys.",
+        "PFS eliminates the need for certificates by verifying identity through session keys.",
+        "PFS prevents man-in-the-middle attacks during the TLS handshake."
+      ],
+      "answer": 1,
+      "explanation": "PFS protects past sessions even if future keys are compromised. With ephemeral DH keys that are generated fresh and discarded after each session, a recording adversary who later obtains the server's long-term key still cannot decrypt past sessions — those session keys no longer exist anywhere. Options C and D are incorrect; PFS does not replace certificates or directly prevent MITM attacks."
+    },
+    {
+      "id": "ch23-q03",
+      "type": "mcq",
+      "prompt": "Bob wants to send Alice a message that only Alice can read, using asymmetric cryptography. Which key does Bob use to encrypt it?",
+      "choices": [
+        "Bob's private key",
+        "Bob's public key",
+        "Alice's public key",
+        "Alice's private key"
+      ],
+      "answer": 2,
+      "explanation": "To send a message only Alice can decrypt, Bob encrypts with Alice's public key. Only Alice's private key can decrypt it. This is the 'locked box' model: anyone can close Alice's padlock (encrypt with her public key), but only Alice has the key to open it (her private key). Bob's own keys are not relevant here."
+    },
+    {
+      "id": "ch23-q04",
+      "type": "mcq",
+      "prompt": "Alice receives a message purportedly from Bob with a digital signature. After verifying the signature with Bob's public key, she concludes the signature is valid. What can she conclude?",
+      "choices": [
+        "The message is encrypted and only she can read it.",
+        "The message came from Bob (or someone with his private key) and has not been modified since it was signed.",
+        "The message was sent over a secure TLS connection.",
+        "Bob's certificate was issued by a trusted Certificate Authority."
+      ],
+      "answer": 1,
+      "explanation": "A valid signature proves two things: authenticity (only the holder of Bob's private key could have produced a signature that verifies against Bob's public key) and integrity (if the message had been modified after signing, the hash would not match). It says nothing about encryption, TLS, or certificates directly."
+    },
+    {
+      "id": "ch23-q05",
+      "type": "mcq",
+      "prompt": "A user visits a website and sees a browser padlock icon (HTTPS). This means:",
+      "choices": [
+        "The website is legitimate and trustworthy.",
+        "The website has been verified as a legal business.",
+        "The connection is encrypted and authenticated to the specific domain name, but says nothing about whether the organization is honest.",
+        "The website cannot be a phishing site."
+      ],
+      "answer": 2,
+      "explanation": "HTTPS (with DV certificates) only proves that the connection is encrypted and that the server holds the private key for that domain. It says nothing about whether the organization behind the domain is honest, legitimate, or who they claim to be. Phishing sites routinely obtain valid DV certificates — the padlock does not protect against this."
+    },
+    {
+      "id": "ch23-q06",
+      "type": "short",
+      "prompt": "Explain in your own words what a digital certificate is, what problem it solves, and what a Certificate Authority does.",
+      "answer": "A public key by itself is just a mathematical number — it has no inherent connection to a real-world identity. Without some way to verify that 'this key belongs to Bank X,' an attacker could create their own key pair, label the public key as 'Bank X,' and impersonate the bank. A certificate solves this by binding the public key to an identity (like a domain name), signed by a trusted third party. The Certificate Authority (CA) verifies the applicant's control of the domain, then signs the certificate with the CA's own private key. Browsers trust the CA's root certificate, which means they can verify the CA's signature and therefore trust the website's certificate.",
+      "explanation": "Strong answers explain the key-identity binding problem, why a CA's signature is needed, and how the CA's trustworthiness is established through the browser's pre-loaded root certificate list."
+    },
+    {
+      "id": "ch23-q07",
+      "type": "mcq",
+      "prompt": "The DigiNotar incident (2011) demonstrated which critical weakness of the PKI system?",
+      "choices": [
+        "RSA keys can be factored with modern GPU hardware.",
+        "A single compromised root CA can issue fraudulent certificates for any domain, and browsers will trust them.",
+        "Certificate Transparency logs are too slow to catch fraud in real time.",
+        "Domain Validation certificates cannot be revoked once issued."
+      ],
+      "answer": 1,
+      "explanation": "DigiNotar was a Dutch CA that was compromised by attackers who used it to issue fraudulent certificates for Google, Mozilla, and other major domains. Since browsers trusted DigiNotar as a root CA, these fraudulent certificates were accepted — users received padlock icons even while their connections were being intercepted. The incident led to DigiNotar's removal from trust stores and bankruptcy."
+    },
+    {
+      "id": "ch23-q08",
+      "type": "short",
+      "prompt": "A company's mobile banking app uses certificate pinning. Explain what this means, what attack it prevents, and what operational problem it creates.",
+      "answer": "Certificate pinning means the app hardcodes the expected certificate or public key fingerprint for the bank's server. Rather than trusting any certificate signed by any trusted CA, the app will only connect if it sees that exact certificate. This prevents an attacker who has somehow obtained a fraudulent-but-CA-valid certificate from impersonating the bank's server to the app. The operational problem: when the bank needs to rotate its server certificate (which happens when certificates expire, typically every one to two years), all app users immediately get connection errors until the app is updated with the new pinned certificate. If the app update is delayed, users cannot use the app at all.",
+      "explanation": "Good answers identify what pinning prevents (fraudulent CA-signed certificates), why it is specifically valuable for high-security apps, and the real operational costs of certificate rotation breaking the pinned value."
+    },
+    {
+      "id": "ch23-q09",
+      "type": "mcq",
+      "prompt": "Why does modern TLS use both asymmetric (public key) and symmetric cryptography rather than just one or the other?",
+      "choices": [
+        "Symmetric encryption is illegal for use on the internet without a license.",
+        "Asymmetric encryption is used to exchange a shared secret, then the faster symmetric cipher handles the bulk data encryption, because asymmetric operations are too slow for large data volumes.",
+        "Asymmetric encryption can only encrypt up to 32 bytes at a time, so symmetric encryption handles longer messages.",
+        "Symmetric encryption does not provide authentication, so asymmetric is used for everything authentication-related."
+      ],
+      "answer": 1,
+      "explanation": "This is the hybrid approach: asymmetric cryptography (ECDHE) solves the key exchange problem — two strangers agree on a shared secret without prior contact. But asymmetric operations are computationally expensive. Symmetric encryption (AES) is much faster and is used for the actual bulk data. Options A, C, and D are incorrect; there is no legal restriction, asymmetric encryption size limits vary by implementation not a strict 32-byte rule, and symmetric encryption with a MAC does provide integrity."
+    },
+    {
+      "id": "ch23-q10",
+      "type": "lab",
+      "prompt": "On your own computer, open a web browser and visit any HTTPS site (for example, your bank's website or a news site). Click the padlock icon in the address bar, then look for an option like 'Connection is secure' or 'Certificate.' Find and view the certificate. Look for: the Subject (which domain it is for), the Issuer (which CA signed it), the Validity period, and the Signature Algorithm. Note whether it says something like ECDSA or RSA for the signature. This is all legal and safe — you are just reading a public certificate that every visitor to the site receives.",
+      "answer": "You should see the domain name in the Subject field, a CA name in the Issuer field (often an intermediate CA like DigiCert, Let's Encrypt, or Comodo), a validity start and end date (modern certificates are often valid for 90 days to one year), and a signature algorithm like SHA256withRSA or ecdsa-with-SHA256.",
+      "explanation": "This exercise makes certificates tangible. Students discover that the certificates they encounter daily have a readable structure containing exactly the fields described in the chapter. Noticing the validity period reinforces why short-lived certificates (like Let's Encrypt's 90-day certs) are a good practice."
+    },
+    {
+      "id": "ch23-q11",
+      "type": "short",
+      "prompt": "What is Certificate Transparency, and how does it help protect against CA misbehavior if a fraudulent certificate is still valid for the time it goes undetected?",
+      "answer": "Certificate Transparency requires every CA to post every certificate it issues to publicly auditable, append-only logs before browsers will accept the certificate. This does not prevent a fraudulent certificate from being issued, but it means the certificate cannot be used without leaving a permanent, auditable record. Domain owners (like Google) monitor CT logs for any certificates issued for their domains that they did not request. When they find one, they can report the CA, trigger revocation, and potentially get the CA removed from browser trust stores. The accountability and deterrence effect — knowing that every certificate you issue will be permanently visible — discourages fraudulent issuance.",
+      "explanation": "Strong answers distinguish CT from prevention (it is not real-time blocking) and explain the accountability mechanism: the log is the deterrence, and monitoring the log is how fraud is detected."
+    },
+    {
+      "id": "ch23-q12",
+      "type": "mcq",
+      "prompt": "You need to sign software releases so that users can verify the downloads came from you. Which key do you use to create the signature, and which key do users need to verify it?",
+      "choices": [
+        "You sign with your public key; users verify with your private key.",
+        "You sign with your private key; users verify with your public key.",
+        "You sign with a shared symmetric key; users need the same key to verify.",
+        "You sign with the CA's public key; users verify with the CA's private key."
+      ],
+      "answer": 1,
+      "explanation": "Digital signatures use the private key to sign — only you have it, so only you could have produced a valid signature. The public key is used to verify — anyone can have it, so anyone can verify your signatures. This asymmetry is what makes code signing publicly verifiable without revealing any secret. Options A and C are incorrect; the public key is not used for signing, and a MAC (symmetric) would not be publicly verifiable."
+    },
+    {
+      "id": "ch23-q13",
+      "type": "short",
+      "prompt": "Compare and contrast the web of trust (PGP model) and hierarchical PKI (CA model) in terms of centralization, scalability, and failure modes.",
+      "answer": "Hierarchical PKI: centralized — a small number of root CAs are pre-trusted by browsers. Scalable — billions of certificates can be issued under the same hierarchy without requiring any direct relationship between parties. Failure mode: a single compromised or misbehaving CA can issue fraudulent certificates trusted globally. The web of trust (PGP): decentralized — individuals sign each other's keys directly, trust flows through social connections. No single point of failure or control. Poor scalability — two strangers have no trust path unless they share a chain of key-signers. Requires active user participation in maintaining trust graphs, which has proved impractical for most people.",
+      "explanation": "Strong answers identify the tradeoff: centralization enables scale but creates concentrated risk; decentralization avoids that risk but sacrifices scalability and usability."
+    },
+    {
+      "id": "ch23-q14",
+      "type": "mcq",
+      "prompt": "What is the difference between certificate revocation via CRL and via OCSP?",
+      "choices": [
+        "CRL is a list of all valid certificates; OCSP is a list of revoked certificates.",
+        "CRL is a published list of revoked certificate serial numbers; OCSP is a real-time per-certificate query to the CA's server.",
+        "CRL is used only for root certificates; OCSP is used for end-entity certificates.",
+        "CRL and OCSP are two names for the same mechanism, differing only in the software that implements them."
+      ],
+      "answer": 1,
+      "explanation": "A CRL (Certificate Revocation List) is a file the CA periodically publishes containing the serial numbers of all revoked certificates — browsers can download it and check locally. OCSP (Online Certificate Status Protocol) allows a browser to query the CA's server with a specific certificate's serial number and receive a signed 'valid' or 'revoked' response in real time. CRL can be large and becomes stale between updates; OCSP adds per-connection latency and privacy concerns. OCSP stapling addresses both by having the server pre-fetch the OCSP response."
+    }
+  ]
+}

@@ -1,0 +1,131 @@
+{
+  "chapter": "ch01",
+  "questions": [
+    {
+      "id": "ch01-q01",
+      "type": "mcq",
+      "prompt": "What is the primary reason this book begins with bits, bytes, and the CPU before covering security topics?",
+      "choices": [
+        "To meet certification exam requirements for CompTIA Security+",
+        "Because security vulnerabilities arise from how hardware and software work at a low level, and you cannot reason about them without that foundation",
+        "To make the book longer and more comprehensive",
+        "Because most readers already know the networking material in Part II"
+      ],
+      "answer": 1,
+      "explanation": "Security concepts like buffer overflows and memory corruption are direct consequences of how hardware and software are built. Without understanding the machine at a low level, these topics feel like mysterious magic rather than predictable, understandable behavior. Option A is not a reason the book gives. Option C is explicitly what the book says it does not do. Option D is the opposite of the book's stated assumption."
+    },
+    {
+      "id": "ch01-q02",
+      "type": "mcq",
+      "prompt": "You discover a serious security vulnerability in a popular website while browsing normally. According to the ethical principles in this chapter, what should you do?",
+      "choices": [
+        "Exploit the vulnerability to prove it is real, then report it",
+        "Post about it on social media immediately so users can protect themselves",
+        "Report it privately to the organization that owns the website, giving them time to fix it before any public disclosure",
+        "Ignore it — reporting it could get you in legal trouble"
+      ],
+      "answer": 2,
+      "explanation": "This is the practice of responsible disclosure: private notification to the affected organization, with time to fix before public announcement. Option A involves unauthorized access, which is illegal regardless of intent. Option B could cause harm before the organization can patch the issue. Option D ignores a professional and ethical obligation to report."
+    },
+    {
+      "id": "ch01-q03",
+      "type": "mcq",
+      "prompt": "A friend asks to borrow your new security skills to 'check if their ex's social media account is secure.' What is the correct response according to this chapter's ethics?",
+      "choices": [
+        "Help, since you are only checking security and not stealing anything",
+        "Refuse — accessing someone else's account without their explicit consent is unauthorized access, which is unethical and illegal",
+        "Help, but only look at publicly visible information",
+        "Help, since the friend gave you permission"
+      ],
+      "answer": 1,
+      "explanation": "The account belongs to the ex, not to your friend. The consent principle requires explicit permission from the system or account owner — not from someone else who wants access to it. Your friend cannot grant you permission to access another person's account. This applies regardless of what you plan to do once inside."
+    },
+    {
+      "id": "ch01-q04",
+      "type": "mcq",
+      "prompt": "According to the spaced-repetition research described in this chapter, which study schedule is most effective for long-term retention?",
+      "choices": [
+        "Reading a chapter five times in one evening",
+        "Reviewing material in one two-hour session the night before you need it",
+        "Reviewing at increasing intervals: the next day, then three days later, then a week, then a month",
+        "Reviewing material only when you feel you are starting to forget it"
+      ],
+      "answer": 2,
+      "explanation": "Spaced repetition — reviewing at increasing intervals — consistently outperforms both massed practice (cramming) and unscheduled review in learning science research. Option A is passive re-reading, which produces familiarity without strong retention. Option B is cramming, which fades quickly. Option D underestimates how quickly memories fade and misses the optimal review window."
+    },
+    {
+      "id": "ch01-q05",
+      "type": "mcq",
+      "prompt": "What does 'penetration testing' mean, and what separates it legally and ethically from a real attack?",
+      "choices": [
+        "It is the same as a real attack, but performed by someone with good intentions",
+        "It is an authorized test of a system's security, performed with the explicit written permission of the system's owner",
+        "It is a type of software testing performed by developers, not security professionals",
+        "It is only legal if performed by a certified professional with a government license"
+      ],
+      "answer": 1,
+      "explanation": "The single defining feature of a penetration test is explicit authorization from the owner. Good intentions do not make unauthorized access legal or ethical — only permission does. Option A is wrong because intent does not substitute for authorization. Option C confuses penetration testing with software quality assurance. Option D is incorrect — no government license is required, though certifications exist."
+    },
+    {
+      "id": "ch01-q06",
+      "type": "short",
+      "prompt": "In your own words, explain why the book describes security knowledge as 'dual-use,' and why this makes the ethics of learning security particularly important.",
+      "answer": "Security knowledge is dual-use because the same understanding that allows a defender to recognize, analyze, and stop an attack is the same understanding that allows an attacker to plan and execute one. The knowledge itself is neutral — what matters is who holds it, what their intent is, and whether they have authorization. This makes ethics especially important because the technical content alone does not determine whether a learner becomes a defender or a threat.",
+      "explanation": "A strong answer acknowledges that the knowledge is genuinely symmetric — it is not watered-down attacker knowledge that defenders learn, it is the same knowledge — and that the ethical framework (consent, proportionality, transparency, humility) is what separates legitimate security work from criminal or harmful behavior."
+    },
+    {
+      "id": "ch01-q07",
+      "type": "short",
+      "prompt": "Explain the difference between recognizing an answer on a flashcard and actively recalling it. Why does the distinction matter for learning?",
+      "answer": "Recognizing an answer means reading the back of a card and feeling that it is familiar — this is a passive process that requires almost no mental effort. Actively recalling means covering the answer and forcing your brain to reconstruct it from nothing. The act of retrieval is what strengthens the memory trace. Recognition feels like knowing something, but it does not produce the same neural encoding that active retrieval does. This distinction matters enormously in practice: many students feel confident because reading material feels familiar, when in fact they cannot reproduce it from memory.",
+      "explanation": "The best answers will distinguish between the phenomenological feeling of familiarity (which passive reading produces) and the genuine ability to retrieve and reconstruct information (which active recall builds). A good answer also notes that this is not a personal failing — it is how human memory works, and the solution is intentional retrieval practice."
+    },
+    {
+      "id": "ch01-q08",
+      "type": "short",
+      "prompt": "This book says it will 'simplify things' and will tell you when it does so. Why is transparency about simplification important, and what is the risk of simplifying without saying so?",
+      "answer": "Transparency about simplification is important because it gives the reader an accurate map of their own knowledge — they know they have an incomplete picture, not a complete one. The risk of simplifying without saying so is that the reader may develop a wrong mental model rather than an incomplete one. A wrong model actively misleads: the reader applies an incorrect understanding to new situations and gets wrong answers. An incomplete model is a foundation that can be filled in later. Telling the reader 'this is a simplification' preserves the accuracy of the model at the cost of some completeness.",
+      "explanation": "The key distinction is between wrong and incomplete. Wrong models lead to incorrect reasoning. Incomplete models are correct as far as they go and can be extended. The best answers will make this distinction explicit."
+    },
+    {
+      "id": "ch01-q09",
+      "type": "mcq",
+      "prompt": "Which of the following is an example of a practice environment the book recommends for hands-on security labs?",
+      "choices": [
+        "A popular e-commerce website you use regularly",
+        "Your university's computer lab network",
+        "OWASP Juice Shop running on your own computer",
+        "A neighbor's Wi-Fi network with a weak password"
+      ],
+      "answer": 2,
+      "explanation": "OWASP Juice Shop is a deliberately vulnerable application you install on your own machine for practice. It is designed to be attacked. Options A and B involve systems you do not own and do not have permission to test. Option D is unauthorized access to a neighbor's network, which is illegal regardless of how weak their password is."
+    },
+    {
+      "id": "ch01-q10",
+      "type": "mcq",
+      "prompt": "This book is written to work as both a printed/screen text and a narrated audiobook. What specific technique does the author use to make technical notation accessible to audio listeners?",
+      "choices": [
+        "Technical notation is removed from the audiobook version",
+        "Every visual element like addresses, diagrams, and code snippets is described in plain words before or alongside the notation",
+        "Audio listeners are given a separate glossary to reference",
+        "The narrator spells out each character of technical strings letter by letter"
+      ],
+      "answer": 1,
+      "explanation": "The book's authoring approach requires describing every technical element — an IP address, a code snippet, a diagram — in plain spoken words so that a listener who never sees the page still fully understands the concept. Option A would lose information. Option C would require the listener to pause and consult another document. Option D would be tedious and would not convey meaning."
+    },
+    {
+      "id": "ch01-q11",
+      "type": "lab",
+      "prompt": "Set up a free Anki account (ankiweb.net) or download the free Anki desktop application. Create a small test deck with three flashcards covering concepts from this chapter — for example: what spaced repetition is, what responsible disclosure means, and what DVWA stands for and is used for. Practice reviewing the deck, then reflect: what does it feel like different to try to recall an answer versus to read an answer you already know?",
+      "answer": "You should observe that recalling an answer feels effortful — there may be a moment of searching, uncertainty, and then (hopefully) recognition when you get it right. Reading a known answer feels passive and easy by comparison. The effortful feeling during recall is precisely the signal that your brain is doing the encoding work that produces long-term memory.",
+      "explanation": "This lab builds the habit of using spaced repetition from the very first chapter. The reflective component — noticing the phenomenological difference between recall and recognition — helps the reader internalize why retrieval practice works, making them more likely to use it consistently. Anki is free and available on all major platforms."
+    },
+    {
+      "id": "ch01-q12",
+      "type": "short",
+      "prompt": "A security consultant is hired to test a company's web application for vulnerabilities. While testing, they discover the company's HR database is accessible from the web server they were given access to. Should they access the HR database? Explain your reasoning using the principles from this chapter.",
+      "answer": "No — the consultant should not access the HR database. The principle of proportionality means staying within the authorized scope of the engagement. The consultant was hired to test the web application, not the HR database. Discovering that access appears possible does not mean that access was authorized. The correct action is to document the finding — 'we observed that the HR database appears reachable from the web server scope' — and report it immediately to the client, who can then decide whether to expand the scope with a new authorization.",
+      "explanation": "This scenario tests the distinction between technical capability (you can access it) and ethical/legal authorization (you may not). The best answers will invoke the proportionality principle specifically and note that the right action is to report the discovery rather than act on the capability. Many real security incidents have involved practitioners who exceeded their authorized scope, even with good intentions."
+    }
+  ]
+}

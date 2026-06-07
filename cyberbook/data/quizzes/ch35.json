@@ -1,0 +1,137 @@
+{
+  "chapter": "ch35",
+  "questions": [
+    {
+      "id": "ch35-q01",
+      "type": "mcq",
+      "prompt": "A penetration tester reads a target company's press releases and LinkedIn profiles to learn about their key personnel and technology stack, without sending any packets to the company's servers. What type of reconnaissance is this?",
+      "choices": [
+        "Active reconnaissance",
+        "Exploitation",
+        "Passive reconnaissance",
+        "Enumeration"
+      ],
+      "answer": 2,
+      "explanation": "Passive reconnaissance uses publicly available information sources without any direct contact with the target's systems. Reading press releases and LinkedIn profiles leaves no trace on the target. Active reconnaissance, by contrast, involves sending packets or queries to the target's systems."
+    },
+    {
+      "id": "ch35-q02",
+      "type": "mcq",
+      "prompt": "An attacker queries a company's DNS server and receives a complete list of every hostname, IP address, and service record configured in their domain. What misconfiguration made this possible?",
+      "choices": [
+        "An open mail relay",
+        "An unrestricted DNS zone transfer",
+        "A misconfigured SPF record",
+        "A wildcard A record"
+      ],
+      "answer": 1,
+      "explanation": "DNS zone transfers are designed to synchronize records between primary and secondary servers and should be restricted to authorized secondary server IP addresses. When misconfigured to allow transfers from any IP address, anyone can request a complete dump of all DNS records, which is a significant reconnaissance windfall."
+    },
+    {
+      "id": "ch35-q03",
+      "type": "mcq",
+      "prompt": "An attacker finds a CNAME record pointing 'beta.company.com' to a GitHub Pages site that the company no longer uses. What vulnerability might this enable?",
+      "choices": [
+        "SQL injection",
+        "DNS cache poisoning",
+        "Subdomain takeover",
+        "A buffer overflow"
+      ],
+      "answer": 2,
+      "explanation": "Subdomain takeover occurs when a DNS CNAME record points to a cloud service the organization abandoned. An attacker can register the same GitHub Pages site name and gain control of beta.company.com, allowing them to serve malicious content from the company's own domain — useful for phishing or credential harvesting."
+    },
+    {
+      "id": "ch35-q04",
+      "type": "mcq",
+      "prompt": "Which of the following would most directly help a defender identify whether their internet-facing systems are running outdated, vulnerable software?",
+      "choices": [
+        "Checking the company's LinkedIn page",
+        "Searching the organization's domain on Shodan",
+        "Reading the company's annual report",
+        "Querying WHOIS for the domain registration date"
+      ],
+      "answer": 1,
+      "explanation": "Shodan scans public IP addresses and records software versions, open ports, and SSL certificate data. Defenders who search their own IP ranges on Shodan see exactly what an attacker sees, including specific software versions that may have known vulnerabilities."
+    },
+    {
+      "id": "ch35-q05",
+      "type": "short",
+      "prompt": "Explain in your own words why job postings are a reconnaissance resource for attackers, and describe one thing organizations can do to reduce this risk.",
+      "answer": "Job postings reveal the specific technologies a company uses — naming firewall products, EDR solutions, cloud platforms, and databases — which helps attackers tailor their approach to evade the exact tools in place. To reduce this risk, organizations can write job postings that describe functions and responsibilities without naming specific vendor products.",
+      "explanation": "A good answer identifies (1) why the information is valuable (tool-specific evasion), and (2) a practical mitigation (functional rather than product-specific job descriptions)."
+    },
+    {
+      "id": "ch35-q06",
+      "type": "mcq",
+      "prompt": "A developer accidentally commits a database password to a public GitHub repository, realizes the mistake, and deletes the file. Is the credential now safe?",
+      "choices": [
+        "Yes, deleting the file removes it from the repository completely",
+        "No, the credential remains in the repository's commit history unless it is explicitly removed through history rewriting",
+        "Yes, GitHub automatically purges deleted credentials within 24 hours",
+        "No, but only GitHub staff can see deleted content"
+      ],
+      "answer": 1,
+      "explanation": "Git tracks every version of every file in its commit history. Deleting a file only removes it from the current state of the repository — the commit where it existed is still accessible in the history. Truly removing a credential requires rewriting the git history (e.g., with git filter-repo), revoking the exposed credential immediately, and issuing a new one."
+    },
+    {
+      "id": "ch35-q07",
+      "type": "short",
+      "prompt": "A company publishes a PDF of their annual security update on their website. What type of sensitive information might be embedded in that PDF, and how should the organization address it before publishing?",
+      "answer": "PDFs can embed metadata including the author's full name and Windows username, the organization's software license name, the software version used, file creation and modification dates, and internal file path (which may reveal server names). The organization should strip metadata from documents using tools like ExifTool or their PDF export settings before publishing — some content management systems can be configured to do this automatically.",
+      "explanation": "A good answer names at least two types of sensitive metadata and describes a concrete mitigation step."
+    },
+    {
+      "id": "ch35-q08",
+      "type": "mcq",
+      "prompt": "What is the primary purpose of certificate transparency logs from a reconnaissance perspective?",
+      "choices": [
+        "They record which certificates have been revoked",
+        "They allow an attacker to decrypt HTTPS traffic",
+        "They reveal all subdomains for which an organization has obtained SSL/TLS certificates, including ones not publicly advertised",
+        "They show which users have visited a particular website"
+      ],
+      "answer": 2,
+      "explanation": "Certificate transparency logs require all trusted certificate authorities to record issued certificates in public, searchable logs. Searching a domain in crt.sh reveals every subdomain for which a certificate was ever issued — including dev, staging, UAT, and internal-facing systems that the organization may not otherwise publicly advertise."
+    },
+    {
+      "id": "ch35-q09",
+      "type": "lab",
+      "prompt": "Hands-on: Using a domain name that you own, perform self-reconnaissance. (1) Look up your domain in a WHOIS service such as whois.domaintools.com. (2) Search for your domain at crt.sh to see what SSL certificates have been issued. (3) If you have images on your website, download one and check its EXIF metadata using an online tool or ExifTool installed on your own machine. Document what you find and note anything you'd want to change.",
+      "answer": "You should find WHOIS data including registration details and name servers, possibly subdomains you hadn't thought about in the certificate transparency results, and potentially metadata in images such as software version, author name, or creation timestamp. Common findings include author names from document metadata and registration contact email addresses that may not be actively monitored.",
+      "explanation": "This lab applies the chapter's passive reconnaissance techniques safely and legally to the reader's own assets, building the habit of self-assessment that characterizes mature security programs."
+    },
+    {
+      "id": "ch35-q10",
+      "type": "mcq",
+      "prompt": "An attacker finds that a target organization's SPF DNS record includes 'include:sendgrid.net include:mailchimp.com'. What has the attacker learned?",
+      "choices": [
+        "The organization's email is vulnerable to DNS cache poisoning",
+        "The organization uses Sendgrid and Mailchimp as email service providers",
+        "The organization's email servers are running outdated software",
+        "The organization does not use DMARC"
+      ],
+      "answer": 1,
+      "explanation": "SPF records list the services authorized to send email on behalf of a domain. 'include:sendgrid.net' and 'include:mailchimp.com' reveal that these platforms are used for outbound email — filling in the organization's technology stack without any direct contact with their systems."
+    },
+    {
+      "id": "ch35-q11",
+      "type": "short",
+      "prompt": "You are the security lead at a small company. Describe three specific steps you would take today to reduce your organization's passive reconnaissance exposure.",
+      "answer": "Strong answers might include: (1) Enable WHOIS privacy protection through your domain registrar to redact personal contact information. (2) Review all DNS records and remove any CNAME records pointing to services no longer in use. (3) Search your domain on Shodan to find any internet-facing services running outdated software or that shouldn't be public. (4) Scan public GitHub repositories for accidentally committed credentials. (5) Use crt.sh to inventory all your subdomains and ensure each has an owner. (6) Strip metadata from documents before publishing them.",
+      "explanation": "A good answer gives concrete, actionable steps rather than vague principles. Three specific steps with reasoning score full marks."
+    },
+    {
+      "id": "ch35-q12",
+      "type": "mcq",
+      "prompt": "What does 'Have I Been Pwned' help defenders understand about their organization?",
+      "choices": [
+        "Whether their web servers have been port-scanned recently",
+        "Whether employee email addresses and passwords have appeared in known public data breaches",
+        "Whether their SSL certificates are about to expire",
+        "Whether their DNS records have been modified without authorization"
+      ],
+      "answer": 1,
+      "explanation": "Have I Been Pwned aggregates data from known public data breaches and lets organizations check whether their email addresses appear in breach dumps. This is critical for identifying credential-stuffing risk — employees whose work email and passwords were exposed in a third-party breach may have reused those credentials on company systems."
+    }
+  ]
+}

@@ -1,0 +1,144 @@
+{
+  "chapter": "ch08",
+  "questions": [
+    {
+      "id": "ch08-q01",
+      "type": "mcq",
+      "prompt": "Which stage of compilation is responsible for checking that a variable name has been declared before it is used?",
+      "choices": [
+        "Lexical analysis",
+        "Parsing",
+        "Semantic analysis",
+        "Code generation"
+      ],
+      "answer": 2,
+      "explanation": "Semantic analysis checks that the code is meaningfully correct, including scope resolution (verifying that variable names are declared and visible) and type checking. Lexical analysis only breaks code into tokens. Parsing checks grammatical structure. Code generation produces machine instructions."
+    },
+    {
+      "id": "ch08-q02",
+      "type": "mcq",
+      "prompt": "What is the key security risk introduced by dynamic linking compared to static linking?",
+      "choices": [
+        "Dynamic executables are larger and harder to distribute",
+        "An attacker who replaces a shared library affects every program that loads it",
+        "Dynamic libraries cannot be updated without recompiling all programs",
+        "Dynamic linking prevents the use of garbage collection"
+      ],
+      "answer": 1,
+      "explanation": "Because dynamically linked programs load shared libraries from disk at runtime, an attacker who replaces or corrupts a shared library — a technique called DLL hijacking on Windows — can affect every program that depends on it. Static linking embeds the library code into the executable, avoiding this risk but losing the benefits of centralized updates."
+    },
+    {
+      "id": "ch08-q03",
+      "type": "mcq",
+      "prompt": "A function calls itself recursively without a termination condition. What happens to the stack?",
+      "choices": [
+        "The heap fills up and causes a memory leak",
+        "The text segment is overwritten",
+        "The stack grows until it exceeds its size limit, causing a stack overflow",
+        "ASLR is disabled as a safety measure"
+      ],
+      "answer": 2,
+      "explanation": "Each recursive call adds a new stack frame. Without a termination condition, this continues indefinitely until the stack exceeds its size limit, at which point the operating system typically kills the process with a stack overflow error. The heap, text segment, and ASLR are unrelated to this scenario."
+    },
+    {
+      "id": "ch08-q04",
+      "type": "mcq",
+      "prompt": "Which memory region is marked read-only by the operating system to prevent overwriting executed instructions?",
+      "choices": [
+        "The stack",
+        "The heap",
+        "The BSS segment",
+        "The text segment"
+      ],
+      "answer": 3,
+      "explanation": "The text segment (also called the code segment) contains the program's machine code and is marked read-only by the OS. This prevents an attacker who can write to memory from directly overwriting the instructions the CPU is executing. The stack, heap, and data segments are writable."
+    },
+    {
+      "id": "ch08-q05",
+      "type": "mcq",
+      "prompt": "What distinguishes a thread from a process?",
+      "choices": [
+        "Threads run on separate CPUs; processes share a single CPU",
+        "Threads within a process share the same memory space; separate processes have isolated memory",
+        "Threads are faster to execute because they skip compilation",
+        "Processes use the heap; threads use only registers"
+      ],
+      "answer": 1,
+      "explanation": "Threads within a process share the same memory space — same heap, same global variables, same code — but each has its own stack. Processes are isolated by the OS: one process cannot directly read or write another's memory. The other choices mischaracterize how threads and processes work."
+    },
+    {
+      "id": "ch08-q06",
+      "type": "short",
+      "prompt": "Explain in your own words why the return address stored in a stack frame is a security-critical value.",
+      "answer": "The return address tells the CPU where to jump when the current function finishes executing. If an attacker can overwrite this value — for example, by writing more data into a local buffer than it was allocated to hold — the CPU will jump to whatever address the attacker placed there instead of the correct return location. If that address points to attacker-controlled code, the attacker gains arbitrary code execution.",
+      "explanation": "A strong answer identifies the return address's role (directing execution after a function returns), explains how it can be overwritten (buffer overflow into adjacent stack memory), and explains the consequence (CPU jumps to attacker-controlled code). Mentioning defenses like stack canaries or ASLR is a bonus."
+    },
+    {
+      "id": "ch08-q07",
+      "type": "short",
+      "prompt": "Describe the difference between the heap and the stack in a running process.",
+      "answer": "The stack is used for function call bookkeeping: each function call pushes a frame containing local variables, saved registers, and the return address, and each return pops that frame. The stack is managed automatically and grows and shrinks as functions are called and return. The heap is used for dynamically allocated memory whose size or lifetime is determined at runtime. In C, the programmer calls malloc to allocate heap memory and free to release it; in garbage-collected languages, the runtime does this automatically. Both are writable regions of memory but serve different purposes and have different management mechanisms.",
+      "explanation": "A good answer contrasts the automatic lifetime management of the stack (tied to function calls) with the manual or GC-managed lifetime of heap objects. Mentioning that stack growth is bounded but heap is bounded only by available memory is a bonus."
+    },
+    {
+      "id": "ch08-q08",
+      "type": "mcq",
+      "prompt": "A Java program is compiled and produces .class files. What do those files contain?",
+      "choices": [
+        "Native x86 machine code ready to execute on any x86 CPU",
+        "Source code with added type information",
+        "JVM bytecode, which the Java Virtual Machine interprets or JIT-compiles at runtime",
+        "Assembly language for the target platform"
+      ],
+      "answer": 2,
+      "explanation": "Java source code is compiled to JVM bytecode stored in .class files. This bytecode is an instruction set for the Java Virtual Machine, not for any real CPU. The JVM then interprets or JIT-compiles the bytecode to native machine code at runtime. This is what allows 'write once, run anywhere.'"
+    },
+    {
+      "id": "ch08-q09",
+      "type": "short",
+      "prompt": "What is ASLR and what specific problem does it address?",
+      "answer": "ASLR, Address Space Layout Randomization, randomizes where the stack, heap, libraries, and sometimes the code are placed in a process's virtual address space each time the program runs. It addresses the problem of an attacker who knows the exact memory address they need to jump to when exploiting a bug. By making addresses unpredictable, ASLR forces an attacker to either find an information leak that reveals addresses or use techniques that don't require knowing the exact address.",
+      "explanation": "A complete answer names ASLR, explains what gets randomized, and explains the specific threat it counters: an attacker needing to know a fixed address to complete an exploit. Mentioning that ASLR is not a complete solution (information leaks can defeat it) shows deeper understanding."
+    },
+    {
+      "id": "ch08-q10",
+      "type": "mcq",
+      "prompt": "Which of the following best describes a TOCTOU (time-of-check to time-of-use) race condition?",
+      "choices": [
+        "A compiler checks types at compile time but the runtime uses different type rules",
+        "A security check is performed on a resource, and then the resource is swapped by an attacker before it is accessed",
+        "A thread runs out of stack space because it waits too long for a response",
+        "A dynamic library is loaded before the security policy is applied"
+      ],
+      "answer": 1,
+      "explanation": "TOCTOU is a race condition where code checks a resource (like a file's permissions) and then accesses it, but an attacker manages to replace the resource between those two operations. The check passes on the legitimate resource, but the access operates on the substituted one. The other choices describe different problems unrelated to TOCTOU."
+    },
+    {
+      "id": "ch08-q11",
+      "type": "lab",
+      "prompt": "On your own computer, open a terminal and run: python3 -c \"import sys; print(sys.version)\" — then look up which Python runtime version you have. Next, create a tiny Python file called hello.py containing just: print('hello') — and run it with: python3 hello.py. Then find the compiled .pyc bytecode file Python generated in a __pycache__ folder in the same directory. Describe what you found.",
+      "answer": "You should see your Python version printed. After running hello.py, look for a __pycache__ directory containing a file like hello.cpython-3XX.pyc where 3XX is your Python version number. This .pyc file contains the compiled bytecode Python generates from your source file. It is not human-readable because it is binary bytecode, not text source code.",
+      "explanation": "This lab makes the source-code-to-bytecode compilation step tangible. The .pyc file is proof that Python does perform a compilation step, even though most people think of Python as purely interpreted. This is legal and safe to run on your own machine."
+    },
+    {
+      "id": "ch08-q12",
+      "type": "mcq",
+      "prompt": "Why has PowerShell become a favorite tool for attackers operating on Windows systems?",
+      "choices": [
+        "PowerShell is only available on old Windows versions that lack security patches",
+        "PowerShell scripts bypass all antivirus detection by design",
+        "PowerShell is built into every modern Windows system, has deep API access, and its legitimate use by admins makes malicious use hard to distinguish",
+        "PowerShell runs in a sandboxed VM that prevents security tools from monitoring it"
+      ],
+      "answer": 2,
+      "explanation": "PowerShell is attractive to attackers because it is present on every modern Windows machine (no need to install anything), has access to extensive Windows APIs including networking and file operations, can download and execute code from the internet, and is used heavily by legitimate system administrators — making malicious PowerShell activity blend in with normal traffic. It does not bypass antivirus by design, and it is not sandboxed."
+    },
+    {
+      "id": "ch08-q13",
+      "type": "short",
+      "prompt": "Explain in your own words what a 'supply chain attack' means in the context of software compilation and libraries.",
+      "answer": "A supply chain attack targets a step in the chain between software creation and its arrival on users' systems. In the compilation and library context, this might mean compromising a compiler so it silently inserts malicious code into everything it compiles, or injecting a vulnerability into a widely-used open-source library so that every application that depends on that library is affected. Because developers trust their tools and dependencies, supply chain attacks can be very difficult to detect.",
+      "explanation": "A good answer identifies that trust is delegated through the compilation and dependency chain, and explains at least one specific vector (malicious compiler, compromised library). A student who can connect this to real examples — like the 2020 SolarWinds incident, which exploited build system trust — shows excellent understanding."
+    }
+  ]
+}

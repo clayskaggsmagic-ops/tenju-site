@@ -1,0 +1,137 @@
+{
+  "chapter": "ch09",
+  "questions": [
+    {
+      "id": "ch09-q01",
+      "type": "mcq",
+      "prompt": "Which of the following best describes a protocol in networking?",
+      "choices": [
+        "A physical cable that connects two computers",
+        "A shared set of rules both sides of a communication agree to follow",
+        "A specialized computer that forwards packets between networks",
+        "The maximum data-carrying capacity of a link"
+      ],
+      "answer": 1,
+      "explanation": "A protocol is a formal set of rules — message format, order of events, error handling — that both communicating parties must follow. Without shared protocols, devices cannot interpret each other's messages. The other options describe a link (A), a router (C), and bandwidth (D)."
+    },
+    {
+      "id": "ch09-q02",
+      "type": "mcq",
+      "prompt": "What is the main reason the Internet uses packet switching rather than circuit switching?",
+      "choices": [
+        "Packet switching guarantees a fixed amount of bandwidth to every user",
+        "Packet switching is older and more widely supported hardware",
+        "Packet switching shares network capacity among all users, making it far more efficient and scalable",
+        "Packet switching prevents any single packet from being intercepted"
+      ],
+      "answer": 2,
+      "explanation": "Packet switching allows all traffic to share the available links simultaneously. No resources are reserved in advance, so the network can serve many more simultaneous users than circuit switching, which wastes capacity on idle reserved circuits. Packet switching does not guarantee bandwidth (A), is not older (B), and does not inherently prevent interception (D)."
+    },
+    {
+      "id": "ch09-q03",
+      "type": "mcq",
+      "prompt": "A company has offices in New York and Tokyo connected by a leased fiber-optic line from a telecommunications provider. What type of network is this connection?",
+      "choices": [
+        "LAN",
+        "Intranet",
+        "WAN",
+        "Peer-to-peer network"
+      ],
+      "answer": 2,
+      "explanation": "A WAN (Wide Area Network) is defined by spanning large geographic distances and typically using leased infrastructure. A connection between cities on different continents is a WAN link. A LAN (A) covers a small area like a building. An intranet (B) describes the private nature of a network's content, not its physical span. A peer-to-peer network (D) describes an architecture, not a geographic scope."
+    },
+    {
+      "id": "ch09-q04",
+      "type": "mcq",
+      "prompt": "What does the header of a packet contain?",
+      "choices": [
+        "Only the actual data being transferred",
+        "Metadata including source and destination addresses, sequence numbers, and error-checking codes",
+        "The encryption keys needed to read the payload",
+        "A record of every router the packet has passed through"
+      ],
+      "answer": 1,
+      "explanation": "A packet header contains metadata — routing and control information — including source and destination addresses, sequence numbers so packets can be reordered, and checksums for error detection. The payload (A) is separate. Encryption keys (C) are not stored in standard IP headers. While some protocols record intermediate hops, the basic packet header does not contain a complete routing history (D)."
+    },
+    {
+      "id": "ch09-q05",
+      "type": "mcq",
+      "prompt": "You are playing an online video game and notice that your connection feels sluggish and unresponsive even though your speed test shows 500 Mbps download. What is most likely the problem?",
+      "choices": [
+        "Your bandwidth is too low",
+        "Your latency is too high",
+        "Your router has a bad routing table",
+        "Your packets are being spoofed"
+      ],
+      "answer": 1,
+      "explanation": "Interactive games are extremely sensitive to latency — the delay between sending an input and receiving a response. A 500 Mbps connection proves bandwidth is not the issue (A). High latency causes the 'sluggish and unresponsive' feeling even with ample bandwidth. A corrupt routing table (C) would likely cause total connection failure, not sluggishness. Spoofing (D) would have different symptoms."
+    },
+    {
+      "id": "ch09-q06",
+      "type": "mcq",
+      "prompt": "Which network topology provides the most redundancy against link failures?",
+      "choices": [
+        "Bus",
+        "Ring",
+        "Star",
+        "Mesh"
+      ],
+      "answer": 3,
+      "explanation": "A mesh topology connects each node to multiple others, creating many redundant paths. If any single link fails, traffic can route around it via an alternate path. A bus (A) fails entirely if the shared cable breaks. A ring (B) breaks if any single connection is severed unless it has redundant paths. A star (C) fails entirely if the central switch fails."
+    },
+    {
+      "id": "ch09-q07",
+      "type": "short",
+      "prompt": "Explain in your own words why the Internet has security vulnerabilities baked in at a fundamental level, rather than being secure by design.",
+      "answer": "The Internet was originally built for resilience and openness among a small, trusted community of researchers and military users. Security was not a design priority. IP packets, for example, carry no built-in authentication of their source address, which makes spoofing possible. Security had to be added later, on top of a foundation that was never designed with adversaries in mind.",
+      "explanation": "A good answer covers: (1) the original trusted community context, (2) at least one specific example of missing security (such as unauthenticated source addresses / IP spoofing), and (3) the implication that security is a retrofitted layer rather than a foundation."
+    },
+    {
+      "id": "ch09-q08",
+      "type": "short",
+      "prompt": "A friend says: 'I upgraded to a gigabit internet plan but my video calls still feel choppy.' Using what you learned in this chapter, explain why this might be the case.",
+      "answer": "Gigabit internet gives high bandwidth — it can transfer large amounts of data quickly. But video calls are sensitive to latency, which is the delay between sending and receiving each packet. High bandwidth does not reduce latency. If the latency is high (due to distance, network congestion, or routing), calls will feel choppy regardless of bandwidth. Throughput could also be lower than the advertised bandwidth due to overhead.",
+      "explanation": "The answer must distinguish bandwidth (data rate capacity) from latency (delay). A complete answer mentions that interactive communication requires low latency, not just high bandwidth, and ideally notes that throughput is always less than advertised bandwidth."
+    },
+    {
+      "id": "ch09-q09",
+      "type": "short",
+      "prompt": "What is the difference between a client-server architecture and a peer-to-peer architecture? Give one real-world example of each.",
+      "answer": "In client-server architecture, dedicated servers provide services and clients consume them. Example: a web browser (client) fetching a page from a web server. In peer-to-peer (P2P) architecture, every node acts as both a client and a server simultaneously, sharing resources with no central servers. Example: BitTorrent file sharing, where every downloader also uploads pieces to other downloaders.",
+      "explanation": "A good answer clearly states the roles in each model and provides appropriate examples. The key distinction is whether there are dedicated servers (client-server) or whether all nodes have equal roles (P2P)."
+    },
+    {
+      "id": "ch09-q10",
+      "type": "mcq",
+      "prompt": "What is IP spoofing?",
+      "choices": [
+        "Intercepting packets addressed to another machine",
+        "Sending packets with a forged source IP address",
+        "Flooding a server with more packets than it can handle",
+        "Decrypting packets without authorization"
+      ],
+      "answer": 1,
+      "explanation": "IP spoofing means placing a false source IP address in a packet header so that recipients believe the packet came from a different sender. This is possible because IP headers are not authenticated by default. Intercepting others' packets (A) is sniffing or eavesdropping. Flooding a server (C) describes a denial-of-service attack. Unauthorized decryption (D) is a different category of attack."
+    },
+    {
+      "id": "ch09-q11",
+      "type": "lab",
+      "prompt": "On your own computer, open a terminal (Command Prompt or PowerShell on Windows; Terminal on macOS or Linux) and run the following command to see the path your packets take across the Internet. On Windows type: tracert google.com — on macOS or Linux type: traceroute google.com. Count the number of hops shown. Each line is one router that forwarded your packets. Notice that some hops show a name ending in your ISP's domain, while later ones show backbone provider names. What does this tell you about the structure of the Internet?",
+      "answer": "You should see between 10 and 20 hops. Early hops are within your home or office network. Middle hops belong to your ISP. Later hops transit backbone providers' infrastructure. The final hop or two are within the destination network. This shows that the Internet really is a mesh of cooperating networks, each responsible for a segment of the journey.",
+      "explanation": "This exercise directly demonstrates hop-by-hop routing and the layered structure of the Internet — home network, ISP, backbone, destination network. It connects the abstract description in the chapter to observable reality on the reader's own machine. The command is safe and legal to run."
+    },
+    {
+      "id": "ch09-q12",
+      "type": "mcq",
+      "prompt": "Why does fiber-optic cable generally outperform copper cable for long-distance links?",
+      "choices": [
+        "Fiber-optic cable carries electrical signals that are immune to interference",
+        "Fiber-optic cable uses light pulses that travel faster, suffer less attenuation, and are not affected by electromagnetic interference",
+        "Fiber-optic cable is cheaper to manufacture and install than copper",
+        "Fiber-optic cable does not require any repeaters over any distance"
+      ],
+      "answer": 1,
+      "explanation": "Fiber-optic cable uses pulses of light in glass strands. Light propagates faster than electrical signals in copper, attenuates less over distance, and is immune to electromagnetic interference. Fiber is not cheaper than copper (C) — it is typically more expensive. While fiber requires fewer repeaters than copper, very long runs still need amplifiers (D)."
+    }
+  ]
+}

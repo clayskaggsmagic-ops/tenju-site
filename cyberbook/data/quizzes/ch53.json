@@ -1,0 +1,137 @@
+{
+  "chapter": "ch53",
+  "questions": [
+    {
+      "id": "ch53-q01",
+      "type": "mcq",
+      "prompt": "A security researcher discovers a vulnerability in a major bank's website without authorization. Under the CFAA, what risk does the researcher face even if their intentions were good?",
+      "choices": [
+        "No risk, because they did not steal any data",
+        "A civil lawsuit but no criminal risk",
+        "Federal criminal prosecution for unauthorized computer access, regardless of intent",
+        "Risk only if they publicly disclose the vulnerability"
+      ],
+      "answer": 2,
+      "explanation": "The CFAA criminalizes unauthorized access itself — the lack of authorization is the offense, not what you did with the access. Good intentions and absence of data theft are not legal defenses under the statute. Always get explicit written authorization before testing any system you don't own."
+    },
+    {
+      "id": "ch53-q02",
+      "type": "mcq",
+      "prompt": "A US-based company collects personal data from customers in France and Germany. Must the company comply with GDPR?",
+      "choices": [
+        "No, GDPR only applies to companies headquartered in the EU",
+        "Only if the company has offices in the EU",
+        "Yes, because GDPR applies to any organization processing personal data of EU residents, regardless of where the organization is based",
+        "Only if the company processes more than one million EU residents' data"
+      ],
+      "answer": 2,
+      "explanation": "GDPR's extraterritorial reach is one of its most significant aspects. Any organization, anywhere in the world, that processes personal data of EU residents is subject to GDPR. Company location or size does not exempt an organization from compliance."
+    },
+    {
+      "id": "ch53-q03",
+      "type": "mcq",
+      "prompt": "Which of the following best describes responsible disclosure?",
+      "choices": [
+        "Immediately publishing all vulnerability details to maximize public awareness",
+        "Never publishing vulnerability details to protect affected organizations",
+        "Privately notifying the organization, giving them time to patch, then publishing if no patch is forthcoming",
+        "Reporting vulnerabilities only to government agencies, never to the affected company"
+      ],
+      "answer": 2,
+      "explanation": "Responsible disclosure balances public benefit (pressure to fix and awareness of risks) against harm prevention (not providing exploit details before a patch exists). The 90-day window established by Google's Project Zero has become a widely adopted standard."
+    },
+    {
+      "id": "ch53-q04",
+      "type": "short",
+      "prompt": "Explain the four risk treatment options (mitigate, transfer, accept, avoid) using a concrete example for each, related to an organization's decision about whether to use a particular piece of software.",
+      "answer": "Mitigate: use the software but implement additional controls like network segmentation and enhanced monitoring. Transfer: use the software but purchase cyber insurance that covers breach costs from it. Accept: formally document that the risk of using the software is within tolerance and take no additional action. Avoid: choose not to use the software at all because the risk is too high.",
+      "explanation": "Strong answers apply each treatment option logically to the same scenario, demonstrating understanding that these are distinct strategies rather than sequential steps. Accept requires formal documentation — it is not the same as ignoring a risk."
+    },
+    {
+      "id": "ch53-q05",
+      "type": "mcq",
+      "prompt": "Your organization develops software that processes patient appointment scheduling data for hospitals. Must you comply with HIPAA?",
+      "choices": [
+        "No, because you are a software company, not a healthcare provider",
+        "Only if you are based in a state with healthcare privacy laws",
+        "Yes, as a business associate handling ePHI on behalf of covered entities",
+        "Only if the appointment data includes diagnosis information"
+      ],
+      "answer": 2,
+      "explanation": "HIPAA applies not just to covered entities (hospitals, insurers, providers) but also to their business associates — any organization that creates, receives, maintains, or transmits protected health information on their behalf. A software company handling scheduling data for hospitals is a business associate and must comply."
+    },
+    {
+      "id": "ch53-q06",
+      "type": "mcq",
+      "prompt": "What is the key difference between SOC 2 Type I and SOC 2 Type II reports?",
+      "choices": [
+        "Type I covers security controls; Type II covers privacy controls",
+        "Type I assesses design of controls at a point in time; Type II assesses operating effectiveness over a period of time",
+        "Type I requires external auditors; Type II can be self-assessed",
+        "Type I is for large enterprises; Type II is for small companies"
+      ],
+      "answer": 1,
+      "explanation": "Type I is a snapshot — are the controls properly designed as of the assessment date? Type II covers a 6-12 month period and asks whether the controls actually worked consistently throughout that period. Enterprise customers almost always require Type II because it provides much stronger assurance."
+    },
+    {
+      "id": "ch53-q07",
+      "type": "short",
+      "prompt": "Explain the difference between being 'compliant' and being 'secure,' and give an example of how an organization could be one but not the other.",
+      "answer": "Compliant means meeting documented requirements auditors check. Secure means genuinely managing risk. An organization can be compliant but insecure: for example, they document that they patch systems within 30 days (as required) but in practice their patch process is ineffective and most systems remain vulnerable — the box is checked but the risk persists. An organization can be secure but non-compliant: for example, they have excellent technical controls but have not documented their risk assessment process in the format a SOC 2 auditor requires.",
+      "explanation": "The best security programs treat compliance as a floor, not a ceiling. Compliance frameworks define a minimum; genuine security requires thinking about actual risk, not just documentation requirements."
+    },
+    {
+      "id": "ch53-q08",
+      "type": "mcq",
+      "prompt": "The NIST Cybersecurity Framework's 'Detect' function most closely aligns with which other chapter's content?",
+      "choices": [
+        "Chapter 22 (Cryptography I: Symmetric Encryption)",
+        "Chapter 47 (Logging, Monitoring, and the SOC)",
+        "Chapter 35 (Reconnaissance: Footprinting a Target)",
+        "Chapter 24 (Authentication: Passwords, Hashes, Tokens, and MFA)"
+      ],
+      "answer": 1,
+      "explanation": "The Detect function covers monitoring, anomaly detection, and security event logging — exactly the content of Chapter 47 (Logging, Monitoring, and the SOC). The NIST CSF's Protect function aligns with authentication and access control; Respond aligns with incident response from Chapter 48."
+    },
+    {
+      "id": "ch53-q09",
+      "type": "mcq",
+      "prompt": "A penetration tester's client, during a test, discovers evidence on a server that the client's own employee has been committing financial fraud unrelated to the security test. What is the most appropriate ethical response?",
+      "choices": [
+        "Document and investigate the fraud thoroughly since they have authorized access to the server",
+        "Ignore it — the penetration test is only about security vulnerabilities",
+        "Cease accessing materials related to the fraud and immediately notify the client contact per the engagement's escalation procedure",
+        "Delete the evidence to protect the employee's privacy"
+      ],
+      "answer": 2,
+      "explanation": "The tester's authorization covers security testing, not fraud investigation. They should not dig deeper into the fraud evidence. The ethical and professional action is to notify the client through proper channels — most engagement contracts have escalation procedures for exactly this situation. Ignoring it completely may also create legal exposure."
+    },
+    {
+      "id": "ch53-q10",
+      "type": "short",
+      "prompt": "Explain what a risk register is, what information it contains, and why it is an important governance tool rather than just a spreadsheet exercise.",
+      "answer": "A risk register is a living document listing identified risks with their assessed likelihood and impact, treatment decision, assigned owner, and current control status. It is important as a governance tool because it makes risk visible to leadership, creates accountability (each risk has an owner), enables tracking of whether controls are working, and provides a basis for resource prioritization. Without it, risks exist in people's heads — untracked, unowned, and unaddressed. With it, the organization can have informed conversations about which risks to accept, what to invest in, and how security posture is changing over time.",
+      "explanation": "Strong answers emphasize that the risk register's value is in the process — regular review, ownership, and decision-making — not just in creating the document. A risk register no one reviews is nearly as bad as no risk register at all."
+    },
+    {
+      "id": "ch53-q11",
+      "type": "mcq",
+      "prompt": "Under GDPR, when must an organization notify the relevant data protection authority after discovering a personal data breach?",
+      "choices": [
+        "Within 24 hours",
+        "Within 72 hours",
+        "Within 30 days",
+        "Only if the breach involved more than 500 individuals"
+      ],
+      "answer": 1,
+      "explanation": "GDPR requires notification to the supervisory authority within 72 hours of becoming aware of a breach. This is a strict, short timeline that requires organizations to have breach detection and notification procedures in place before a breach occurs — not figured out in the middle of one."
+    },
+    {
+      "id": "ch53-q12",
+      "type": "lab",
+      "prompt": "Hands-on: Visit the NIST CSF website (csf.tools or the NIST website) and explore the interactive framework. For one of the five functions (Identify, Protect, Detect, Respond, or Recover), read three specific subcategories and map each one to a chapter in this book that covers the underlying technical or procedural concept.",
+      "answer": "For example, under Detect: DE.CM-1 (network monitoring) maps to Chapter 47 (Logging, Monitoring, and the SOC); DE.AE-2 (anomaly analysis) maps to Chapter 49 (Threat Intelligence and Threat Hunting); DE.DP-4 (detection information communicated to response teams) maps to Chapter 48 (Incident Response). Reasonable mappings from any function are correct.",
+      "explanation": "This exercise demonstrates that compliance frameworks are not abstract — each requirement corresponds to concrete technical and procedural practices. Making this connection helps you understand both the framework and why each technical topic in the book matters in a real organizational context."
+    }
+  ]
+}

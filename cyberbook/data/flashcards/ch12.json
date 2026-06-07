@@ -1,0 +1,113 @@
+{
+  "chapter": "ch12",
+  "cards": [
+    {
+      "id": "ch12-c01",
+      "front": "What is an IPv4 address, and how is it written?",
+      "back": "An IPv4 address is a 32-bit number that uniquely identifies a device on an IP network. It is written in dotted-decimal notation: four decimal numbers (each between zero and two hundred fifty-five), separated by dots — for example, one ninety-two dot one sixty-eight dot one dot one.",
+      "tags": ["ipv4", "addressing"]
+    },
+    {
+      "id": "ch12-c02",
+      "front": "What is an octet in the context of an IPv4 address?",
+      "back": "An octet is a group of eight bits. An IPv4 address is made of four octets. Each octet is written as a decimal number from zero to two fifty-five, giving the four numbers in dotted-decimal notation.",
+      "tags": ["ipv4", "addressing"]
+    },
+    {
+      "id": "ch12-c03",
+      "front": "What two parts does every IP address have, and what does each identify?",
+      "back": "Every IP address has a network portion (which identifies the network the device belongs to) and a host portion (which identifies the specific device on that network). Routing uses the network portion first, then the host portion for final delivery.",
+      "tags": ["ipv4", "addressing", "routing"]
+    },
+    {
+      "id": "ch12-c04",
+      "front": "What is the TTL field in an IP packet header, and what happens when it reaches zero?",
+      "back": "TTL stands for Time to Live. It is an eight-bit counter that each router decrements by one as it forwards the packet. When a router receives a packet with a TTL of zero, it discards the packet and sends an ICMP Time Exceeded message back to the sender, preventing packets from looping forever.",
+      "tags": ["ip-header", "ttl", "icmp"]
+    },
+    {
+      "id": "ch12-c05",
+      "front": "What does the Protocol field in an IP header tell you?",
+      "back": "The Protocol field (eight bits) identifies what type of data is inside the IP packet's payload. Common values are six for TCP, seventeen for UDP, and one for ICMP. The destination uses this to pass the payload to the correct upper-layer protocol.",
+      "tags": ["ip-header", "protocol-field"]
+    },
+    {
+      "id": "ch12-c06",
+      "front": "What is IP fragmentation?",
+      "back": "Fragmentation is the process of breaking a large IP packet into smaller pieces (fragments) so they can travel through a network link that has a smaller MTU. The destination reassembles the fragments using the Identification, Flags, and Fragment Offset header fields.",
+      "tags": ["ip-header", "fragmentation", "mtu"]
+    },
+    {
+      "id": "ch12-c07",
+      "front": "What is ICMP and what is it used for?",
+      "back": "ICMP, the Internet Control Message Protocol, is a companion protocol to IP. It carries error messages and diagnostic information — such as Destination Unreachable, Time Exceeded (TTL expired), and Echo Request/Reply (used by ping). It travels inside IP packets with the Protocol field set to one.",
+      "tags": ["icmp", "diagnostics"]
+    },
+    {
+      "id": "ch12-c08",
+      "front": "Why did IPv4 addresses run out, and when did IANA exhaust its pool?",
+      "back": "IPv4 provides about four point three billion unique addresses — not enough for billions of devices worldwide. IANA allocated its last IPv4 blocks to regional registries in 2011. The explosion of always-connected devices (phones, IoT, servers) consumed the available space far faster than 1980s designers expected.",
+      "tags": ["ipv4", "exhaustion", "history"]
+    },
+    {
+      "id": "ch12-c09",
+      "front": "How large is an IPv6 address, and how is it written?",
+      "back": "An IPv6 address is 128 bits long, providing approximately three hundred forty undecillion unique addresses. It is written as eight groups of four hexadecimal digits separated by colons, for example two thousand one colon four eight six zero colon and so on. Leading zeros in a group can be dropped, and one run of all-zero groups can be replaced with a double colon.",
+      "tags": ["ipv6", "addressing"]
+    },
+    {
+      "id": "ch12-c10",
+      "front": "What is the difference between a public and a private IP address?",
+      "back": "A public IP address is globally routable on the Internet — any device can send packets to it. A private IP address (from reserved ranges like ten-slash-eight or one ninety-two-dot-one-sixty-eight-slash-sixteen) is used inside private networks and is never routed over the public Internet. Devices with private addresses reach the Internet via NAT.",
+      "tags": ["public-ip", "private-ip", "nat"]
+    },
+    {
+      "id": "ch12-c11",
+      "front": "What are the three private IPv4 address ranges?",
+      "back": "The three private ranges are: ten dot zero dot zero dot zero through ten dot two fifty-five dot two fifty-five dot two fifty-five (ten-slash-eight); one seventy-two dot sixteen dot zero dot zero through one seventy-two dot thirty-one dot two fifty-five dot two fifty-five; and one ninety-two dot one sixty-eight dot zero dot zero through one ninety-two dot one sixty-eight dot two fifty-five dot two fifty-five.",
+      "tags": ["private-ip", "rfc1918"]
+    },
+    {
+      "id": "ch12-c12",
+      "front": "What is NAT and why was it invented?",
+      "back": "NAT, Network Address Translation, allows many devices with private IP addresses to share one public IP address. A router rewrites source addresses as packets leave, and reverses the translation for return packets. It was invented to slow IPv4 exhaustion by multiplying the effective use of a single public address.",
+      "tags": ["nat", "ipv4", "exhaustion"]
+    },
+    {
+      "id": "ch12-c13",
+      "front": "What is the loopback address and what is it used for?",
+      "back": "The loopback address is one twenty-seven dot zero dot zero dot one (often called localhost). Packets sent to this address never leave the machine — the OS loops them back. It is used for testing local network software without any physical network.",
+      "tags": ["loopback", "localhost", "special-addresses"]
+    },
+    {
+      "id": "ch12-c14",
+      "front": "What does 'best-effort delivery' mean in the context of IP?",
+      "back": "Best-effort delivery means IP will try to deliver packets but makes no guarantees. Packets can be lost, duplicated, reordered, or delayed without IP taking any corrective action. Reliability is the responsibility of upper-layer protocols like TCP.",
+      "tags": ["ip", "best-effort", "reliability"]
+    },
+    {
+      "id": "ch12-c15",
+      "front": "What is IP spoofing?",
+      "back": "IP spoofing is the act of sending packets with a forged source IP address — putting an address that doesn't belong to you in the source field. IP does not verify that the source address is genuine, making this possible. It is the basis of several network attacks.",
+      "tags": ["spoofing", "security", "ip"]
+    },
+    {
+      "id": "ch12-c16",
+      "front": "What is the link-local address range and when does a device use it?",
+      "back": "The link-local range is one sixty-nine dot two fifty-four dot zero dot zero slash sixteen. A Windows device uses APIPA (Automatic Private IP Addressing) to assign itself an address in this range when it cannot obtain one from a DHCP server. Seeing a one sixty-nine dot two fifty-four address usually means network configuration has failed.",
+      "tags": ["link-local", "apipa", "special-addresses"]
+    },
+    {
+      "id": "ch12-c17",
+      "front": "What is the 'end-to-end principle' in network design?",
+      "back": "The end-to-end principle says the network should be kept simple and unintelligent, with complex functions (like reliable delivery and error correction) handled at the endpoints — the communicating applications — rather than inside the network infrastructure. This is why IP is simple and TCP handles reliability.",
+      "tags": ["design-principles", "end-to-end"]
+    },
+    {
+      "id": "ch12-c18",
+      "front": "How does the IPv6 header differ from the IPv4 header?",
+      "back": "The IPv6 header is a fixed 40 bytes (IPv4 is variable, minimum 20). IPv6 removes the checksum field (upper layers handle integrity), removes the fragmentation fields from the main header (moved to extension headers), and adds a Flow Label field for quality-of-service. The fixed size makes router processing faster.",
+      "tags": ["ipv6", "ip-header", "comparison"]
+    }
+  ]
+}

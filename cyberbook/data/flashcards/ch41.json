@@ -1,0 +1,101 @@
+{
+  "chapter": "ch41",
+  "cards": [
+    {
+      "id": "ch41-c01",
+      "front": "Why is WEP considered completely broken and what replaced it?",
+      "back": "WEP's keystream generation repeats predictably, allowing an attacker capturing enough traffic to mathematically recover the key in minutes. It was deprecated in 2004 and replaced by WPA, then WPA2 (using AES encryption), and most recently WPA3.",
+      "tags": ["wifi", "wep", "history"]
+    },
+    {
+      "id": "ch41-c02",
+      "front": "What is the WPA2 four-way handshake and why can it be used for offline cracking?",
+      "back": "The four-way handshake is the cryptographic exchange between a client and WPA2 access point that establishes a session key. It is transmitted in cleartext over the air and can be captured by anyone in range. Because the handshake contains enough information to verify passphrase candidates, an attacker can take the captured handshake offline and try millions of passphrases on fast hardware until one produces matching math.",
+      "tags": ["wifi", "wpa2", "handshake", "cracking"]
+    },
+    {
+      "id": "ch41-c03",
+      "front": "What makes WPA3 resistant to the offline cracking attack that defeats WPA2?",
+      "back": "WPA3 uses the SAE (Simultaneous Authentication of Equals) handshake, which provides forward secrecy — each session key is unique and derived from an interactive exchange. Even capturing the handshake gives an attacker much less information than a WPA2 handshake, and previously captured traffic cannot be decrypted even if the passphrase is later learned.",
+      "tags": ["wifi", "wpa3", "sae", "forward-secrecy"]
+    },
+    {
+      "id": "ch41-c04",
+      "front": "What is a deauthentication attack against Wi-Fi?",
+      "back": "A deauthentication attack exploits the fact that 802.11 management frames are unauthenticated. An attacker sends forged deauthentication frames claiming to be the access point, forcing connected clients to disconnect. The attacker can then capture the reconnection handshake, or use continuous deauthentication frames as a denial-of-service.",
+      "tags": ["wifi", "deauth", "denial-of-service"]
+    },
+    {
+      "id": "ch41-c05",
+      "front": "What is Management Frame Protection (PMF) and what does it prevent?",
+      "back": "PMF is a Wi-Fi feature that cryptographically authenticates management frames, including deauthentication frames. With PMF enabled, forged deauthentication frames from an attacker will fail verification and be ignored by clients, preventing both handshake capture via forced reconnection and deauthentication denial-of-service.",
+      "tags": ["wifi", "pmf", "defense"]
+    },
+    {
+      "id": "ch41-c06",
+      "front": "What is an evil twin access point?",
+      "back": "An evil twin is a rogue wireless access point broadcasting the same network name (SSID) as a legitimate network. Victims may connect automatically, sending their traffic through the attacker's equipment. The attacker can intercept, observe, or modify traffic and may serve a fake captive portal to steal credentials.",
+      "tags": ["wifi", "evil-twin", "mitm"]
+    },
+    {
+      "id": "ch41-c07",
+      "front": "What is tailgating (piggybacking) and why is it effective despite being low-tech?",
+      "back": "Tailgating means following an authorized person through a badge-controlled door without presenting your own credentials. It's effective because many people feel socially uncomfortable challenging a stranger who appears to belong — attackers exploit this norm by dressing appropriately or appearing busy.",
+      "tags": ["physical", "tailgating", "social-engineering"]
+    },
+    {
+      "id": "ch41-c08",
+      "front": "What is a mantrap and what physical attack does it prevent?",
+      "back": "A mantrap is an airlock-style double-door entry system where the first door must fully close before the second can open, ensuring only one person passes at a time. It mechanically prevents tailgating by making it physically impossible for a second person to follow through before the door closes.",
+      "tags": ["physical", "mantrap", "defense"]
+    },
+    {
+      "id": "ch41-c09",
+      "front": "How does a BadUSB attack work and why can't the operating system easily detect it?",
+      "back": "A BadUSB device presents itself to the computer as a USB keyboard (not a storage device) and types malicious commands at superhuman speed. The operating system trusts keyboard input by design and has no standard mechanism to distinguish a human keyboard from a malicious device emulating one.",
+      "tags": ["usb", "badusb", "hardware"]
+    },
+    {
+      "id": "ch41-c10",
+      "front": "What is JTAG and why is it a security risk on embedded devices?",
+      "back": "JTAG is a hardware debugging interface built into most processors that allows halting execution, inspecting memory, and programming flash chips directly. On many embedded devices (routers, cameras, industrial controllers), JTAG headers are physically accessible on the circuit board, giving an attacker with physical access deep control over the device and the ability to extract firmware.",
+      "tags": ["hardware", "jtag", "embedded"]
+    },
+    {
+      "id": "ch41-c11",
+      "front": "What is a bootkit and why is it especially persistent?",
+      "back": "A bootkit is malware stored in firmware or the boot sector of a device, executing before the operating system loads. It survives OS reinstallation because the malware is not on the storage drive — it's in the flash chip that holds the firmware. Normal security software runs at the OS layer and cannot easily inspect or remove firmware-resident code.",
+      "tags": ["firmware", "bootkit", "persistence"]
+    },
+    {
+      "id": "ch41-c12",
+      "front": "What is a power analysis side-channel attack?",
+      "back": "A power analysis attack measures the tiny fluctuations in electrical power a chip draws while performing cryptographic operations. Because different operations consume different amounts of power, statistical analysis of many power traces can reveal the secret key being used, without any access to the inputs or outputs of the cryptographic algorithm.",
+      "tags": ["side-channel", "power-analysis", "hardware"]
+    },
+    {
+      "id": "ch41-c13",
+      "front": "What is a supply chain attack in the hardware context?",
+      "back": "A hardware supply chain attack involves tampering with a device during manufacturing, assembly, or shipping before it reaches its intended owner — for example, inserting an extra malicious chip on a circuit board. Once installed, such a modification is extremely difficult to detect through software inspection alone.",
+      "tags": ["supply-chain", "hardware"]
+    },
+    {
+      "id": "ch41-c14",
+      "front": "What is RFID cloning and what type of cards are most vulnerable?",
+      "back": "RFID cloning reads the data from a contactless card wirelessly and writes it to a blank card, creating a duplicate that impersonates the original. Older Mifare Classic cards with weak cryptography are especially vulnerable because their keys can be recovered with readily available tools. Modern standards like MIFARE DESFire EV2 are substantially more resistant.",
+      "tags": ["rfid", "cloning", "physical"]
+    },
+    {
+      "id": "ch41-c15",
+      "front": "What MITRE ATT&CK technique covers USB removable media as an infection vector?",
+      "back": "T1091 — Replication Through Removable Media — covers the use of USB drives and other removable storage to spread malware. BadUSB-style hardware injection attacks are covered under T1200 (Hardware Additions).",
+      "tags": ["mitre", "attck", "usb"]
+    },
+    {
+      "id": "ch41-c16",
+      "front": "What is Secure Boot and what threat does it mitigate?",
+      "back": "Secure Boot is a UEFI feature that verifies the cryptographic signature of the bootloader before executing it. It ensures that only bootloaders signed by a trusted authority run during startup, preventing unsigned bootkits from loading. It does not protect against malicious firmware in the UEFI itself, only against unsigned code loaded after firmware.",
+      "tags": ["secure-boot", "uefi", "defense"]
+    }
+  ]
+}

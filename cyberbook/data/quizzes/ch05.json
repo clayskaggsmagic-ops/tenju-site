@@ -1,0 +1,150 @@
+{
+  "chapter": "ch05",
+  "questions": [
+    {
+      "id": "ch05-q01",
+      "type": "mcq",
+      "prompt": "Which of the following best describes the difference between a program and a process?",
+      "choices": [
+        "A program runs in the kernel; a process runs in user space.",
+        "A program is a static file of instructions on disk; a process is a running instance of a program with its own memory and state.",
+        "A program can only run once; a process can run multiple times.",
+        "A process is a type of file; a program is a type of process."
+      ],
+      "answer": 1,
+      "explanation": "A program is inert — it is just a file on disk containing compiled instructions. A process is what happens when the OS loads that file into memory, assigns it a PID, and schedules it to run. One program can generate multiple simultaneous processes, and the same program can be run many times to create new processes each time."
+    },
+    {
+      "id": "ch05-q02",
+      "type": "mcq",
+      "prompt": "In the memory layout of a process, which region grows downward toward lower memory addresses?",
+      "choices": [
+        "The heap",
+        "The text segment",
+        "The stack",
+        "The data segment"
+      ],
+      "answer": 2,
+      "explanation": "The stack grows downward (toward lower addresses) as functions are called and stack frames are pushed. The heap grows upward (toward higher addresses) as dynamic memory is allocated. The text and data segments are fixed in size after the program is loaded."
+    },
+    {
+      "id": "ch05-q03",
+      "type": "mcq",
+      "prompt": "Why is the return address stored in a stack frame so important from a security perspective?",
+      "choices": [
+        "It identifies the user who ran the program.",
+        "It points to the heap, so overwriting it can corrupt heap data.",
+        "It is stored next to local buffers, so overflowing a buffer can overwrite it and redirect execution.",
+        "It is encrypted, so reading it reveals a cryptographic key."
+      ],
+      "answer": 2,
+      "explanation": "The return address is stored on the stack directly adjacent to local variables, including buffers. If code writes more data into a buffer than it can hold, the overflow bytes can reach the return address. An attacker who controls the overflow can replace the return address with any value they choose, causing the program to jump to attacker-controlled code when the function returns. This is the core mechanism of stack-based buffer overflows."
+    },
+    {
+      "id": "ch05-q04",
+      "type": "mcq",
+      "prompt": "What mechanism does the OS use to make a single-core CPU appear to run many processes simultaneously?",
+      "choices": [
+        "Virtual memory with demand paging",
+        "Time-sharing via a scheduler that rapidly performs context switches between processes",
+        "Spawning multiple threads for each process",
+        "Duplicating the CPU registers for each process"
+      ],
+      "answer": 1,
+      "explanation": "The OS scheduler rapidly switches the CPU's attention between processes in small time slices (typically a few milliseconds), saving and restoring each process's state (a context switch) so quickly that to humans it appears simultaneous. Virtual memory is about address space isolation, not simultaneity. Threads allow multiple flows within one process, but still require scheduling."
+    },
+    {
+      "id": "ch05-q05",
+      "type": "mcq",
+      "prompt": "When a user-space program needs to read a file from disk, what mechanism does it use to ask the OS for help?",
+      "choices": [
+        "It directly accesses kernel memory to call the disk driver.",
+        "It uses a system call, which triggers a controlled hardware-mediated switch to kernel mode.",
+        "It creates a child process to handle the disk I/O.",
+        "It writes the request to a shared memory region and waits for the kernel to respond."
+      ],
+      "answer": 1,
+      "explanation": "User-space programs cannot access kernel memory or hardware directly — the MMU prevents this. Instead, they use system calls: the program places arguments in CPU registers and executes a special instruction (like `syscall` on x86-64). The CPU switches to kernel mode, the kernel handles the request, and then switches back to user mode. This controlled gateway is what keeps the kernel safe from user-space programs."
+    },
+    {
+      "id": "ch05-q06",
+      "type": "short",
+      "prompt": "Explain what a context switch is and why it is necessary.",
+      "answer": "A context switch is the process of saving the state of the currently running process (all CPU register values, the program counter, and related metadata) and restoring the saved state of another process, so the CPU can run that other process next. Context switches are necessary because there are far more runnable processes than CPU cores — the scheduler must share CPU time among them, pausing one process and resuming another, rapidly enough that users perceive everything as running simultaneously.",
+      "explanation": "A strong answer explains both what is saved (CPU state/registers/PC) and why (time-sharing among many processes). Students should understand that the paused process is unaware of the switch — it resumes exactly where it left off."
+    },
+    {
+      "id": "ch05-q07",
+      "type": "short",
+      "prompt": "A web browser uses a separate OS process for each tab. What security benefit does this architecture provide?",
+      "answer": "Process isolation means that each tab's process has its own virtual address space, enforced by the CPU's MMU. If a malicious or buggy web page exploits the browser and achieves code execution inside one tab's process, that code is still confined within that process. It cannot directly read the memory of other tabs (which might contain banking credentials or private data) and cannot access files the browser process does not have permission to read. Escaping requires a second, harder exploit called a sandbox escape.",
+      "explanation": "This connects the abstract concept of process isolation to a concrete real-world application. A good answer should mention virtual address spaces, the OS/hardware enforcement, and the concept that compromising one process does not automatically compromise others. Bonus for mentioning sandbox escapes."
+    },
+    {
+      "id": "ch05-q08",
+      "type": "mcq",
+      "prompt": "What is a race condition?",
+      "choices": [
+        "When a process runs out of stack space due to deep recursion.",
+        "When two threads compete for CPU time and one is starved of scheduling.",
+        "When the outcome of a program depends on the unpredictable order in which multiple threads access shared data.",
+        "When a process attempts to read memory that has been swapped to disk."
+      ],
+      "answer": 2,
+      "explanation": "A race condition occurs when correctness depends on which of two concurrent operations happens first, and that order is not deterministic. In security, TOCTOU (time-of-check to time-of-use) race conditions are particularly dangerous: an attacker changes a file or value in the window between when a security check is performed and when the checked value is used. Scheduler starvation (B) and stack overflow (A) are different problems."
+    },
+    {
+      "id": "ch05-q09",
+      "type": "mcq",
+      "prompt": "Which of the following statements about threads is true?",
+      "choices": [
+        "Threads in the same process have separate heap memory.",
+        "All threads in a process share the same stack.",
+        "Threads in the same process share the heap and global variables but each has its own stack.",
+        "A thread cannot be scheduled on a different CPU core than its parent process."
+      ],
+      "answer": 2,
+      "explanation": "Threads within a process share the text segment (code), the heap, and global/static data — but each thread has its own stack, because each thread has its own call chain and local variables. This shared memory makes threads efficient for communication but means a heap corruption bug in one thread affects all threads in the process."
+    },
+    {
+      "id": "ch05-q10",
+      "type": "short",
+      "prompt": "Why might sensitive data like an encryption key end up on disk, even if your program never explicitly writes it to a file?",
+      "answer": "When physical RAM is full, the operating system can swap out memory pages — copying them from RAM to a disk-based swap file or swap partition — to make room for other data. If the memory page holding the encryption key is swapped out, the key's bytes end up on disk. They remain there until that disk space is overwritten, and could potentially be recovered by a forensic tool or by someone with physical access to the drive.",
+      "explanation": "This tests understanding of virtual memory and the paging/swapping mechanism. Students should connect the concept of swap space to the security implication that RAM contents can persist on disk. A related defense is 'memory locking' (mlock in Unix) which prevents specific pages from being swapped — used by security-sensitive software like password managers."
+    },
+    {
+      "id": "ch05-q11",
+      "type": "mcq",
+      "prompt": "What is the role of fork() in Unix process creation?",
+      "choices": [
+        "It loads a new program file from disk into the current process's memory.",
+        "It creates a near-identical copy of the calling process, with a new PID.",
+        "It terminates the calling process and creates a replacement with elevated privileges.",
+        "It splits the calling process into two threads sharing the same address space."
+      ],
+      "answer": 1,
+      "explanation": "fork() creates a new process (the child) that is a copy of the calling process (the parent), including its memory, open files, and state. The child gets a new PID. Both processes continue from the same point in the code but are told which role they are playing by fork()'s return value. The child then typically calls exec() to replace its memory with a new program."
+    },
+    {
+      "id": "ch05-q12",
+      "type": "lab",
+      "prompt": "On your own Linux or macOS machine, open a terminal and run 'ps aux'. Identify the process with PID 1 — what is it? Then look at a few other processes and note their owners. Can you find a process owned by root that is not a kernel process? What is it, and why might it need root privileges?",
+      "answer": "PID 1 on modern Linux systems is typically 'systemd' (or 'launchd' on macOS) — the init process from which all other processes descend. Common root-owned non-kernel processes include sshd (the SSH daemon, which needs root to bind to port 22 and to authenticate users), cron (the scheduled task runner, which needs root to run tasks as other users), and various system services. These processes need root because they perform privileged operations like managing network interfaces, authenticating users, or writing to system-wide directories.",
+      "explanation": "This lab builds pattern recognition for normal process space. Understanding what should be root-owned makes it easier to spot anomalies — for example, a user's application running as root when it has no business doing so, or an unfamiliar root-owned process that could indicate a rootkit."
+    },
+    {
+      "id": "ch05-q13",
+      "type": "mcq",
+      "prompt": "What happens when a process sends signal 9 (SIGKILL) to another process?",
+      "choices": [
+        "The receiving process can catch the signal and decide whether to exit.",
+        "The kernel immediately terminates the receiving process; the signal cannot be caught or ignored.",
+        "The receiving process is paused until it receives a SIGCONT signal.",
+        "The kernel saves the process's state and swaps it to disk."
+      ],
+      "answer": 1,
+      "explanation": "SIGKILL (signal 9) is special: it cannot be caught, blocked, or ignored by the receiving process. The kernel handles it directly and immediately terminates the process. This is by design — it gives administrators a guaranteed way to kill a misbehaving process. SIGTERM (15) is a polite request that the process can catch and handle gracefully. SIGSTOP (19/17) pauses a process."
+    }
+  ]
+}

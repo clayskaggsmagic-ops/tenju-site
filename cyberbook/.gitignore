@@ -1,0 +1,10 @@
+# Rendered audiobook artifacts (large; build locally with audio/generate_audiobook.py)
+audio/ground-up.m4b
+audio/*.m4a
+audio/*.aiff
+audio/*.wav
+# Root-level generation symlinks (content lives in data/; these are build-time only)
+/chapters
+/flashcards
+/quizzes
+.DS_Store

@@ -1,0 +1,113 @@
+{
+  "chapter": "ch08",
+  "cards": [
+    {
+      "id": "ch08-c01",
+      "front": "What is source code?",
+      "back": "Source code is the human-readable text a programmer writes in a programming language. It describes what a program should do but cannot be directly executed by a CPU, which only understands binary machine code.",
+      "tags": ["fundamentals", "source-code"]
+    },
+    {
+      "id": "ch08-c02",
+      "front": "What does a compiler do?",
+      "back": "A compiler reads source code written in a high-level language and translates it into machine code or an intermediate form the CPU can execute. It performs lexical analysis, parsing, semantic analysis, optimization, and code generation.",
+      "tags": ["compiler", "fundamentals"]
+    },
+    {
+      "id": "ch08-c03",
+      "front": "What is lexical analysis in the compilation pipeline?",
+      "back": "Lexical analysis (lexing) is the first compiler stage. It reads source code character by character and groups characters into tokens — the vocabulary units of the language, such as keywords, identifiers, operators, and literals.",
+      "tags": ["compiler", "lexical-analysis"]
+    },
+    {
+      "id": "ch08-c04",
+      "front": "What is an abstract syntax tree (AST)?",
+      "back": "An abstract syntax tree is a tree data structure produced by the parser during compilation. It represents the grammatical structure of the source code, showing how tokens relate to each other (for example, which expression is the left side of an assignment).",
+      "tags": ["compiler", "parsing", "ast"]
+    },
+    {
+      "id": "ch08-c05",
+      "front": "What is the difference between an assembler and a compiler?",
+      "back": "A compiler translates high-level source code to assembly or machine code. An assembler performs the narrower task of converting assembly language — the human-readable mnemonic form of machine instructions — directly into binary machine code. One assembly instruction equals one machine instruction.",
+      "tags": ["assembler", "compiler"]
+    },
+    {
+      "id": "ch08-c06",
+      "front": "What does the linker do?",
+      "back": "The linker combines compiled object files and library files into a single executable. It resolves references between files — for example, patching in the correct address for a library function that your code calls.",
+      "tags": ["linker", "compilation"]
+    },
+    {
+      "id": "ch08-c07",
+      "front": "What is the difference between static and dynamic linking?",
+      "back": "Static linking copies library code directly into the executable, producing a self-contained file. Dynamic linking records which libraries are needed and loads them at runtime. Dynamic linking saves disk space and allows shared updates, but introduces a risk if a shared library is replaced by an attacker.",
+      "tags": ["linking", "libraries", "security"]
+    },
+    {
+      "id": "ch08-c08",
+      "front": "What is an interpreter, and how does it differ from a compiler?",
+      "back": "An interpreter executes source code directly, statement by statement, without first translating it to machine code. A compiler translates the entire program to machine code before any execution begins. Interpreted programs are often slower but faster to develop and test.",
+      "tags": ["interpreter", "compiler"]
+    },
+    {
+      "id": "ch08-c09",
+      "front": "What is just-in-time (JIT) compilation?",
+      "back": "JIT compilation is a hybrid approach where an interpreter monitors which code runs most frequently and compiles those hot paths to native machine code during execution, improving performance without requiring a full pre-compilation step.",
+      "tags": ["jit", "interpreter", "compiler"]
+    },
+    {
+      "id": "ch08-c10",
+      "front": "What are the main memory regions of a running process, from lowest to highest address?",
+      "back": "Typically: the text segment (read-only machine code), initialized and uninitialized data segments (global and static variables), the heap (dynamic allocations, growing upward), and the stack (function call frames, growing downward).",
+      "tags": ["memory", "process", "stack", "heap"]
+    },
+    {
+      "id": "ch08-c11",
+      "front": "What information is stored in a stack frame?",
+      "back": "A stack frame contains: the return address (where to resume after the function returns), saved CPU register values, the function's arguments (for some calling conventions), and the function's local variables.",
+      "tags": ["stack", "stack-frame", "memory"]
+    },
+    {
+      "id": "ch08-c12",
+      "front": "Why is the stack's return address critical for security?",
+      "back": "The return address tells the CPU where to jump when a function finishes. If an attacker overwrites the return address — by overflowing a local variable on the stack — the CPU will jump to an attacker-controlled location when the function returns, potentially executing malicious code.",
+      "tags": ["stack", "buffer-overflow", "security"]
+    },
+    {
+      "id": "ch08-c13",
+      "front": "What is a memory leak?",
+      "back": "A memory leak occurs when a program allocates memory on the heap but never releases it. Over time the process's memory usage grows until it exhausts available memory and crashes or is killed by the OS.",
+      "tags": ["heap", "memory-leak"]
+    },
+    {
+      "id": "ch08-c14",
+      "front": "What does Address Space Layout Randomization (ASLR) do?",
+      "back": "ASLR randomizes where the stack, heap, libraries, and sometimes the code itself are placed in a process's virtual address space each time a program runs. This makes it much harder for an attacker to predict the addresses needed to redirect execution.",
+      "tags": ["aslr", "security", "exploit-defense"]
+    },
+    {
+      "id": "ch08-c15",
+      "front": "What is a stack canary?",
+      "back": "A stack canary is a random value placed by the compiler between a function's local variables and its return address on the stack. Before a function returns, the runtime checks that the canary value is unchanged. If an overflow has overwritten the canary, the program aborts rather than jumping to a corrupted return address.",
+      "tags": ["stack-canary", "security", "buffer-overflow"]
+    },
+    {
+      "id": "ch08-c16",
+      "front": "What is a race condition, and what is TOCTOU?",
+      "back": "A race condition is a bug where two threads access shared data simultaneously and correctness depends on which reaches it first. TOCTOU (time-of-check to time-of-use) is a specific race condition where a security check is bypassed because the resource changes between when it is checked and when it is used.",
+      "tags": ["race-condition", "toctou", "threads", "security"]
+    },
+    {
+      "id": "ch08-c17",
+      "front": "What is reverse engineering in the software security context?",
+      "back": "Reverse engineering is the process of reconstructing an understanding of what a binary program does, without access to its source code. Security professionals use disassemblers and decompilers to analyze malware, find vulnerabilities, or understand closed-source software.",
+      "tags": ["reverse-engineering", "security"]
+    },
+    {
+      "id": "ch08-c18",
+      "front": "What is bytecode, and name two languages that use it?",
+      "back": "Bytecode is an instruction set for a software-implemented virtual machine rather than for real hardware. Java compiles to JVM bytecode, and Python compiles source code to CPython bytecode (stored in .pyc files) before interpreting it.",
+      "tags": ["bytecode", "virtual-machine", "java", "python"]
+    }
+  ]
+}

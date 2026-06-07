@@ -1,0 +1,113 @@
+{
+  "chapter": "ch06",
+  "cards": [
+    {
+      "id": "ch06-c01",
+      "front": "What is a shell, and how does it differ from the operating system kernel?",
+      "back": "A shell is a program that interprets command-line input, translates it into system calls and OS operations, and returns results to the user. The kernel is the core of the OS that does the actual privileged work. The shell is just a user-space program — one interface among many — that talks to the kernel on your behalf.",
+      "tags": ["shell", "fundamentals"]
+    },
+    {
+      "id": "ch06-c02",
+      "front": "What does the tilde (~) represent in a shell, and what does the # prompt symbol indicate?",
+      "back": "The tilde (~) is shorthand for the current user's home directory. The # (hash) at the end of the prompt indicates you are running as root (the superuser). A $ (dollar sign) indicates an ordinary unprivileged user.",
+      "tags": ["shell", "navigation", "root"]
+    },
+    {
+      "id": "ch06-c03",
+      "front": "What do the commands pwd, cd, and ls do?",
+      "back": "pwd (print working directory) shows your current location as an absolute path. cd (change directory) moves you to a new location — cd ~ returns you home, cd .. moves up one level. ls (list) shows the files and directories in the current or specified location; ls -la shows all files in long format including hidden ones.",
+      "tags": ["navigation", "commands"]
+    },
+    {
+      "id": "ch06-c04",
+      "front": "What are stdin, stdout, and stderr?",
+      "back": "stdin (standard input, file descriptor 0) is where a program reads input — by default, the keyboard. stdout (standard output, file descriptor 1) is where a program sends normal output — by default, the terminal screen. stderr (standard error, file descriptor 2) is where a program sends error messages — also the screen by default, but kept separate so errors can be handled independently.",
+      "tags": ["streams", "io"]
+    },
+    {
+      "id": "ch06-c05",
+      "front": "What does the pipe character (|) do in a shell command?",
+      "back": "The pipe character connects the stdout of the command on its left to the stdin of the command on its right, in real time and without creating a temporary file. This allows you to chain small focused programs together to accomplish complex tasks — the core of the Unix philosophy.",
+      "tags": ["pipe", "unix-philosophy"]
+    },
+    {
+      "id": "ch06-c06",
+      "front": "What is the difference between > and >> for output redirection?",
+      "back": "> redirects stdout to a file, overwriting the file if it already exists. >> redirects stdout to a file, appending to the end of the file rather than overwriting. Both create the file if it does not exist.",
+      "tags": ["redirection", "io"]
+    },
+    {
+      "id": "ch06-c07",
+      "front": "What does 2>/dev/null mean in a shell command?",
+      "back": "2> redirects stderr (file descriptor 2) to a file. /dev/null is a special device that discards everything written to it. So 2>/dev/null silences error messages — they are sent to the 'bit bucket' and disappear. This is useful when you want clean output without error messages from operations you cannot fully control, like find traversing directories you lack permission to read.",
+      "tags": ["redirection", "stderr"]
+    },
+    {
+      "id": "ch06-c08",
+      "front": "What is the PATH environment variable, and why is it a security concern?",
+      "back": "PATH is a colon-separated list of directories the shell searches (in order, left to right) when you type a command name. If an attacker places a malicious program named 'ls' in a directory that appears before /bin in your PATH, typing 'ls' runs the attacker's program instead of the real one. This attack is called PATH hijacking.",
+      "tags": ["environment-variables", "path", "security"]
+    },
+    {
+      "id": "ch06-c09",
+      "front": "What does grep do, and what does the -r flag add?",
+      "back": "grep searches for a text pattern within a file or stream and prints matching lines. The -r (recursive) flag makes grep search through all files in a directory and its subdirectories. For example, grep -r 'password' /etc/ searches every file under /etc/ for the word 'password'. grep -i makes the search case-insensitive; grep -v inverts the match to show non-matching lines.",
+      "tags": ["commands", "grep", "searching"]
+    },
+    {
+      "id": "ch06-c10",
+      "front": "What does the find command do, and give an example of a security-relevant use.",
+      "back": "find searches the filesystem for files or directories matching criteria like name, type, owner, size, permissions, or modification time. A security-relevant example: find / -type f -perm -4000 2>/dev/null finds all SUID executables on the system — files that run with elevated privileges — which is an important step in a privilege escalation audit.",
+      "tags": ["commands", "find", "security"]
+    },
+    {
+      "id": "ch06-c11",
+      "front": "What does the ss command do, and why is it useful in security work?",
+      "back": "ss (socket statistics) shows information about network connections and listening sockets — which ports are open, which connections are established, and which processes own them. Security analysts use ss -tnlp to list all listening TCP sockets with the owning process, letting them spot unexpected open ports or connections that could indicate malware or misconfiguration.",
+      "tags": ["commands", "networking", "security"]
+    },
+    {
+      "id": "ch06-c12",
+      "front": "What does lsof do?",
+      "back": "lsof (list open files) shows every file currently open by running processes. Because everything in Unix is a file — including network sockets, pipes, and device files — this command reveals a great deal about what processes are doing. lsof -p 1234 shows all open files for process 1234; lsof -i :80 shows every process with a connection on port 80.",
+      "tags": ["commands", "lsof", "security"]
+    },
+    {
+      "id": "ch06-c13",
+      "front": "What is a shebang line, and why does a shell script need one?",
+      "back": "The shebang is the first line of a script, written as #! followed by the path to the interpreter — for example, #!/bin/bash. It tells the operating system which program should be used to execute the script. Without it, the OS may not know how to run the file, or may choose the wrong interpreter.",
+      "tags": ["scripting", "shebang"]
+    },
+    {
+      "id": "ch06-c14",
+      "front": "What does the wildcard * (asterisk) match in a shell command?",
+      "back": "The asterisk * (called a glob) matches any sequence of characters in a filename (except a leading dot, which is how hidden files are hidden). For example, rm *.log deletes all files ending in .log. The ? wildcard matches exactly one character. Square bracket notation [abc] matches any single character listed inside.",
+      "tags": ["shell", "wildcards", "globbing"]
+    },
+    {
+      "id": "ch06-c15",
+      "front": "What is sudo, and why is it preferred over logging in as root directly?",
+      "back": "sudo (superuser do) allows a permitted user to run a single command with elevated privileges after providing their own password. It is preferred over a root shell because: it requires password confirmation, it logs every elevated command to the system audit log, and it limits blast radius — a mistake in a sudo command is less catastrophic than a mistake in a full root session where every command has unrestricted access.",
+      "tags": ["sudo", "root", "security"]
+    },
+    {
+      "id": "ch06-c16",
+      "front": "What does the strings command do, and when do security analysts use it?",
+      "back": "strings extracts sequences of human-readable ASCII text from a binary file. Since most binary executables contain embedded text (error messages, URLs, hardcoded credentials, command names), running strings on an unknown binary is often the first step in analyzing it — it can reveal a program's behavior without requiring deep reverse engineering.",
+      "tags": ["commands", "strings", "forensics"]
+    },
+    {
+      "id": "ch06-c17",
+      "front": "What is command substitution in Bash, and give an example?",
+      "back": "Command substitution runs a command and inserts its output as if it were a literal value in the surrounding command. The syntax is $(command). For example, echo \"Today is $(date)\" runs the date command and inserts its output into the string, printing something like 'Today is Sat Jun 7 10:00:00 UTC 2026'.",
+      "tags": ["scripting", "bash", "variables"]
+    },
+    {
+      "id": "ch06-c18",
+      "front": "How does PowerShell differ architecturally from Bash?",
+      "back": "Bash passes streams of text between commands; you parse that text with tools like grep and awk to extract data. PowerShell passes objects with named properties between cmdlets — instead of parsing text, you access properties directly. PowerShell is deeply integrated with Windows system administration (Active Directory, Registry, Event Logs). Both share concepts of pipes, variables, loops, and conditionals, but the syntax and mental model differ significantly.",
+      "tags": ["powershell", "windows", "comparison"]
+    }
+  ]
+}

@@ -1,0 +1,101 @@
+{
+  "chapter": "ch30",
+  "cards": [
+    {
+      "id": "ch30-c01",
+      "front": "What is the OWASP Top Ten, and why is it authoritative?",
+      "back": "The OWASP Top Ten is a regularly updated consensus list of the ten most critical web application security risk categories, published by the Open Worldwide Application Security Project. It is considered authoritative because it is based on aggregated vulnerability data from hundreds of real-world organizations, making it a practical guide to what actually causes breaches rather than theoretical concerns.",
+      "tags": ["OWASP", "web-security"]
+    },
+    {
+      "id": "ch30-c02",
+      "front": "What is SQL injection, and what is the fundamental reason it works?",
+      "back": "SQL injection is an attack where user-controlled input is concatenated directly into a database query, causing the input to be interpreted as SQL syntax rather than literal data. It works because the database cannot distinguish between the intended query structure and the structure the attacker has injected — the boundary between data and code has collapsed.",
+      "tags": ["SQL-injection", "injection"]
+    },
+    {
+      "id": "ch30-c03",
+      "front": "What is a parameterized query and how does it prevent SQL injection?",
+      "back": "A parameterized query (also called a prepared statement) separates the SQL structure from the data: the query is compiled first with placeholders, then data is passed in separately through the database driver. The driver ensures the data is always treated as data — never as SQL syntax — no matter what characters it contains, making SQL injection impossible through that query.",
+      "tags": ["parameterized-queries", "SQL-injection-defense"]
+    },
+    {
+      "id": "ch30-c04",
+      "front": "What is stored XSS, and why is it more dangerous than reflected XSS?",
+      "back": "Stored (persistent) XSS is when a malicious script is saved to the server's database and served to every user who loads the affected page, automatically executing in their browsers. It is more dangerous than reflected XSS because it requires no individual targeting — a single submission can compromise every visitor to the page, potentially affecting thousands or millions of users.",
+      "tags": ["XSS", "stored-XSS"]
+    },
+    {
+      "id": "ch30-c05",
+      "front": "What is output encoding and how does it prevent XSS?",
+      "back": "Output encoding converts characters that have special meaning in HTML — like less-than, greater-than, and ampersand — into harmless HTML entities (like &lt; and &gt;) before rendering user-supplied data in a web page. When the browser sees these entities, it displays the characters as text rather than interpreting them as HTML or script tags, preventing injected code from executing.",
+      "tags": ["XSS-defense", "output-encoding"]
+    },
+    {
+      "id": "ch30-c06",
+      "front": "What is a Content Security Policy (CSP) and what web attack does it help mitigate?",
+      "back": "A Content Security Policy is an HTTP response header that tells the browser which script sources are permitted to execute. A strict CSP that allows scripts only from the same origin prevents inline injected scripts from running, even if an XSS vulnerability exists in the application. It is a defense-in-depth layer against cross-site scripting.",
+      "tags": ["CSP", "XSS-defense"]
+    },
+    {
+      "id": "ch30-c07",
+      "front": "What is CSRF (Cross-Site Request Forgery) and how is it different from XSS?",
+      "back": "CSRF tricks a victim's already-authenticated browser into sending a request to a web application that the victim did not intend — exploiting the browser's automatic cookie-sending behavior. Unlike XSS, the attacker never sees or steals the session token; they just cause the victim's browser to act. XSS injects code into a page; CSRF submits requests using the victim's session.",
+      "tags": ["CSRF", "web-attacks"]
+    },
+    {
+      "id": "ch30-c08",
+      "front": "How does a CSRF token defend against cross-site request forgery?",
+      "back": "A CSRF token is a random, per-session or per-form secret value that the server embeds in forms. When a form is submitted, the server checks that the token matches. An attacker making a cross-site request cannot read the CSRF token from the victim's page (due to the browser's same-origin policy), so they cannot include it. Without the correct token, the server rejects the request.",
+      "tags": ["CSRF-defense", "CSRF-token"]
+    },
+    {
+      "id": "ch30-c09",
+      "front": "What is an IDOR (Insecure Direct Object Reference) vulnerability?",
+      "back": "IDOR occurs when a web application uses a user-supplied identifier (like an account ID in a URL parameter) to access a resource without checking whether the requesting user is authorized to access that specific resource. An attacker can manipulate the identifier to access other users' data — the application performs the access but skips the authorization check.",
+      "tags": ["IDOR", "access-control"]
+    },
+    {
+      "id": "ch30-c10",
+      "front": "What is SSRF (Server-Side Request Forgery) and why is it especially dangerous in cloud environments?",
+      "back": "SSRF occurs when an attacker causes a server to make HTTP requests to attacker-specified destinations, including internal addresses unreachable from the internet. In cloud environments this is critical because cloud metadata services (like AWS's internal metadata endpoint) return sensitive credentials and are only reachable from within the cloud instance's network — making the vulnerable server a bridge to cloud account compromise.",
+      "tags": ["SSRF", "cloud-security"]
+    },
+    {
+      "id": "ch30-c11",
+      "front": "What is the SameSite cookie attribute and which attack does it mitigate?",
+      "back": "The SameSite attribute on a cookie instructs browsers not to send that cookie with requests initiated from a different site. When set to Strict or Lax, it prevents the session cookie from being included in cross-site requests, directly breaking CSRF attacks that rely on the browser automatically sending the session cookie with attacker-crafted requests.",
+      "tags": ["SameSite", "CSRF-defense", "cookies"]
+    },
+    {
+      "id": "ch30-c12",
+      "front": "What is DOM-based XSS, and what makes it harder to detect than stored or reflected XSS?",
+      "back": "DOM-based XSS is a variant where attacker-controlled data is processed by client-side JavaScript and inserted into the page's DOM without passing through the server. Because the malicious payload never reaches the server, server-side security controls and WAFs cannot inspect or block it. Detection requires auditing client-side JavaScript code for unsafe DOM manipulation.",
+      "tags": ["XSS", "DOM-XSS"]
+    },
+    {
+      "id": "ch30-c13",
+      "front": "What is the HttpOnly cookie flag and what does it protect against?",
+      "back": "The HttpOnly flag marks a cookie so that it cannot be read by JavaScript — only by the HTTP protocol. This means that even if an XSS vulnerability exists and attacker code runs in the victim's browser, it cannot steal the HttpOnly-protected session cookie. The cookie is still sent automatically with HTTP requests, but it is invisible to JavaScript.",
+      "tags": ["HttpOnly", "cookies", "XSS-defense"]
+    },
+    {
+      "id": "ch30-c14",
+      "front": "What real-world breach illustrated the danger of unpatched vulnerable web components, and what component was involved?",
+      "back": "The 2017 Equifax data breach, which exposed the personal information of approximately 147 million Americans, was caused by an unpatched vulnerability in the Apache Struts web framework (CVE-2017-5638). A patch had been available for months before the breach but was not applied. The incident is a canonical example of why keeping dependencies and frameworks updated is a critical security practice.",
+      "tags": ["equifax", "vulnerable-components", "real-world-examples"]
+    },
+    {
+      "id": "ch30-c15",
+      "front": "What is command injection and how does it differ from SQL injection?",
+      "back": "Command injection occurs when user input is incorporated into an operating system shell command, causing the shell to execute attacker-supplied commands on the server. SQL injection targets database queries; command injection targets the OS shell. Both share the same root cause — user data treated as code — but command injection typically leads directly to arbitrary command execution on the underlying server.",
+      "tags": ["command-injection", "injection"]
+    },
+    {
+      "id": "ch30-c16",
+      "front": "Why do SQL injection and XSS persist in new applications despite being well-understood for over 25 years?",
+      "back": "These vulnerabilities persist because their root cause is systemic rather than individual: developers under time pressure focus on functionality rather than adversarial inputs; security is often treated as someone else's responsibility; input validation and output encoding require discipline applied consistently across thousands of code paths; and frameworks that enforce safe defaults are not always used or are actively bypassed.",
+      "tags": ["root-cause", "secure-development"]
+    }
+  ]
+}
