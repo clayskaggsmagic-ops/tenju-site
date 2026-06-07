@@ -1,0 +1,157 @@
+{
+  "chapter": "ch46",
+  "questions": [
+    {
+      "id": "ch46-q01",
+      "type": "mcq",
+      "prompt": "Traditional signature-based antivirus is most effective against which type of threat?",
+      "choices": [
+        "Zero-day exploits that have never been seen before",
+        "Fileless malware that runs only in memory",
+        "Known malware that has an established signature in the AV database",
+        "Polymorphic malware that changes its code with each infection"
+      ],
+      "answer": 2,
+      "explanation": "Signature-based AV matches files and processes against a database of known attack patterns. It excels against known malware. Zero-days and polymorphic malware evade signatures because they do not match existing patterns. Fileless malware evades AV by not writing to disk where signatures are typically checked."
+    },
+    {
+      "id": "ch46-q02",
+      "type": "mcq",
+      "prompt": "Which of the following best describes the security benefit of EDR (Endpoint Detection and Response) over traditional antivirus?",
+      "choices": [
+        "EDR uses stronger encryption to protect the endpoint",
+        "EDR maintains continuous telemetry that enables real-time detection and forensic reconstruction of attacks",
+        "EDR is cheaper and faster than antivirus",
+        "EDR blocks all network traffic to the endpoint automatically"
+      ],
+      "answer": 1,
+      "explanation": "EDR's key value is continuous visibility: it records process events, file changes, and network connections, enabling both real-time detection and the forensic timeline reconstruction needed to understand a breach after the fact. AV provides point-in-time scanning without that depth of behavioral history."
+    },
+    {
+      "id": "ch46-q03",
+      "type": "short",
+      "prompt": "Why is patch management considered the single most impactful security action for most organizations? Give a real-world example to support your answer.",
+      "answer": "Most successful attacks exploit known vulnerabilities — ones for which a patch already exists. Patching closes these footholds before attackers use them. The WannaCry ransomware outbreak in 2017 demonstrates this: it used the EternalBlue exploit targeting a Windows vulnerability for which Microsoft had released a patch two months earlier. Organizations that applied the patch were largely unaffected; those that had not suffered devastating encryption of their files.",
+      "explanation": "A good answer states the statistic (most breaches exploit known, patchable vulnerabilities), explains the mechanism (patch closes the vulnerability), and uses the WannaCry example or a similar real-world case to make the point concrete."
+    },
+    {
+      "id": "ch46-q04",
+      "type": "mcq",
+      "prompt": "A newly discovered vulnerability has a CVSS score of 9.8 and affects a web server you operate that is exposed to the internet. How should you prioritize patching it?",
+      "choices": [
+        "Add it to the next quarterly patch cycle",
+        "Patch it within hours to days — it is a critical vulnerability on an exposed system",
+        "Wait for user reports of exploitation before patching to avoid disruption",
+        "Only patch if the vendor provides an emergency advisory"
+      ],
+      "answer": 1,
+      "explanation": "A CVSS score of 9.8 indicates a critical vulnerability. Combined with internet exposure, this is the highest-urgency patch scenario. Waiting for quarterly cycles, user-reported exploits, or vendor advisories all leave far too large a window for attackers who are actively scanning for and exploiting critical vulnerabilities, often within days of disclosure."
+    },
+    {
+      "id": "ch46-q05",
+      "type": "mcq",
+      "prompt": "Which of the following is the correct description of how ASLR (Address Space Layout Randomization) defeats memory exploitation?",
+      "choices": [
+        "It encrypts all data in memory so attackers cannot read it",
+        "It prevents programs from writing to memory they did not allocate",
+        "It randomizes the memory addresses where programs load, making it hard for exploit code to predict where to jump",
+        "It prevents any process from accessing memory belonging to another process"
+      ],
+      "answer": 2,
+      "explanation": "ASLR randomizes the layout of memory each time a program runs, so an exploit that hard-codes a memory address (like where a function sits in memory) will jump to the wrong place and fail. It does not encrypt memory, prevent buffer overflows from occurring (DEP/NX does more of that), or replace process isolation mechanisms."
+    },
+    {
+      "id": "ch46-q06",
+      "type": "short",
+      "prompt": "List five specific system hardening actions you would take on a Linux web server. For each action, briefly explain what attack it makes harder.",
+      "answer": "1. Disable all unnecessary services (e.g., FTP, Bluetooth daemon, print spooler) — closes ports and removes code that scanning and exploitation attacks could target. 2. Remove all unnecessary software packages — reduces the number of potentially vulnerable programs. 3. Enable and configure a host-based firewall (ufw/iptables) to allow only web traffic (port 80/443) from the internet and SSH only from the management network — limits what attackers can reach even if they find a vulnerability. 4. Disable the root account for SSH login and use a separate non-root user with sudo access — prevents attackers from directly authenticating as root even with a stolen SSH key. 5. Enable file integrity monitoring (FIM) with a tool like AIDE — detects if an attacker who gains access modifies system binaries or configuration files to maintain persistence.",
+      "explanation": "A good answer gives five distinct actions (not variations of one idea), names a specific attack scenario each counters, and demonstrates understanding that hardening is about reducing the attack surface across multiple dimensions."
+    },
+    {
+      "id": "ch46-q07",
+      "type": "mcq",
+      "prompt": "Application control (whitelisting) provides security through which mechanism?",
+      "choices": [
+        "Blocking programs that match known malware signatures",
+        "Scanning all program behavior for suspicious activities",
+        "Only allowing approved programs to execute, blocking everything else including unknown malware",
+        "Encrypting all program code so it cannot be modified by attackers"
+      ],
+      "answer": 2,
+      "explanation": "Application control inverts the AV model: instead of identifying and blocking known bad programs, it only permits known good ones. Any program not on the approved list — including novel malware with no signature — is blocked from running. This provides defense even against zero-day malware."
+    },
+    {
+      "id": "ch46-q08",
+      "type": "mcq",
+      "prompt": "A system was hardened securely when first deployed six months ago. An administrator recently made several configuration changes to troubleshoot a performance problem, and a software update also ran. What phenomenon best describes the current state of this system?",
+      "choices": [
+        "Patch debt",
+        "Configuration drift",
+        "Privilege escalation",
+        "Service minimization"
+      ],
+      "answer": 1,
+      "explanation": "Configuration drift is the gradual departure from the intended secure baseline caused by changes over time — admin troubleshooting, software updates, new installs. The system may have had its firewall rules relaxed, services re-enabled, or permissions changed during the troubleshooting process. Automated configuration management tools detect and remediate drift."
+    },
+    {
+      "id": "ch46-q09",
+      "type": "lab",
+      "prompt": "On your own Linux or macOS machine (or a VM), run the command 'ps aux' to list all running processes, and then run 'systemctl list-units --type=service --state=running' (Linux) or 'launchctl list' (macOS) to see active services. Identify at least three services or processes that are running and that you either do not recognize or that you believe might not be strictly necessary. Research each one. For a Linux system, you could also run 'ss -tuln' to see which ports are listening. This exercise builds the habit of auditing your attack surface. Do this only on your own machine.",
+      "answer": "You will likely find services like avahi-daemon (zero-configuration networking discovery — often unnecessary on servers), cups (printing — unnecessary if the machine has no printer), bluetooth daemon (unnecessary if no Bluetooth devices are used), or various vendor-specific services. Each of these represents a listening port or running process that could, in theory, be an attack vector. The goal is to understand what is running and disable what is not needed.",
+      "explanation": "This exercise makes the abstract concept of 'attack surface' tangible by showing the student the actual running services on their own machine. It builds the habit of curiosity about what is running and why, which is foundational to the system administrator's security mindset."
+    },
+    {
+      "id": "ch46-q10",
+      "type": "mcq",
+      "prompt": "File integrity monitoring (FIM) is most useful for detecting which type of attacker activity?",
+      "choices": [
+        "Password brute-force attacks against the SSH service",
+        "Port scanning and network enumeration",
+        "Unauthorized modification of system files, such as replacing a binary with a backdoored version",
+        "Malware that runs entirely in memory without writing files"
+      ],
+      "answer": 2,
+      "explanation": "FIM detects changes to files by comparing current hashes against known-good hashes. Its primary value is catching attackers who modify OS binaries, configuration files, or web application files after gaining access. Brute-force attacks are detected by authentication logs; port scanning is detected at the network level; fileless malware (by definition) does not write files, so FIM cannot detect it."
+    },
+    {
+      "id": "ch46-q11",
+      "type": "short",
+      "prompt": "Explain why disabling the root account for direct SSH login is a security improvement, and what the alternative secure approach should be.",
+      "answer": "Direct root SSH login is dangerous because: root is a known account name that every attacker tries; a successful brute-force or credential-stuffing attack against root gives immediate full control of the system. The secure alternative is to create a non-root user account for SSH login, and grant that account the ability to execute specific privileged commands through sudo — with logging of what commands are run. Attackers must now compromise a non-default username AND find a way to escalate privileges, rather than having a direct path to full system control.",
+      "explanation": "A good answer explains the two risks (known username target + immediate full access) and describes the sudo-based alternative, ideally mentioning that sudo logs all elevated commands, providing an audit trail."
+    },
+    {
+      "id": "ch46-q12",
+      "type": "mcq",
+      "prompt": "Which of the following scenarios does DEP (Data Execution Prevention / NX) specifically prevent?",
+      "choices": [
+        "An attacker reading sensitive data from a memory region belonging to another process",
+        "An attacker injecting shellcode into a data buffer and then causing the CPU to execute it",
+        "An attacker running malware that was downloaded as a file to disk",
+        "An attacker brute-forcing a password hash to recover the original password"
+      ],
+      "answer": 1,
+      "explanation": "DEP/NX marks memory regions as either writable (data) or executable (code), but not both. The classic buffer overflow technique writes attacker code into a data buffer and then redirects execution to it. DEP prevents this by causing the CPU to refuse to execute code in a data-marked region. It does not prevent memory reads from other processes (that is a process isolation problem), block file-based malware, or protect passwords."
+    },
+    {
+      "id": "ch46-q13",
+      "type": "short",
+      "prompt": "An organization has an old Windows 2008 server running a critical legacy application that cannot be upgraded and no longer receives security patches from Microsoft. The application must remain running. Describe at least three compensating controls that could reduce the risk.",
+      "answer": "Compensating controls for an unpatched legacy server: 1. Network segmentation — place the server on an isolated VLAN with strict firewall rules that only allow the specific traffic required for the legacy application; no general internet access. 2. Enhanced monitoring — ensure the server's logs are shipped to a central SIEM in real time and alert on any unusual activity, since you cannot rely on the OS being secure. 3. Disable all unnecessary services on the server — reduce the attack surface to the bare minimum even if you cannot patch. 4. Application whitelisting — if possible, lock the server to run only the specific legacy application and nothing else. 5. Place the server behind a WAF or reverse proxy that can inspect traffic before it reaches the unpatched system.",
+      "explanation": "A good answer acknowledges that patching is not possible and proposes controls from multiple layers (network, host, monitoring). The key insight is that compensating controls try to reduce exposure (segmentation), limit what an attacker can do if they get in (service minimization, application control), and ensure fast detection (monitoring)."
+    },
+    {
+      "id": "ch46-q14",
+      "type": "mcq",
+      "prompt": "Why are endpoint security logs most valuable when shipped to a centralized collector rather than stored only on the endpoint itself?",
+      "choices": [
+        "Central storage compresses the logs to use less disk space",
+        "An attacker with admin access to the endpoint can delete or modify local logs, but cannot alter logs already shipped to a system they do not control",
+        "Centralized logs are analyzed faster because of more powerful hardware",
+        "Shipping logs externally is required by law in most jurisdictions"
+      ],
+      "answer": 1,
+      "explanation": "An attacker who achieves administrator or root access can delete or overwrite local logs to cover their tracks. Logs that have already been shipped to a centralized system the attacker does not control cannot be retroactively deleted. This preserves the evidence needed for incident response and forensics, and ensures defenders have visibility even on a fully compromised endpoint."
+    }
+  ]
+}

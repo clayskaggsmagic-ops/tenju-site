@@ -1,0 +1,113 @@
+{
+  "chapter": "ch27",
+  "cards": [
+    {
+      "id": "ch27-c01",
+      "front": "What is the principle of least privilege?",
+      "back": "Every user, process, or component should have only the minimum permissions needed for its legitimate function, for only as long as needed. It limits blast radius: a compromised component can cause no more damage than it has permission to cause.",
+      "tags": ["least-privilege", "principle", "blast-radius"]
+    },
+    {
+      "id": "ch27-c02",
+      "front": "What is blast radius in security?",
+      "back": "Blast radius is the scope of damage that results when a component is compromised. A process with minimal permissions has a small blast radius; one running as root has a system-wide blast radius. Least privilege minimizes blast radius.",
+      "tags": ["blast-radius", "least-privilege", "impact"]
+    },
+    {
+      "id": "ch27-c03",
+      "front": "What is defense in depth?",
+      "back": "The practice of implementing multiple independent security controls so that failure of any single control does not lead to total failure. The key word is independent — layers that share a common failure mode are not really independent.",
+      "tags": ["defense-in-depth", "layered-security", "resilience"]
+    },
+    {
+      "id": "ch27-c04",
+      "front": "What does 'fail securely' (or 'fail safe') mean?",
+      "back": "When a security control fails or encounters an unexpected condition, it should default to the more secure state — typically denying access. A failed authentication middleware should reject requests, not silently pass them through.",
+      "tags": ["fail-securely", "fail-safe", "default-deny"]
+    },
+    {
+      "id": "ch27-c05",
+      "front": "What is 'failing open,' and why is it dangerous?",
+      "back": "Failing open means that when a security control fails, it defaults to permitting access. This is dangerous because an attacker can exploit the failure condition to bypass the control — crashing or overloading it becomes an attack technique.",
+      "tags": ["fail-open", "failure-mode", "vulnerability"]
+    },
+    {
+      "id": "ch27-c06",
+      "front": "What is the perimeter model of network security, and why is it no longer sufficient?",
+      "back": "The perimeter model treats the inside of a corporate network as trusted and the outside as hostile. It is insufficient because the perimeter has dissolved: employees work remotely, apps live in the cloud, and attackers who breach the perimeter encounter no further access controls.",
+      "tags": ["perimeter-model", "zero-trust", "network"]
+    },
+    {
+      "id": "ch27-c07",
+      "front": "What is zero trust, and what is its core idea?",
+      "back": "Zero trust is the principle that trust is never assumed based on network location. Every request, from every subject, to every resource, must be authenticated and authorized explicitly — regardless of whether it comes from inside or outside the network. 'Never trust, always verify.'",
+      "tags": ["zero-trust", "authentication", "authorization"]
+    },
+    {
+      "id": "ch27-c08",
+      "front": "What is 'assume breach' in the zero-trust mindset?",
+      "back": "Assume breach means designing systems as if an attacker is already inside the network. Instead of relying on keeping attackers out, you ask: if one of my systems is already compromised, what can the attacker reach? Then you reduce that exposure.",
+      "tags": ["assume-breach", "zero-trust", "lateral-movement"]
+    },
+    {
+      "id": "ch27-c09",
+      "front": "What is threat modeling?",
+      "back": "Threat modeling is a structured process for identifying what could go wrong with a system before it is built or deployed. It produces a prioritized list of threats and associated controls, enabling security to be designed in rather than bolted on afterward.",
+      "tags": ["threat-modeling", "proactive", "design"]
+    },
+    {
+      "id": "ch27-c10",
+      "front": "What does STRIDE stand for, and what is it used for?",
+      "back": "STRIDE is a threat modeling mnemonic: Spoofing, Tampering, Repudiation, Information Disclosure, Denial of Service, Elevation of Privilege. It provides a systematic way to identify threats for each component in a system.",
+      "tags": ["stride", "threat-modeling", "mnemonic"]
+    },
+    {
+      "id": "ch27-c11",
+      "front": "What is the principle of economy of mechanism?",
+      "back": "Security-critical designs should be as simple as possible. Complexity is the enemy of security: complex systems have more places to hide bugs and more unexpected interactions. When two designs achieve the same security goal, prefer the simpler one.",
+      "tags": ["economy-of-mechanism", "simplicity", "saltzer-schroeder"]
+    },
+    {
+      "id": "ch27-c12",
+      "front": "What is Kerckhoffs's principle (also known as open design)?",
+      "back": "A system's security should not depend on the secrecy of its design — only on the secrecy of its key or credential. Even if an attacker knows exactly how the system works, they should not be able to break it without the secret. Security through obscurity is not a strategy.",
+      "tags": ["kerckhoffs", "open-design", "security-through-obscurity"]
+    },
+    {
+      "id": "ch27-c13",
+      "front": "What is the principle of complete mediation?",
+      "back": "Every access to every object must be checked for authorization every time — not just at login or the first access. Caching an authorization decision is dangerous because permissions may have changed since the last check.",
+      "tags": ["complete-mediation", "authorization", "saltzer-schroeder"]
+    },
+    {
+      "id": "ch27-c14",
+      "front": "What is psychological acceptability in security design?",
+      "back": "Security mechanisms should be understandable and easy enough to use that people actually use them correctly. If the secure path is harder than the insecure path, users will take shortcuts. The best security is invisible or trivially easy to follow.",
+      "tags": ["psychological-acceptability", "usability", "human-factor"]
+    },
+    {
+      "id": "ch27-c15",
+      "front": "What is 'security through obscurity,' and why is it not a security strategy on its own?",
+      "back": "Security through obscurity means relying on the fact that an attacker does not know how your system works. It is not a strategy because attackers eventually discover designs through reverse engineering, leaks, or insider knowledge — and when they do, there is no remaining defense.",
+      "tags": ["security-through-obscurity", "open-design", "anti-pattern"]
+    },
+    {
+      "id": "ch27-c16",
+      "front": "What does it mean that 'security is a property of a whole system'?",
+      "back": "Security cannot be added to a system in isolation. It depends on all components working together, including the people using it, the processes surrounding it, and the technology implementing it. A strong component in a weak system is still a weak system.",
+      "tags": ["holistic-security", "system-property", "mental-model"]
+    },
+    {
+      "id": "ch27-c17",
+      "front": "What is an adversarial mindset, and why do security professionals cultivate it?",
+      "back": "An adversarial mindset is the habit of asking 'how would I attack this?' as a diagnostic tool for finding weaknesses. Like a structural engineer imagining bridge failures, a security professional imagines how an attacker would think about and probe a system — in order to fix problems before real attackers find them.",
+      "tags": ["adversarial-mindset", "threat-modeling", "defense"]
+    },
+    {
+      "id": "ch27-c18",
+      "front": "What is residual risk?",
+      "back": "Residual risk is the risk that remains after security controls have been applied. No control eliminates a threat entirely; controls reduce likelihood or impact. The decision about how much residual risk to accept should be made explicitly by leadership, not hidden in technical choices.",
+      "tags": ["residual-risk", "risk", "governance"]
+    }
+  ]
+}

@@ -1,0 +1,263 @@
+Chapter 36. Scanning and Enumeration.
+
+Moving from Gathering to Probing.
+
+In Chapter 35, we traced the art of passive reconnaissance — the patient, invisible intelligence-gathering that happens before an attacker ever makes direct contact with a target. We saw how much an attacker can learn from public sources alone: domain names, IP address ranges, software stacks, employee profiles, and sometimes even exposed credentials.
+
+But passive reconnaissance has a ceiling. It can tell you that a company owns the IP address range beginning with one ninety-two dot one sixty-eight dot ten, but it can't tell you which specific hosts in that range are alive and listening. It can tell you that the company runs a VPN server, but not which version of the VPN software is installed, or whether that specific version has a known vulnerability. To answer those questions, the attacker has to make direct contact — to send probes and observe the responses.
+
+That direct-contact phase is called scanning and enumeration, and it corresponds to the tail end of the reconnaissance phase in the Cyber Kill Chain (Chapter 34). Scanning discovers what exists. Enumeration discovers what those things are and what they reveal. Together they complete the intelligence picture that positions an attacker for the exploitation phase we'll study in Chapter 37.
+
+The safety reminder applies with particular force here: scanning and enumeration send packets to target systems. This is active reconnaissance, and doing it to systems you don't own or haven't been explicitly authorized to test is illegal. It is also detectable — logs are created on the target side, and well-configured security tools will flag unusual scanning behavior. Throughout this chapter, all exercises are conducted on your own isolated systems or on deliberately vulnerable practice platforms with explicit authorization. We'll say so each time.
+
+What Is a Port and Why Does It Matter for Scanning?.
+
+To understand scanning, we need to anchor firmly in something we learned in Chapter 14: ports. Let's revisit that concept with fresh eyes now that we're thinking like an attacker.
+
+Imagine a large hotel. The hotel has one street address — one IP address. But it has many different rooms, each with its own number. When you book a room, you tell the hotel which room number you're going to, and the staff direct you there. When a client program on one computer wants to connect to a server on another, the IP address is the hotel address, and the port number is the room number.
+
+Each service running on a server listens for incoming connections on a specific port number. Port numbers range from zero to sixty-five thousand five hundred thirty-five. The well-known ports — numbers zero through one thousand twenty-three — are standardized: port eighty is HTTP web traffic, port four hundred forty-three is HTTPS encrypted web traffic, port twenty-two is SSH (Secure Shell, used for encrypted remote command-line access to Unix-like systems), port twenty-five is SMTP for outgoing email, port fifty-three is DNS, port three thousand three hundred eighty-nine is Microsoft's Remote Desktop Protocol.
+
+A server with multiple services running is like a hotel with multiple rooms where different events are happening — a conference in room 80, a secret meeting in room 443, administrative offices in room 22. An attacker performing a port scan is essentially knocking on every door in the hotel to see which ones open, who answers, and what's inside.
+
+When scanning reveals an open port, that's a finding of real significance: it means a service is running and accepting connections on that port. Every open port is a potential attack surface — a place where a vulnerability in the running service could be exploited.
+
+TCP Scanning: The Three-Way Handshake and What It Reveals.
+
+Most internet services run over TCP — the Transmission Control Protocol we studied in Chapter 14. TCP is connection-oriented, which means two systems have to complete a handshake before they can exchange data. This handshake is the key to how most port scanning works.
+
+The TCP handshake has three steps: first, the client sends a packet with a SYN flag set — short for "synchronize," which means "I want to connect." Second, if the server has a service listening on that port, it replies with a SYN-ACK — "I acknowledge your request, I'm ready." Third, the client sends an ACK — "acknowledged" — and the connection is established.
+
+A port scanner works by sending SYN packets to each port on the target and observing the response. If a SYN-ACK comes back, the port is open — a service is running there. If a RST packet comes back — RST stands for "reset" — the port is closed, but the host is alive. If there's no response at all, the port may be filtered by a firewall that is silently dropping the probe packets.
+
+This "SYN-ACK means open, RST means closed, silence means filtered" logic is the foundation of most scanning tools. Understanding it helps you read scan results intelligently.
+
+The Connect Scan.
+
+The simplest type of TCP scan is called a full connect scan, or TCP connect scan. The scanner completes the entire three-way handshake with every open port — just like a normal client would. This is the most reliable scan type because it works even without special operating system privileges, and the response is unambiguous. However, it's also the most detectable: the target's logs will show completed connection attempts from the scanner's IP address, even if the connection is immediately closed after the handshake.
+
+The SYN Scan (Stealth Scan).
+
+A more subtle variant is the SYN scan, sometimes called a "half-open" scan or "stealth scan." Instead of completing the handshake, the scanner sends the initial SYN, and when it receives a SYN-ACK back (indicating an open port), it immediately sends a RST — resetting the connection before it's fully established. This prevents the full connection from being logged on many older systems, since the connection was never fully open from the application's perspective.
+
+Modern operating systems and security tools have largely closed this detection gap — a stream of SYN packets from a single source to many ports is a recognizable scanning signature regardless of whether the handshakes complete. But the SYN scan remains the default in many scanning tools because it's faster and lighter than the full connect scan.
+
+UDP Scanning.
+
+Many important services run over UDP — the User Datagram Protocol, also from Chapter 14 — instead of TCP. DNS uses UDP for most queries. SNMP (the Simple Network Management Protocol, used for network device management) uses UDP. DHCP uses UDP. Network time servers use UDP. Scanning UDP ports is more challenging because UDP, being connectionless, doesn't have the three-way handshake. There's no SYN-ACK equivalent.
+
+When you send a UDP probe to a closed port, the target host typically sends back an ICMP "port unreachable" message. But when you probe an open UDP port, the response depends entirely on the service: some services respond to a probe with valid service data, while others simply don't respond at all. If there's no response, the scanner can't easily tell whether the port is open-and-silent or filtered by a firewall — so UDP scanning results often show ports as "open or filtered," which is less precise than TCP results.
+
+UDP scanning is slower than TCP scanning and produces noisier results, but skipping it means missing real services. A complete port scan covers both TCP and UDP.
+
+Introducing nmap: The Network Mapper.
+
+No tool is more central to network scanning than nmap — the Network Mapper. It is free, open-source, runs on Windows, macOS, and Linux, and has been maintained by the security community since 1997. Professional penetration testers, network administrators, and security researchers all use it routinely. Understanding nmap conceptually — what it's doing and what its output means — is an essential skill.
+
+nmap's basic operation is to take a target (which can be a single IP address, a range of addresses, a domain name, or a network expressed in CIDR notation — the slash notation we met in Chapter 13) and a set of ports to scan, send the appropriate probes, collect the responses, and produce a structured report of what it found.
+
+Let's think through what a typical nmap output looks like. Imagine you run a scan against a single host — a server on your own home network, as a safe practice. nmap might produce a report that shows, in plain English, something like the following: the host is up, and the scan found six open ports. Port twenty-two is open and running SSH. Port eighty is open and running HTTP. Port four hundred forty-three is open and running HTTPS. Port three thousand three hundred six is open and running MySQL, a popular database. Port five thousand is open, service unknown. Port eight thousand and eighty is open, running an HTTP alternate.
+
+Each of those findings tells a story. Port twenty-two tells you SSH remote access is enabled — useful for the administrator who needs to manage the server remotely, but also a potential brute-force target (Chapter 38). Port three thousand three hundred six says MySQL is exposed on the network — if that's supposed to be an internal database, this is a misconfiguration: databases generally should not be directly accessible from the outside network. Port five thousand running an unknown service is worth investigating further.
+
+This kind of structured picture — knowing exactly which services are running and where — is exactly what an attacker needs to plan their next move, and exactly what a defender needs to audit their own exposure.
+
+Common nmap Scan Types.
+
+nmap supports many scan types, and knowing their names and purposes helps you read documentation, understand penetration test reports, and communicate with security professionals.
+
+The SYN scan, in nmap's notation specified with the flag -sS, is the default scan type when nmap is run with administrator privileges. It performs the half-open scanning we described earlier: sending SYN packets and noting which ports reply with SYN-ACK. It's fast and relatively quiet, though not invisible to modern security monitoring.
+
+The TCP connect scan, specified with -sT, performs full three-way handshake connections. It's slower but works without elevated privileges and is used when administrator rights aren't available.
+
+The UDP scan, specified with -sU, probes UDP ports. It's slower than TCP scans and results in more "open or filtered" ambiguity.
+
+The version detection scan, specified with -sV, goes a step further than simply finding open ports: it tries to determine exactly which software and version is running on each open port. It does this by sending service-specific probes and analyzing the responses. If a port is running an SSH server, nmap will try to elicit the SSH banner — the greeting message SSH servers send when a client connects — which typically includes the software name and version number. Knowing that a server is running "OpenSSH 7.4" rather than just "SSH" lets an attacker check whether that specific version has known vulnerabilities.
+
+The OS detection scan, specified with -O, attempts to identify the operating system of the target host by analyzing subtle differences in how different operating systems implement the TCP/IP stack. Different operating systems respond to certain unusual packets in slightly different ways — these differences are called a TCP/IP fingerprint. Based on a database of known fingerprints, nmap can often identify not just whether the target is Linux or Windows, but often the specific version — "Linux 4.15-5.6" or "Windows Server 2019." Knowing the operating system tells an attacker which vulnerability classes are relevant and which privilege escalation techniques might work.
+
+The aggressive scan, specified with -A, combines OS detection, version detection, script scanning, and traceroute — traceroute being a technique that maps the network path from the scanner to the target — into one comprehensive scan. It's thorough but loud: it generates significant traffic and is virtually certain to be detected by any active monitoring system.
+
+nmap also has a scripting engine — the Nmap Scripting Engine, often abbreviated NSE — that allows users to run specialized scripts against targets. Scripts exist for hundreds of purposes: checking whether a service has a specific known vulnerability, testing for common misconfigurations, extracting information from services, and more. This makes nmap extensible beyond a simple port scanner into a lightweight vulnerability assessment tool.
+
+What Is Enumeration?.
+
+Scanning tells you what ports are open and what services are running. Enumeration takes the next step: it extracts specific information from those services. Think of scanning as finding which rooms in the hotel are occupied, and enumeration as peeking through the keyhole to see who's inside and what they have with them.
+
+Enumeration differs from scanning in that it involves more interactive communication with each discovered service — asking it questions and recording what it reveals. Let's walk through enumeration of several common service types.
+
+Web Server Enumeration.
+
+If scanning reveals an HTTP or HTTPS service (ports eighty or four hundred forty-three), the next step is enumerating what the web server exposes. This involves several techniques.
+
+Banner grabbing means connecting to the web server and reading the response headers it sends back. A typical HTTP response header from a web server includes a "Server:" field that may read something like "Apache 2.4.41" or "nginx 1.18.0" — revealing the web server software and version. Some administrators configure their servers to hide or falsify this information, but many don't.
+
+Directory and file enumeration means systematically requesting paths on the web server to discover pages and resources that aren't linked from the main navigation. Tools like gobuster and ffuf (which stands for Fuzz Faster U Fool — a playful name for a serious tool) work by taking a long list of common directory and file names — admin, login, backup, config, uploads, test, api — and requesting each one from the web server. If the server returns a "200 OK" response instead of a "404 Not Found" response, that path exists and deserves investigation.
+
+Common discoveries during directory enumeration include administrative interfaces that should require authentication but don't, backup files containing source code or configuration with credentials in plain text, development or test pages left accessible in production environments, and API endpoints that reveal application functionality.
+
+Web technology fingerprinting uses the content of the web pages themselves — the HTML structure, the JavaScript libraries included, cookies set by the server, response headers — to identify the underlying technologies. Tools like WhatWeb and Wappalyzer automate this. Knowing that a website is built on WordPress version six-point-one, or that it uses a specific version of a popular shopping cart plugin, immediately tells an attacker whether there are known public vulnerabilities for that specific version.
+
+SMB and Windows Network Enumeration.
+
+SMB stands for Server Message Block — the protocol that Windows systems use to share files, printers, and other resources over a network. SMB runs on TCP port four hundred forty-five (and historically on port one hundred thirty-nine). When SMB is exposed on a network, it can be enumerated to reveal a great deal about the Windows environment.
+
+SMB enumeration can reveal: the names of shared folders and drives (file shares), user account names on the system, the Windows version and patch level, the system's domain membership (whether it belongs to a Windows Active Directory domain — we met domains briefly in Chapter 25 in the context of authorization), and local and domain group memberships.
+
+This information is essential for planning post-exploitation activity. Knowing the user account names lets an attacker attempt password attacks against those accounts (Chapter 38). Knowing the domain structure tells an attacker how to move laterally toward high-value targets like domain controllers. Knowing the Windows version and patch level tells an attacker whether unpatched local privilege escalation vulnerabilities might work.
+
+Tools like enum4linux-ng, CrackMapExec, and others automate Windows and SMB enumeration as part of authorized penetration tests.
+
+SNMP Enumeration.
+
+SNMP — the Simple Network Management Protocol — is a UDP-based protocol (typically port one hundred sixty-one) used to monitor and manage network devices: routers, switches, printers, and servers. It's designed so that a network management system can query any network device for information about its status, performance, and configuration.
+
+The problem from a security perspective is that older versions of SNMP — SNMPv1 and SNMPv2c — use a ridiculously weak authentication mechanism called a community string. A community string is essentially a shared password that grants read-only (or read-write) access to the device's entire SNMP data — and the default community string on many devices out of the factory is simply "public." An attacker who finds a device responding to SNMP on port one-sixty-one and can guess or try the default community string can extract enormous amounts of information: the complete routing table, the list of running processes, all configured interfaces and their IP addresses, the list of installed software, and sometimes even user account information.
+
+Enumerating SNMP on authorized networks during penetration tests regularly turns up critical findings. Network administrators often enable SNMP for monitoring purposes and never change the default community string — leaving a master key to device configuration sitting openly accessible on the network.
+
+DNS Enumeration.
+
+DNS enumeration, which we introduced in Chapter 35, becomes a deeper activity during the scanning phase. Zone transfer attempts — querying the target's DNS servers directly to see if they'll hand over their entire zone file — are active reconnaissance because they send a direct query to the target's DNS servers. Tools like dig (a command-line DNS query tool included with most Unix-like systems) and dnsenum automate this.
+
+Beyond zone transfers, DNS enumeration includes trying to perform reverse DNS lookups — querying to find the domain name associated with each IP address in the target's range. If an IP address resolves to "db01.internal.company.com," you've just learned that this is probably a database server and that it's named to suggest it's the first of several. Reverse DNS records (called PTR records) are often configured even for internal, non-public servers, because they help with network management — and they can be queried by anyone.
+
+Vulnerability Scanning.
+
+Scanning discovers what's running. Enumeration learns the details. The logical next step is vulnerability scanning — automatically checking whether the discovered services have known vulnerabilities.
+
+Vulnerability scanners are tools that maintain databases of known vulnerabilities — typically referenced by their CVE number (Common Vulnerabilities and Exposures, the industry-standard identifier for documented software flaws) — and test each discovered service against relevant checks.
+
+Nessus, developed by Tenable, is the most widely used commercial vulnerability scanner in enterprise environments. OpenVAS is its open-source counterpart. Both work by connecting to each service, running appropriate probes, and comparing results to their vulnerability databases. A vulnerability scanner might determine that an SSH server is running a version of OpenSSH that has a known authentication bypass vulnerability — and report that finding with its CVE identifier, severity rating, and remediation guidance.
+
+It's important to understand what vulnerability scanners are and aren't. They are excellent at finding known vulnerabilities in services they can identify. They are not good at finding novel ("zero-day") vulnerabilities, logic flaws in application design, or vulnerabilities in custom code. A vulnerability scanner check is a first pass, not a complete security assessment.
+
+Vulnerability scanning is also particularly sensitive from a legal and ethical standpoint. Because scanners actively probe services — and some probes can cause crashes or unexpected behavior in vulnerable systems — running a vulnerability scan against systems you don't own is particularly dangerous legally, even more so than simple port scanning. Never run vulnerability scans against systems without explicit written authorization specifying that vulnerability scanning is in scope.
+
+Network Topology Mapping.
+
+Scanning individual hosts is valuable, but attackers and defenders also care about the relationships between hosts — how the network is organized, where the routers and firewalls are, which segments can communicate with which others.
+
+Traceroute is a tool — available on virtually every operating system — that maps the network path from your machine to a target by sending packets with progressively increasing "time-to-live" values. A packet's time-to-live — TTL — is a counter that decrements each time the packet passes through a router. When a packet's TTL reaches zero, the router discards it and sends back an ICMP "time exceeded" message identifying itself. By systematically recording which routers reply at each TTL value, traceroute builds a picture of the network hops between source and destination.
+
+This tells an attacker — and a defender doing self-assessment — something about the network topology: how many routers stand between the internet and the target, where in the network path the firewall appears, and what IP addresses the intermediate routers use. In combination with other scanning data, topology mapping builds a more complete picture of the network architecture.
+
+nmap includes traceroute functionality in its aggressive scan mode, and dedicated tools like MTR (My TraceRoute) provide more detailed path analysis.
+
+Evasion: How Attackers Try to Avoid Detection During Scanning.
+
+Modern network security tools — intrusion detection systems, intrusion prevention systems, and security information and event management platforms (we'll meet these in Chapters 45 and 47) — are specifically designed to detect scanning activity. Defenders need to understand how attackers try to evade these controls, because evasion techniques are a cat-and-mouse game that shapes how monitoring tools are built.
+
+Timing manipulation is the simplest evasion technique. Instead of scanning thousands of ports as fast as possible — which generates a distinctive spike in network traffic — an attacker can slow the scan dramatically, spacing probes minutes or hours apart. A scan that normally takes seconds might be spread over days or weeks. This low-and-slow approach can evade rate-based detection rules that trigger on "too many connection attempts per second," though it significantly extends the time required to gather information.
+
+Fragmentation means splitting probe packets into very small fragments that reassemble into the full packet at the target. Some older intrusion detection systems inspect packets individually rather than reassembling fragments, so they fail to recognize the scanning pattern in the fragmented traffic. Modern systems reassemble fragments before inspection, largely neutralizing this technique.
+
+Decoy scanning means sending probes from multiple spoofed source IP addresses simultaneously alongside the real scanner's probes. If a security system sees port scan traffic appearing to come from fifty different IP addresses at once, it's harder to identify the real scanner among the decoys. This technique works against simple IP-address-based detection but is harder to maintain undetected when actual connections need to be established.
+
+Source port manipulation means using specific source port numbers that are known to bypass certain firewall rules. Some firewalls historically allowed traffic with source port 53 (DNS) unconditionally, assuming it was legitimate DNS traffic. Scanners that use source port 53 for their probes could slip through such rules.
+
+Defenders counter these evasion techniques by building detection rules that look for patterns beyond raw speed — cumulative port scan attempts from a single IP, unusual scan patterns, time-based correlation across extended periods, and behavioral baselines that flag deviations even at low rates. This is part of why effective security monitoring (Chapter 47) requires sophisticated tools rather than simple firewall rules.
+
+What Good Scan Results Look Like: A Defender's Walk-Through.
+
+Let's build intuition by walking through what a defender should see when they run a scan against their own network and how to interpret the findings.
+
+Imagine a small organization scans their own internet-facing systems and receives results showing these open ports across three different IP addresses.
+
+The first IP address shows ports twenty-two (SSH), eighty (HTTP), and four hundred forty-three (HTTPS) open. This is a typical web server configuration. The version scan reveals the web server is running an older version of Apache. This is a finding: the server should be updated to remove known vulnerabilities in that specific version.
+
+The second IP address shows port three thousand three hundred eighty-nine (Remote Desktop Protocol, often called RDP) open to the public internet, running on a Windows Server. This is a serious finding. RDP is a remote-access service designed for administrators, but exposing it directly to the internet means every malicious actor on earth can attempt to log in. RDP has also had several critical remote vulnerabilities over the years, including a devastating one nicknamed BlueKeep. This port should be firewalled from the public internet immediately and accessed only through a VPN.
+
+The third IP address shows port one sixty-one (SNMP) open over UDP, responding to the community string "public." This is a critical finding: the device is broadcasting its complete configuration to anyone who asks.
+
+This kind of systematic scan-and-review is exactly what attackers do to find targets — and exactly what defenders should do first to find and fix their own weaknesses before attackers find them.
+
+How Defenders Detect and Respond to Scanning.
+
+Defenders who understand scanning activity can build detection and response capabilities appropriate to their environment.
+
+Network intrusion detection systems — often called IDS, which we'll study in detail in Chapter 45 — can be configured to flag port scan signatures: a single IP address attempting to connect to many ports in rapid succession. Tools like Snort and Suricata include rules specifically for detecting nmap scan patterns, including variations like SYN scans, version detection probes, and script scanner traffic.
+
+Firewalls — the basic network security control we'll examine in Chapter 45 — are the first line of defense against external scanning. A well-configured external firewall should have a default-deny policy: only the specific ports and services that legitimately need to be internet-accessible should be open. Everything else should be silently dropped (filtered) or actively rejected. A good test of firewall configuration is running an external port scan from an authorized position and verifying that only the expected ports are reachable.
+
+Honeypots are a more sophisticated technique: deliberately exposed systems or services that have no legitimate use but are designed to attract attackers. Any connection to a honeypot is, by definition, suspicious — no legitimate user should ever connect to a system that does nothing real. Honeypots can detect both scanning activity and later attack stages, and they provide valuable information about attacker techniques. We'll meet honeypots again in Chapter 49 on threat intelligence.
+
+Logging and alerting from firewall, IDS, and server logs should be aggregated into a Security Information and Event Management platform — known as SIEM — which correlates events across many sources. A well-tuned SIEM can identify distributed scans that are too slow to trigger any single rate-based rule, by correlating low-rate probes from the same source IP over extended time periods. We'll study SIEM in Chapter 47.
+
+Network segmentation — dividing the network into isolated zones with firewalls between them — limits how far a successful scan can reach. An attacker who scans from the internet can only see internet-facing systems. If they gain access to one zone and attempt to scan further, internal firewalls should limit what they discover in the next zone. This limits the value of scanning as an intelligence source for a partially-compromised attacker, and it's a key architectural defense covered in Chapter 44.
+
+Safe Practice: Running Scans on Your Own Equipment.
+
+If you're serious about understanding scanning and enumeration, you need to practice with real tools. Here is a completely safe approach using your own equipment.
+
+The simplest starting point is scanning your own home network router and connected devices. On a home network, the router usually occupies the gateway address — typically something in the range of one ninety-two dot one sixty-eight dot one dot one. You can scan your router (to see what management interfaces are open), your own computer, or any other device you own on the same network. All of this is legal because you own both the scanner and the target.
+
+A better practice environment is a virtual machine. A virtual machine is a software-simulated computer that runs inside your real computer, isolated from the rest of your network. You can install a deliberately vulnerable practice operating system — Metasploitable, for example, is a Linux distribution intentionally configured with dozens of vulnerabilities specifically for security education — in a virtual machine and scan and enumerate it with complete safety. The vulnerable machine can't reach the internet and can't affect your real systems.
+
+Online practice platforms like TryHackMe provide pre-built, authorized virtual environments specifically designed for learning scanning and enumeration. They have structured learning paths that walk you through exactly these concepts using real tools against legal targets.
+
+When practicing scanning, always verify your target before running a scan. A common mistake among students is accidentally scanning a neighboring IP address — belonging to a neighbor's router or an ISP infrastructure device — instead of their own equipment. Virtual machine environments eliminate this risk because the targets are entirely internal.
+
+The Enumeration-to-Exploitation Pipeline.
+
+Let's close by seeing how scanning and enumeration directly feed into the next kill-chain phase: exploitation (Chapter 37).
+
+The goal of all the activity in this chapter is to build an answer to the question: "What can I exploit here?" Every open port is a candidate. Every identified software version creates a checkable CVE list. Every discovered username is a candidate for a password attack. Every exposed service with a default configuration is a potential immediate compromise.
+
+A professional penetration tester completing the scanning and enumeration phase will have a prioritized list of findings: critical items (services with high-severity known vulnerabilities, services exposed that shouldn't be internet-accessible, default credentials verified), high-severity items (services with medium-severity known vulnerabilities, outdated software versions, unnecessary exposure), and information findings (versions identified, user accounts discovered, technology stack mapped).
+
+That priority list drives the exploitation phase. It's an evidence-based approach: attack the thing most likely to work, most likely to yield valuable access, and — in an authorized test — most likely to demonstrate the highest-impact risk to the client.
+
+Defenders reading this should see the enumeration-to-exploitation pipeline as a mandate: find what's exposed before attackers do. Scan yourself first. Enumerate yourself first. The findings you discover are the same findings an attacker would discover — but you can fix them before they're exploited.
+
+Key Terms.
+
+Port Scan — A technique for discovering which TCP or UDP ports on a target host are open and accepting connections, revealing what services are running.
+
+SYN Scan (Half-Open Scan) — A port scan technique that sends only the initial SYN packet of the TCP handshake and notes which ports reply with SYN-ACK, without completing the full connection. Also called a stealth scan.
+
+TCP Connect Scan — A port scan technique that completes the full three-way TCP handshake with each tested port. More detectable but requires no special privileges.
+
+UDP Scan — A port scan technique for discovering services running over UDP, which is more complex than TCP scanning because UDP lacks the handshake mechanism.
+
+nmap (Network Mapper) — The most widely used network scanning tool, capable of port scanning, service and version detection, OS fingerprinting, and scripting against discovered services.
+
+Banner Grabbing — Connecting to a service and reading the header or greeting message it sends, which often reveals the software name and version.
+
+Version Detection — A scanning technique (used by nmap with the -sV flag) that sends service-specific probes to identify exactly which software and version is running on each open port.
+
+OS Fingerprinting — Identifying the operating system of a target host by analyzing subtle differences in how it responds to certain TCP/IP packets.
+
+Enumeration — The phase of active reconnaissance that extracts specific information from discovered services — such as user account names, shared folders, software versions, and configuration details.
+
+SMB (Server Message Block) — A network protocol used primarily by Windows systems for file and printer sharing; can be enumerated to reveal user accounts, shares, and Windows version details.
+
+SNMP (Simple Network Management Protocol) — A UDP protocol for monitoring and managing network devices; misconfigured with default community strings, it reveals full device configuration.
+
+Vulnerability Scanning — Automated testing of discovered services against a database of known vulnerabilities, typically referencing CVE identifiers, to identify unpatched or misconfigured systems.
+
+CVE (Common Vulnerabilities and Exposures) — An industry-standard numbering system for documenting and referencing individual, publicly known software vulnerabilities.
+
+Traceroute — A network diagnostic tool that maps the sequence of routers between a source and destination by exploiting the TTL (Time to Live) field in IP packets.
+
+Honeypot — A deliberately exposed fake system or service designed to attract attackers; any connection is suspicious and triggers alerts.
+
+Intrusion Detection System (IDS) — A network or host-based security tool that monitors traffic or system activity for known attack signatures, including port scan patterns.
+
+Default Credentials — Factory-set usernames and passwords on hardware and software that are publicly documented; failing to change them makes a device trivially compromisable.
+
+Recap.
+
+Scanning and enumeration move the attacker — or the defender doing self-assessment — from the passive, invisible phase of reconnaissance into direct contact with the target. Where Chapter 35 showed us how much can be learned without touching a target at all, this chapter showed us how direct probing deepens that picture.
+
+We began with ports: the numbered service channels on every networked system, where open ports represent running services and every running service is a potential attack surface. We walked through how TCP scanning exploits the three-way handshake — SYN to probe, SYN-ACK means open, RST means closed, silence means filtered — and how UDP scanning works despite the lack of a handshake.
+
+We met nmap, the central tool of network scanning, and walked through its most important scan types: SYN scans, connect scans, version detection, OS fingerprinting, and aggressive scans. We saw how nmap's scripting engine extends it toward lightweight vulnerability assessment.
+
+Then we went deeper with enumeration: banner grabbing from web servers, directory enumeration to discover hidden paths, SMB enumeration to reveal Windows accounts and shares, SNMP enumeration against misconfigured network devices, and DNS enumeration against servers that allow zone transfers.
+
+We covered vulnerability scanning — the automated comparison of discovered services against known CVE databases — and network topology mapping through traceroute.
+
+We discussed how attackers try to evade detection through timing, fragmentation, and decoys, and how defenders counter with IDS rules, honeypots, SIEM correlation, and network segmentation.
+
+And we tied it all together by showing how the findings from scanning and enumeration flow directly into the exploitation phase — which is where Chapter 37 picks up the story.

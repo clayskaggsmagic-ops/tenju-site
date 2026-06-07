@@ -1,0 +1,113 @@
+{
+  "chapter": "ch43",
+  "cards": [
+    {
+      "id": "ch43-c01",
+      "front": "What is a C2 (Command and Control) implant and what are its core design goals?",
+      "back": "A C2 implant is software running on a victim machine that periodically contacts the attacker's server to receive commands, execute them, and return results. Its design goals are the opposite of normal software: invisibility (no visible windows, minimal resource footprint) and communication that blends with normal network traffic.",
+      "tags": ["c2", "implant", "post-exploitation"]
+    },
+    {
+      "id": "ch43-c02",
+      "front": "What is beaconing and why do attackers use jitter?",
+      "back": "Beaconing is the behavior of an implant periodically contacting the C2 server at a set interval. Jitter applies random variation to the interval — instead of exactly 60 seconds, the implant waits a random time between 45 and 75 seconds. Jitter prevents the regular periodic signal that network traffic analysis could detect as anomalous machine behavior.",
+      "tags": ["beaconing", "jitter", "c2"]
+    },
+    {
+      "id": "ch43-c03",
+      "front": "Why is HTTPS a common C2 communication channel and what makes it hard to inspect?",
+      "back": "HTTPS is ubiquitous — it's what browsers use for everyday web traffic — so connections to external HTTPS servers are normal and rarely blocked. HTTPS encrypts the payload end-to-end, so network monitoring sees only that a connection was made to an external server, not what was communicated. Blocking HTTPS universally would break nearly all web functionality.",
+      "tags": ["c2", "https", "evasion"]
+    },
+    {
+      "id": "ch43-c04",
+      "front": "How does DNS tunneling work as a C2 or exfiltration channel?",
+      "back": "The attacker controls a domain and its authoritative DNS server. The implant encodes data (commands or exfiltrated content) in DNS query subdomain labels, making queries like 'encodeddata.attacker.com'. These queries reach the attacker's server through normal DNS resolution. The server decodes the data and sends commands back in DNS response fields (TXT records, etc.).",
+      "tags": ["dns-tunneling", "c2", "exfiltration"]
+    },
+    {
+      "id": "ch43-c05",
+      "front": "What are the telltale network signatures of DNS tunneling traffic?",
+      "back": "High volume of DNS queries from a single host; anomalously long subdomain labels with high-entropy (random-looking) content; all queries going to the same parent domain with wildly varying subdomains; and unusually large DNS response payloads. Normal hosts make far fewer DNS queries, and normal subdomains look like words, not encoded binary data.",
+      "tags": ["dns-tunneling", "detection"]
+    },
+    {
+      "id": "ch43-c06",
+      "front": "What is a Domain Generation Algorithm (DGA) and why does it complicate blocking C2 domains?",
+      "back": "A DGA uses a shared algorithm (often seeded with the current date) to generate many pseudo-random domain names. The malware tries connecting to many generated domains; the attacker registers only a few. Defenders can't blocklist the C2 domain in advance because thousands of possible domains exist and only the attacker knows which are active today.",
+      "tags": ["dga", "c2", "evasion"]
+    },
+    {
+      "id": "ch43-c07",
+      "front": "What is domain fronting and which infrastructure does it exploit?",
+      "back": "Domain fronting routes C2 traffic through a large CDN (like Cloudflare or Amazon CloudFront). The outer TLS connection is established with a legitimate domain on that CDN (masking the true destination), while the inner HTTP Host header routes traffic to the attacker's C2 domain, also on the CDN. Network monitors see only the legitimate outer domain.",
+      "tags": ["domain-fronting", "evasion", "cdn"]
+    },
+    {
+      "id": "ch43-c08",
+      "front": "What is a Windows Registry Run key and why do attackers use it for persistence?",
+      "back": "Registry Run keys are specific registry locations (such as HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Run) that Windows reads at boot or user login and starts any executable listed there. Adding an entry pointing to an implant ensures it runs automatically after every reboot without requiring any user interaction.",
+      "tags": ["persistence", "windows", "registry"]
+    },
+    {
+      "id": "ch43-c09",
+      "front": "What is a WMI subscription and why is it a stealthier persistence mechanism than Registry Run keys?",
+      "back": "A WMI (Windows Management Instrumentation) event subscription executes code in response to system events (login, process start, time of day). WMI subscriptions are stored in the WMI repository — a binary database — rather than in the filesystem or easily visible registry locations, making them harder to find during manual incident response compared to well-known Run key locations.",
+      "tags": ["persistence", "wmi", "windows"]
+    },
+    {
+      "id": "ch43-c10",
+      "front": "What is data staging in the context of exfiltration?",
+      "back": "Data staging means consolidating collected files into one location before exfiltration — typically compressing them into an archive (often encrypted) to reduce volume and hide content. Staging allows the attacker to exfiltrate one archive rather than thousands of individual file transfers, which would generate far more network events.",
+      "tags": ["staging", "exfiltration", "collection"]
+    },
+    {
+      "id": "ch43-c11",
+      "front": "Why do sophisticated attackers exfiltrate data slowly in small chunks rather than all at once?",
+      "back": "Exfiltrating in small scheduled chunks avoids triggering DLP (Data Loss Prevention) systems configured to alert on large data volumes, prevents throughput spikes that network monitoring would notice, and distributes the risk across many sessions. A five-gigabyte archive sent over 100 sessions on 100 nights is far less detectable than a single five-gigabyte transfer.",
+      "tags": ["exfiltration", "evasion", "dlp"]
+    },
+    {
+      "id": "ch43-c12",
+      "front": "What is timestomping and what attacker goal does it serve?",
+      "back": "Timestomping modifies file metadata timestamps (creation, modification, access times) to make malicious files appear older than they are or to hide recent modifications. It complicates forensic timeline analysis by making the implant or staging files appear to be long-present, legitimate files rather than recently-placed attacker tools.",
+      "tags": ["timestomping", "defense-evasion", "forensics"]
+    },
+    {
+      "id": "ch43-c13",
+      "front": "Why does centralizing logs to a remote SIEM defeat the attacker tactic of clearing event logs?",
+      "back": "If logs are forwarded in real time to a remote SIEM, they exist on a server the attacker doesn't control. Clearing logs on the compromised endpoint removes local copies, but the remotely forwarded copies remain intact. Additionally, the act of clearing the event log generates its own log event (Event ID 1102 on Windows), which is itself forwarded before the clear operation completes.",
+      "tags": ["defense", "logging", "siem"]
+    },
+    {
+      "id": "ch43-c14",
+      "front": "What is exfiltration over a C2 channel and why is it hard to detect?",
+      "back": "Exfiltrating data over the existing C2 channel uses connections and destinations already accepted by the network's controls. No new suspicious destinations appear; the traffic pattern doesn't change. If the C2 channel uses HTTPS that isn't inspected, the exfiltrated data is indistinguishable from normal C2 traffic from the network's perspective.",
+      "tags": ["exfiltration", "c2", "evasion"]
+    },
+    {
+      "id": "ch43-c15",
+      "front": "What MITRE ATT&CK tactic and technique covers data collection before exfiltration?",
+      "back": "Tactic TA0009 (Collection) covers data gathering. Key techniques include T1560 (Archive Collected Data — compressing and encrypting files before exfil), T1074 (Data Staged — consolidating data in a staging location), and T1213 (Data from Information Repositories — reading databases, wikis, and document stores).",
+      "tags": ["mitre", "attck", "collection"]
+    },
+    {
+      "id": "ch43-c16",
+      "front": "What is egress filtering and how does it limit C2 channel options?",
+      "back": "Egress filtering restricts which outbound protocols and destinations internal machines are allowed to use. A strict egress policy — allowing only HTTP/HTTPS to known proxies, DNS only to internal resolvers, and no direct outbound connections — forces all traffic through inspection points and eliminates most direct C2 channel options. Attackers must then tunnel through the permitted channels (e.g., HTTP), which is detectable.",
+      "tags": ["defense", "egress-filtering", "network"]
+    },
+    {
+      "id": "ch43-c17",
+      "front": "What is EDR (Endpoint Detection and Response) and how does it differ from traditional antivirus?",
+      "back": "EDR monitors endpoint behavior continuously — process creation, network connections, file access, registry changes — and detects anomalies against a baseline of normal behavior. Traditional antivirus relies primarily on signatures of known malware. EDR catches novel implants, living-off-the-land techniques, and post-exploitation behaviors that have no signature, because it focuses on what processes do rather than what they look like.",
+      "tags": ["edr", "defense", "detection"]
+    },
+    {
+      "id": "ch43-c18",
+      "front": "What Linux file is commonly targeted by attackers to establish persistent SSH access, and what does adding an entry to it accomplish?",
+      "back": "The ~/.ssh/authorized_keys file. Adding an attacker-controlled SSH public key to this file allows the attacker to authenticate over SSH at any time using the corresponding private key, without knowing the user's password and independent of any other implant. This SSH access persists across reboots and survives removal of other persistence mechanisms.",
+      "tags": ["persistence", "linux", "ssh"]
+    }
+  ]
+}

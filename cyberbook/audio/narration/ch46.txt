@@ -1,0 +1,243 @@
+Chapter 46. Endpoint Security and System Hardening.
+
+Every network defense in Chapter 45 sits at a boundary — and attackers work hard to get past boundaries, through them, or around them entirely. The endpoint — the laptop, the server, the workstation — is the machine where users work, where data lives, and where the battle is ultimately won or lost. This chapter covers the full scope of endpoint security: how antivirus and next-generation detection tools work; why patching is so critical and so hard; how to harden an operating system by stripping away everything unnecessary; and how application control, secure configurations, and host-based monitoring form the innermost ring of the defense-in-depth castle. We connect every defense back to the specific attacks of Part V, showing exactly how each hardening step raises the cost of attack.
+
+Why the Endpoint Is the Final Frontier.
+
+In medieval warfare, you could have an excellent outer wall, a well-maintained moat, and a capable garrison at the gate — and still lose the castle if the attackers managed to smuggle a spy inside who opened the door from within. Every security professional has a version of this thought stuck in the back of their mind: what happens when the attacker is already inside?
+
+The endpoint is where "inside" begins. An endpoint, in security terms, is any individual device that connects to a network and runs applications: a laptop, a desktop workstation, a server, a smartphone, a tablet, an industrial control machine. It is the device where a user reads their email, where a web server runs code that processes customer requests, where a database stores records that are worth protecting.
+
+Networks can be segmented (Chapter 45), firewalls can be tuned, and intrusion detection systems can watch traffic — but all of those defenses sit on the wire between endpoints. The endpoint itself is the place where data is ultimately created, processed, stored, and displayed. It is where applications run and where code executes. It is therefore where most attacks actually land.
+
+Consider the attacks from Part V with fresh eyes. Malware (Chapter 32) runs on endpoints — it executes as a process, reads and writes files, and communicates over the network from an endpoint. Exploitation (Chapter 37) happens on endpoints — a memory corruption vulnerability like a buffer overflow (Chapter 29) is triggered in an application running on a host. Credential theft (Chapter 38) happens on endpoints — keyloggers run there, credential-dumping tools run there, phishing pages display there. Privilege escalation (Chapter 42) is entirely an endpoint phenomenon — the attacker already on the machine looks for ways to gain higher privileges on that same machine. The command-and-control beaconing of Chapter 43 originates from a process running on a compromised endpoint.
+
+If the endpoint falls completely, all the network defenses behind it may be irrelevant. The attacker is already where they need to be. Endpoint security is the discipline of hardening, monitoring, and defending the individual machine so that even when a threat arrives — and it will — the damage is limited and the defenders can detect and respond.
+
+The Attack Surface of an Endpoint.
+
+Before we can harden something, we have to understand what we are hardening. An endpoint's attack surface — the total set of points an attacker can try to use to gain access or cause damage — is surprisingly large.
+
+The operating system is the first layer. Every OS running on an endpoint has a kernel (Chapter 31 covered OS security in depth), user accounts with varying privilege levels, a network stack that listens for incoming connections, and hundreds of services, drivers, and system processes that start automatically and run in the background. Any one of these can have vulnerabilities. Any service that is running but not needed is an unnecessary point of attack.
+
+The applications installed on the system add more surface. Every installed application is code that runs under some account's privileges, reads and writes files, and potentially opens network connections. A vulnerability in any of those applications — a PDF reader, a web browser, a media player — can be an entry point. Web browsers in particular are enormously complex pieces of software that routinely execute untrusted code (JavaScript from arbitrary websites) in a constrained environment. They are among the most frequently targeted applications on any endpoint.
+
+The configuration of the system matters too. Default configurations are designed for ease of use, not security. Default accounts with default passwords. Unnecessary services enabled because they might be needed. Debug features left on in production. Overly permissive file permissions. These are not bugs in the traditional sense — they are deliberate choices made by OS and software vendors to make their products easy to set up — but they create risk that must be reduced.
+
+And finally, the human using the endpoint is part of the attack surface. Phishing (Chapter 33) targets the human, not the machine. Social engineering techniques lead the user to take actions — running an attachment, clicking a link, disabling a security feature — that the machine's technical defenses cannot prevent, because the user has the authority to take those actions.
+
+Antivirus: The Oldest Endpoint Defense.
+
+Antivirus software, sometimes abbreviated AV, has been the cornerstone of endpoint security since the 1980s. Traditional antivirus works primarily by maintaining a database of malware signatures — patterns of bytes, behavioral sequences, or cryptographic hashes of known malicious files — and scanning files, memory, and network traffic against that database.
+
+When a file is written to disk, the antivirus scans it and compares it to known signatures. If it matches, the antivirus blocks access to the file and alerts the user or administrator. This approach is effective against known malware — malware that has been analyzed, had a signature written for it, and for which that signature has been distributed to all the AV clients.
+
+The limitation, as we saw with IDS signatures in Chapter 45, is that signatures can only catch what has already been seen. Malware authors know this and adapt constantly. Polymorphic malware changes its own code automatically — modifying its byte patterns with each infection so that no two copies are identical and existing signatures do not match. Metamorphic malware goes further, completely rewriting its logic on each iteration while preserving its function. Fileless malware, which we touched on in Chapter 32, runs entirely in memory and never writes a file to disk, evading AV tools that focus on scanning file content.
+
+Antivirus also struggles with zero-day exploits — attacks that use vulnerabilities for which no patch exists yet — because the malware or exploit technique has not been seen before and therefore has no signature.
+
+Despite these limitations, traditional antivirus is still worth deploying. It is cheap, lightweight, and catches enormous amounts of commodity malware — the mass-produced attack tools that are responsible for the majority of infections targeting ordinary users and small organizations. The attacks that evade AV signatures tend to require significantly more attacker sophistication and effort. A layered defense that includes AV as one layer, with other controls above and below it, is far more effective than relying on AV alone.
+
+Next-Generation Antivirus: Beyond Signatures.
+
+Next-generation antivirus, sometimes called NGAV, adds behavioral detection and machine learning to the traditional signature approach. Rather than only asking "does this file match a known bad signature?", NGAV also asks "does this program behave like malware when it runs?"
+
+Behavioral detection works by monitoring the actions of running processes. A process that attempts to disable security software, inject code into another process's memory, establish an unusual outbound network connection on a rarely-used port, create new user accounts with administrator privileges, or encrypt large numbers of files in rapid succession is exhibiting behaviors associated with malware — even if the process itself does not match any known signature.
+
+Machine learning models, trained on large datasets of known-malicious and known-benign software behavior, can score new programs based on how similar their behavior is to patterns seen in real malware. The model can generalize beyond its training data, catching novel malware that displays the same behavioral patterns as old malware it was trained on.
+
+NGAV is more computationally expensive than traditional AV and produces more false positives — legitimate security tools and system administration software sometimes exhibit behaviors that look suspicious. But for organizations facing sophisticated attackers using novel malware, NGAV is a critical layer that traditional AV cannot provide.
+
+Endpoint Detection and Response: The Next Level.
+
+EDR, which stands for Endpoint Detection and Response, is a category of security tool that goes beyond antivirus — traditional or next-generation — by providing continuous monitoring, recording, and analysis of everything that happens on an endpoint.
+
+An EDR agent runs on each protected endpoint and continuously records a detailed telemetry stream: every process that starts or stops, every file that is created, read, modified, or deleted, every network connection that opens or closes, every registry key that is modified (on Windows systems — the registry is the central database of configuration settings), every user login and logout. This telemetry stream flows to a central collection and analysis platform.
+
+The value of this approach becomes clear when you think about how a breach investigation actually works. When an attacker has been on a network for weeks, a security team trying to understand what happened needs to be able to reconstruct the attack timeline: which machine was compromised first, what process spawned the attacker's shell, which files were accessed, which accounts were used, which other machines were reached. Without the continuous recording that EDR provides, this reconstruction has to be pieced together from fragmentary logs that often lack the detail needed.
+
+EDR platforms do more than just record. They apply detection rules and analytics to the telemetry stream in real time, flagging suspicious sequences of events. A process that starts, creates a child process, and that child process makes a network connection to an external IP might be normal behavior for a browser running JavaScript — or it might be a dropper executing a payload that phones home. EDR analytics look at the full context: what process created the parent? What user account is it running under? Has this network destination been seen before? Does the timing match a known malware beacon pattern?
+
+Some EDR platforms also support response actions: isolating a compromised endpoint from the network automatically when a high-confidence detection fires, killing a malicious process, quarantining a malicious file, or rolling back changes made by ransomware. The "response" in EDR is what differentiates it from traditional monitoring tools that can only alert.
+
+EDR is expensive and generates large volumes of telemetry data that must be stored and analyzed. It also requires skilled analysts to investigate alerts and make decisions. In many organizations, EDR telemetry flows into a centralized Security Information and Event Management system — a SIEM — and is reviewed by analysts in a Security Operations Center — a SOC. We will cover both SIEM and SOC in Chapter 47.
+
+Patch Management: The Most Important Unglamorous Task.
+
+If there is one thing that security professionals agree on unanimously, it is this: keeping software up to date through patch management is the single most impactful security action most organizations can take. Studies of real-world breaches consistently find that the majority of successful attacks exploit known vulnerabilities — vulnerabilities for which a patch already exists and could have been applied.
+
+A patch is an update to a piece of software that fixes a bug, often a security vulnerability. When a vulnerability is discovered and a patch is released, there is an immediate race: the attacker's community learns about the vulnerability and rushes to create exploit code, while defenders must deploy the patch across their systems before attackers can exploit the vulnerability. This race is called the patch-or-exploit window, and it often lasts only days.
+
+The EternalBlue exploit, which was used by the WannaCry ransomware (we touched on ransomware in Chapter 32), is the canonical example. Microsoft released a patch for the underlying Windows vulnerability in March 2017. WannaCry, which used that exact vulnerability, hit in May 2017 — less than two months later. Organizations that had applied the patch were largely unaffected. Organizations that had not were devastated: hundreds of thousands of machines in 150 countries were encrypted.
+
+Patch management is unglamorous because it involves doing the same careful, methodical thing repeatedly, indefinitely. It involves maintaining an inventory of every piece of software and every device on the network (you cannot patch what you do not know you have). It involves testing patches in a non-production environment before deploying them widely, because patches occasionally break applications. It involves prioritizing patches based on severity: a critical vulnerability in a publicly-exposed service is more urgent than a low-severity issue in internal software. It involves tracking which systems have received patches and following up on the ones that have not.
+
+Security ratings systems like CVSS, which stands for Common Vulnerability Scoring System, assign numerical scores from zero to ten to vulnerabilities based on how easy they are to exploit and how severe the potential impact is. A CVSS score of nine or ten indicates a critical vulnerability that should be patched within days if not hours. A score of three or four might be tolerable to leave for the next monthly patch cycle. These scores are published for known vulnerabilities in the National Vulnerability Database, which is publicly accessible.
+
+Patch management is complicated in practice by several factors. Legacy systems — older operating systems and applications that are no longer supported by their vendors — cannot be patched because patches are no longer released. Operational technology environments, where industrial control systems (we touched on these in Chapter 41) must run continuously and cannot easily be taken offline for updates, present special challenges. Embedded devices like network printers, IP cameras, and industrial sensors often run custom firmware that is difficult or impossible to update. These unpatched systems must be compensated for with other controls: network segmentation to limit their exposure, enhanced monitoring, and additional access restrictions.
+
+System Hardening: Shrinking the Attack Surface.
+
+System hardening means reducing the attack surface of an operating system or application by removing everything that is not needed and configuring what remains as securely as possible. The principle behind hardening is the minimal footprint: a system with fewer running services, fewer installed applications, fewer open ports, fewer user accounts, and more restrictive settings is harder to attack than a default-configured system.
+
+Hardening is not a one-time event. It must be applied when a system is first configured, verified regularly, and re-applied when new software is installed or configurations drift from the desired state.
+
+Account Hardening.
+
+The first target of hardening is user accounts. Every operating system ships with default accounts: the Administrator account on Windows, the root account on Linux. These are the first things an attacker tries. Default accounts should be renamed, disabled if not needed, or given extremely complex passwords and restricted access.
+
+Service accounts — accounts used by applications to run background processes — should be separate from human user accounts and should have only the permissions they need. A database service does not need to run as an administrator. A web server process does not need to read files in the user home directories. Assigning minimal privilege to service accounts limits the damage an attacker can do after compromising that service.
+
+Guest accounts, shared accounts, and accounts belonging to employees who have left the organization should be disabled or deleted. Accounts that are never used are called stale accounts. They are a particular risk because nobody is monitoring whether they are being used — an attacker using a stale account may go unnoticed for a very long time.
+
+Passwords for local accounts should be long and unique. In enterprise environments, accounts are typically managed by a directory service like Microsoft Active Directory or LDAP (Lightweight Directory Access Protocol), which allows centralized control of account policies, password requirements, and group memberships across all machines in the organization.
+
+Service Hardening.
+
+Every service running on a system is a process that is listening for connections and executing code in response to what it receives. Unnecessary services are unnecessary attack surface. A server dedicated to running a web application does not need to run a file-sharing service, a print spooler, a Bluetooth manager, or most of the other services that come enabled by default on a general-purpose operating system.
+
+The process of disabling unnecessary services is called service hardening or service minimization. On a Linux system, this means auditing the list of running services (displayed by tools like systemctl on modern Linux distributions), understanding what each one does, and disabling those that are not needed. On Windows, the same logic applies to Windows services, the system mechanism for running background processes.
+
+Disabling services closes the ports those services were listening on, reducing the results an attacker sees when scanning the system (as we covered in Chapter 36). Fewer listening ports means fewer things to probe and exploit.
+
+Network Hardening.
+
+A host-based firewall — a firewall running as software on the endpoint itself rather than as a separate network device — adds another layer of control. Even if a service is running and listening on a port, the host-based firewall can restrict which source IP addresses are allowed to reach it. A database that listens on its port but has a host-based firewall rule that only allows connections from the application server's IP address is significantly harder to attack than a database exposed broadly.
+
+Windows systems come with the Windows Firewall built in. Linux systems have the iptables or nftables kernel-level packet filter, usually managed through a higher-level interface like ufw (Uncomplicated Firewall) on Ubuntu or firewalld on Red Hat-based systems. These should be configured to deny all inbound connections by default and explicitly allow only the services that should be reachable.
+
+Remote administration protocols — SSH (Secure Shell) on Linux, RDP (Remote Desktop Protocol) on Windows — should not be exposed to the internet directly. These are high-value targets because compromising them gives direct interactive access to the system. They should be restricted to management VLANs or accessible only through a jump server (Chapter 44 introduced the jump server concept).
+
+File System and Permission Hardening.
+
+Files and directories on an operating system have permissions that control which users and processes can read, write, or execute them. In Chapter 4 we covered filesystems and permissions in detail. Hardening the file system means auditing those permissions and correcting them where they are overly permissive.
+
+World-writable files and directories — ones that any user on the system can modify — are a particular risk. An attacker who can modify a script that runs as root, or write to a directory from which root later executes files, can achieve privilege escalation (Chapter 42) without needing any additional exploit. Proper file permissions prevent this class of attack.
+
+On Linux systems, setuid and setgid binaries — executables that run with the privileges of their owner rather than the calling user, intended to allow non-root users to perform specific privileged tasks — are a classic privilege escalation target. The list of setuid binaries should be audited regularly, and any that are not specifically needed should have the setuid bit removed.
+
+Immutable file attributes, available on Linux and some other Unix-like systems, can mark critical system files so that even a process running as root cannot modify them without first removing the immutable flag — a step that itself requires a specific system call and is logged. This adds friction against an attacker trying to modify system files to maintain persistence.
+
+Removing Unnecessary Software.
+
+Every piece of software installed on a system is a potential attack surface. Applications with known vulnerabilities, applications that connect to the network, and applications that process untrusted data (document viewers, media players, compression utilities) all represent risk. If software is not needed for the system's function, it should be uninstalled.
+
+This is particularly important on servers. A dedicated database server should have the database software, the operating system, and whatever monitoring and management tools are necessary — and nothing else. No browser. No office suite. No media players. No development tools unless the server is a build machine. Every extra package is a liability.
+
+Secure Configuration Baselines and CIS Benchmarks.
+
+Hardening a system from scratch, making good decisions about every configuration option across hundreds of settings, is difficult and time-consuming — and it is very easy to miss something important. For this reason, the security community has developed hardening standards and configuration benchmarks: documented, expert-reviewed lists of specific configuration settings that should be applied to specific operating systems and applications.
+
+The most widely used hardening benchmarks are published by the Center for Internet Security, known as CIS. The CIS Benchmarks are detailed documents, available free of charge, that specify exactly how to configure Windows Server, Linux distributions, macOS, common databases, web servers, cloud platforms, and dozens of other systems. Each benchmark item explains what the setting is, why it matters, and how to apply it.
+
+Other standards include the DISA STIGs, which are Security Technical Implementation Guides published by the US Defense Information Systems Agency for use by military and government organizations, and the NIST Cybersecurity Framework, which we will encounter again in Chapter 53 when we discuss governance and compliance.
+
+Configuration drift — the gradual departure of a system's actual configuration from its intended baseline — is an ongoing challenge. A system that was hardened properly when first deployed may have had settings changed by administrators troubleshooting a problem, by software installers that modify system settings, or by update processes that reset certain configurations. Configuration management tools like Ansible, Puppet, Chef, and similar infrastructure-as-code systems can continuously compare a system's actual configuration to the desired baseline and alert on or automatically remediate any drift.
+
+Application Control: Only Allow What Is Approved.
+
+Application control, also called application whitelisting, is a security approach that restricts which applications are allowed to run on a system. Rather than trying to identify and block all malicious software (the blacklist approach taken by traditional AV), application control defines a list of approved applications and blocks everything else.
+
+The security logic is straightforward: if only approved applications can run, malware cannot execute, because malware is by definition not on the approved list. An attacker who has delivered a malicious payload to a system protected by application control finds that the payload cannot be executed.
+
+Application control is most effective on servers with well-defined, stable workloads — a server that runs a specific database application and nothing else is an excellent candidate. It is more challenging on developer workstations or general-purpose laptops where the set of applications in use changes frequently and legitimate new software needs to be installed regularly.
+
+Microsoft Windows includes a built-in application control feature called AppLocker (and its successor, Windows Defender Application Control), which allows administrators to define rules based on file path, file hash, or digital signature. On Linux, AppArmor and SELinux (Security-Enhanced Linux) provide mandatory access control systems that can restrict what applications are allowed to do, not just whether they can run. SELinux in particular enforces detailed policies that define exactly which files each program can access, which network connections it can make, and which system calls it can invoke.
+
+SELinux and AppArmor are often disabled by administrators who find them difficult to configure and troubleshoot. This is a significant security regression — these tools, when properly configured, can stop entire classes of privilege escalation and exploitation attacks. Their complexity is real, but the protection they provide is worth the investment in organizations that face serious threats.
+
+Host-Based Monitoring and Logging.
+
+No matter how thoroughly a system is hardened, an attacker with enough skill, time, and motivation may still find a way in. The goal of hardening is to make this as hard as possible and to eliminate the easy paths. But when prevention fails, detection is the fallback.
+
+Every endpoint should generate logs: records of events that happened on the system. Operating system logs record authentication events (who logged in, from where, when), service starts and stops, system errors, and changes to critical configuration files. Application logs record what the application did, who accessed it, and what errors occurred. Security software logs record what it detected and what actions it took.
+
+On Linux, system logs are typically collected by the syslog daemon and stored in the /var/log directory. On Windows, the Event Log service records events in categories including Security, System, and Application, and the Windows Security log is particularly valuable for defenders — it records every login attempt, every privileged action, and every policy change.
+
+These logs are most useful when they are shipped to a central log collection system rather than stored only on the endpoint. If an attacker compromises a machine and has administrator access, they can delete or modify local logs to cover their tracks. Centralized log collection, where logs are streamed in real time to a system the attacker does not control, removes this capability. We will cover centralized logging and SIEM in Chapter 47.
+
+Integrity monitoring is a specific form of endpoint monitoring that watches for unauthorized changes to critical files. File integrity monitoring, or FIM, tools keep cryptographic hashes of files — particularly OS binaries, configuration files, and web application files — and alert when a file's hash changes unexpectedly. An attacker who modifies /etc/passwd on a Linux system (the file that defines user accounts) or replaces a system binary with a backdoored version (a technique called trojanizing a binary) will be detected by FIM. Tools like Tripwire and AIDE (Advanced Intrusion Detection Environment) are well-known FIM solutions for Linux.
+
+Putting It All Together: The Hardened Endpoint.
+
+Let's describe what a well-hardened endpoint looks like in practice, integrating everything from this chapter.
+
+It runs the minimal necessary software — no extra applications, no unnecessary services. Running services are audited against a known-good list and any unexpected additions are investigated. The operating system and all installed software are current on patches, with a defined process for applying new patches within hours for critical vulnerabilities and within days for others.
+
+User accounts follow least privilege: no user runs as administrator for day-to-day work, service accounts have only the permissions their service needs, default accounts are disabled or renamed, and stale accounts are regularly cleaned up. Passwords are long and enforced by policy.
+
+The host-based firewall blocks all inbound connections by default and allows only the specific services and source addresses that are necessary. Remote administration access is restricted to the management network. The system runs NGAV or EDR software that monitors process behavior. Logs are shipped in real time to a central collector.
+
+The configuration was built from a CIS Benchmark baseline, is verified regularly by an automated configuration management tool, and any drift triggers an alert. Application control policies prevent executables from running from user-writable locations like temporary directories and browser download folders — a common technique used by malware that arrives as a downloaded file.
+
+This system is not impenetrable. Sophisticated attackers may find a way in. But they will find it much harder than attacking an unpatched, default-configured system. They will find fewer easy paths. And when they do find a way in, the monitoring will see them sooner.
+
+Connecting Endpoint Defense to the Attack Chapters.
+
+Let's be explicit about how these endpoint defenses map back to the attacks of Part V.
+
+Chapter 29 described memory corruption vulnerabilities like buffer overflows. ASLR, which stands for Address Space Layout Randomization, randomizes the memory addresses where programs and their data are loaded, making it much harder for exploit code to predict where to jump. DEP, or Data Execution Prevention (sometimes called NX for No-Execute), marks memory regions as either executable or writable but not both, preventing the classic technique of injecting shellcode into a data buffer and then executing it. Both ASLR and DEP are operating system features that must be enabled — they often are enabled by default on modern systems, but should be verified as part of hardening.
+
+Chapter 32 described malware. NGAV's behavioral detection catches malware that signature-based AV misses. Application control prevents malware from executing in the first place if it cannot be added to the approved list. File integrity monitoring detects when malware modifies system files. Host-based firewall limits what the malware can communicate with even if it is running.
+
+Chapter 37 described exploitation. Patch management closes the vulnerabilities that exploits rely on. Application control, SELinux/AppArmor policies, and sandboxing (isolating the application from the rest of the system) limit what an exploit can do even if it succeeds in running code.
+
+Chapter 38 described credential attacks. Account hardening — disabling default accounts, requiring strong passwords, enabling multi-factor authentication at the system level — raises the cost of credential attacks. Logging of authentication events detects brute-force attempts. Privileged Access Workstations, or PAWs — dedicated, heavily-hardened machines used only for administrative access — prevent credential theft from ordinary user machines from giving access to admin accounts.
+
+Chapter 42 described privilege escalation. Minimal privilege for all accounts limits the starting point from which escalation begins. Removing unnecessary setuid binaries on Linux, keeping Windows UAC (User Account Control) enabled, applying OS-level mandatory access controls — all of these make escalation harder by closing the paths attackers use.
+
+Chapter 43 described command-and-control and exfiltration. Host-based firewall rules that restrict outbound connections, egress filtering at the network layer (Chapter 45), DNS filtering, and behavioral monitoring in EDR that watches for unusual outbound communication all help disrupt the C2 channel an attacker needs to control a compromised endpoint.
+
+Key terms.
+
+Endpoint: Any individual device that connects to a network and runs applications — a laptop, desktop, server, smartphone, or embedded device. The place where data is ultimately processed and where most attacks land.
+
+Antivirus (AV): Software that detects known malware by comparing files and running processes against a database of signatures. Effective against known threats; limited against novel ones.
+
+Polymorphic malware: Malware that automatically mutates its code with each infection to evade signature-based detection while preserving its function.
+
+Fileless malware: Malware that runs entirely in memory and does not write a file to disk, evading AV tools that scan file contents.
+
+Next-generation antivirus (NGAV): Antivirus that adds behavioral analysis and machine learning to traditional signature scanning, detecting malware based on what it does rather than what it looks like.
+
+Endpoint Detection and Response (EDR): A category of security tool that continuously records detailed telemetry from an endpoint — process events, file changes, network connections, registry changes — and analyzes it to detect threats and support incident response.
+
+Patch management: The discipline of keeping software up to date by applying security fixes released by vendors, closing known vulnerabilities before attackers can exploit them.
+
+CVSS (Common Vulnerability Scoring System): A standardized numerical scale from zero to ten that rates the severity of known vulnerabilities based on ease of exploitation and potential impact.
+
+System hardening: The process of reducing an endpoint's attack surface by removing unnecessary software and services, correcting overly permissive configurations, and applying security baselines.
+
+Minimal footprint: The principle of running only the software, services, and accounts strictly necessary for a system's function, eliminating everything else to reduce the attack surface.
+
+CIS Benchmarks: Detailed, expert-reviewed configuration guides published by the Center for Internet Security, specifying security settings for specific operating systems and applications.
+
+Configuration drift: The gradual departure of a system's actual configuration from the intended secure baseline, caused by administrative changes, software updates, or troubleshooting that modifies settings.
+
+Application control (application whitelisting): A security approach that only allows approved applications to run, blocking all others — including malware — regardless of whether they match known signatures.
+
+SELinux (Security-Enhanced Linux): A Linux kernel security module that enforces mandatory access control policies defining exactly what each program is allowed to do, limiting the damage of exploitation.
+
+File integrity monitoring (FIM): A security technique that keeps cryptographic hashes of critical files and alerts when a file changes unexpectedly, detecting malware that modifies system files.
+
+ASLR (Address Space Layout Randomization): An OS security feature that randomizes memory addresses for programs and their data, making it harder for exploit code to predict where to jump.
+
+DEP/NX (Data Execution Prevention / No-Execute): An OS security feature that marks memory regions as either executable or writable but not both, preventing attackers from injecting code into data buffers and executing it.
+
+Host-based firewall: A firewall implemented as software running on the endpoint itself, providing an additional layer of network access control independent of network-level firewalls.
+
+Service minimization: The hardening practice of disabling all OS services that are not required for the system's function, reducing the number of listening ports and potential attack vectors.
+
+Stale accounts: User accounts that are no longer actively used — belonging to former employees or decommissioned services — that represent a security risk if not promptly disabled or deleted.
+
+Recap.
+
+The endpoint — the individual laptop, server, or workstation — is where attacks ultimately land, where data lives, and where the innermost ring of defense must hold even when outer rings have been breached. Endpoint security layers multiple controls that each address different attack scenarios.
+
+Antivirus catches known malware through signatures; next-generation antivirus extends this to behavioral detection that can catch novel threats; and EDR provides continuous telemetry recording that supports both real-time detection and after-the-fact forensic reconstruction of what happened. Patch management — unglamorous but indispensable — closes the known vulnerabilities that the majority of real-world attacks rely on, removing the footholds attackers need before they can do anything else.
+
+System hardening shrinks the attack surface: unnecessary services are disabled, closing ports that scanners might probe and exploit; file permissions are audited, preventing privilege escalation through writable system files; default and stale accounts are removed, eliminating easy credential targets; and secure configuration baselines from sources like the CIS Benchmarks ensure that expert guidance is applied consistently. Application control restricts what can execute, stopping malware payloads even when they arrive successfully.
+
+Monitoring through host-based logs and file integrity monitoring ensures that when an attacker does get through, the defenders see it as quickly as possible. These endpoint telemetry streams feed into centralized SIEM systems and the Security Operations Center, which Chapter 47 covers next.
+
+Every attack from Part V is made harder by a hardened endpoint: ASLR and DEP frustrate memory exploits from Chapter 29; NGAV and application control combat malware from Chapter 32; patch management closes the vulnerabilities from Chapter 37; account hardening and MFA resist credential attacks from Chapter 38; mandatory access controls and privilege minimization slow escalation from Chapter 42. Defense in depth at the endpoint is not just a nice idea — it is what separates an organization that weathers a breach from one that does not.

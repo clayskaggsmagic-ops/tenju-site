@@ -1,13 +1,13 @@
 {
-  "generated": "2026-06-07T02:03:40",
+  "generated": "2026-06-07T02:09:54",
   "totals": {
-    "chapters_present": 47,
+    "chapters_present": 54,
     "chapters_total": 54,
-    "words": 236061,
-    "pages_estimate": 787,
-    "flashcards": 716,
-    "quiz_questions": 462,
-    "listening_hours_1x": 26.2
+    "words": 273678,
+    "pages_estimate": 912,
+    "flashcards": 907,
+    "quiz_questions": 692,
+    "listening_hours_1x": 30.4
   },
   "chapters": [
     {
@@ -37,7 +37,7 @@
       "words": 5208,
       "pages": 17.4,
       "cards": 18,
-      "questions": 0,
+      "questions": 13,
       "present": true
     },
     {
@@ -66,8 +66,8 @@
       "title": "The Command Line: Talking to Computers Directly",
       "words": 5913,
       "pages": 19.7,
-      "cards": 0,
-      "questions": 0,
+      "cards": 18,
+      "questions": 14,
       "present": true
     },
     {
@@ -117,7 +117,7 @@
       "words": 6164,
       "pages": 20.5,
       "cards": 20,
-      "questions": 0,
+      "questions": 14,
       "present": true
     },
     {
@@ -147,7 +147,7 @@
       "words": 5828,
       "pages": 19.4,
       "cards": 18,
-      "questions": 0,
+      "questions": 14,
       "present": true
     },
     {
@@ -177,7 +177,7 @@
       "words": 5581,
       "pages": 18.6,
       "cards": 18,
-      "questions": 0,
+      "questions": 14,
       "present": true
     },
     {
@@ -237,7 +237,7 @@
       "words": 5772,
       "pages": 19.2,
       "cards": 18,
-      "questions": 0,
+      "questions": 14,
       "present": true
     },
     {
@@ -254,8 +254,8 @@
       "id": "ch25",
       "num": 25,
       "title": "Authorization and Access Control",
-      "words": 3892,
-      "pages": 13.0,
+      "words": 4530,
+      "pages": 15.1,
       "cards": 16,
       "questions": 12,
       "present": true
@@ -264,8 +264,8 @@
       "id": "ch26",
       "num": 26,
       "title": "Identity, Certificates, and the Web of Trust",
-      "words": 3819,
-      "pages": 12.7,
+      "words": 4435,
+      "pages": 14.8,
       "cards": 16,
       "questions": 12,
       "present": true
@@ -274,11 +274,11 @@
       "id": "ch27",
       "num": 27,
       "title": "Security Principles and Mental Models",
-      "words": 0,
-      "pages": 0.0,
-      "cards": 0,
-      "questions": 0,
-      "present": false
+      "words": 5114,
+      "pages": 17.0,
+      "cards": 18,
+      "questions": 14,
+      "present": true
     },
     {
       "id": "ch28",
@@ -306,8 +306,8 @@
       "title": "Web Application Vulnerabilities: The OWASP World",
       "words": 5531,
       "pages": 18.4,
-      "cards": 0,
-      "questions": 0,
+      "cards": 16,
+      "questions": 14,
       "present": true
     },
     {
@@ -334,11 +334,11 @@
       "id": "ch33",
       "num": 33,
       "title": "Social Engineering: Hacking the Human",
-      "words": 0,
-      "pages": 0.0,
-      "cards": 0,
-      "questions": 0,
-      "present": false
+      "words": 5668,
+      "pages": 18.9,
+      "cards": 18,
+      "questions": 14,
+      "present": true
     },
     {
       "id": "ch34",
@@ -366,8 +366,8 @@
       "title": "Scanning and Enumeration",
       "words": 5870,
       "pages": 19.6,
-      "cards": 0,
-      "questions": 0,
+      "cards": 18,
+      "questions": 14,
       "present": true
     },
     {
@@ -396,8 +396,8 @@
       "title": "Network Attacks: Sniffing, Spoofing, and Man-in-the-Middle",
       "words": 4697,
       "pages": 15.7,
-      "cards": 0,
-      "questions": 0,
+      "cards": 18,
+      "questions": 14,
       "present": true
     },
     {
@@ -424,21 +424,21 @@
       "id": "ch42",
       "num": 42,
       "title": "After the Breach: Privilege Escalation and Lateral Movement",
-      "words": 0,
-      "pages": 0.0,
-      "cards": 0,
-      "questions": 0,
-      "present": false
+      "words": 4872,
+      "pages": 16.2,
+      "cards": 18,
+      "questions": 14,
+      "present": true
     },
     {
       "id": "ch43",
       "num": 43,
       "title": "Command, Control, and Exfiltration",
-      "words": 0,
-      "pages": 0.0,
+      "words": 4771,
+      "pages": 15.9,
       "cards": 0,
       "questions": 0,
-      "present": false
+      "present": true
     },
     {
       "id": "ch44",
@@ -464,11 +464,11 @@
       "id": "ch46",
       "num": 46,
       "title": "Endpoint Security and System Hardening",
-      "words": 0,
-      "pages": 0.0,
-      "cards": 0,
-      "questions": 0,
-      "present": false
+      "words": 5963,
+      "pages": 19.9,
+      "cards": 18,
+      "questions": 14,
+      "present": true
     },
     {
       "id": "ch47",
@@ -496,19 +496,19 @@
       "title": "Threat Intelligence and Threat Hunting",
       "words": 4718,
       "pages": 15.7,
-      "cards": 0,
-      "questions": 0,
+      "cards": 15,
+      "questions": 12,
       "present": true
     },
     {
       "id": "ch50",
       "num": 50,
       "title": "Building Security In: Secure Development and DevSecOps",
-      "words": 0,
-      "pages": 0.0,
-      "cards": 0,
-      "questions": 0,
-      "present": false
+      "words": 4707,
+      "pages": 15.7,
+      "cards": 16,
+      "questions": 13,
+      "present": true
     },
     {
       "id": "ch51",
@@ -537,18 +537,18 @@
       "words": 4372,
       "pages": 14.6,
       "cards": 17,
-      "questions": 0,
+      "questions": 12,
       "present": true
     },
     {
       "id": "ch54",
       "num": 54,
       "title": "Where To Go From Here: Careers, Certs, and Labs",
-      "words": 0,
-      "pages": 0.0,
-      "cards": 0,
-      "questions": 0,
-      "present": false
+      "words": 5268,
+      "pages": 17.6,
+      "cards": 18,
+      "questions": 12,
+      "present": true
     }
   ]
 }

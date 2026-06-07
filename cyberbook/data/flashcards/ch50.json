@@ -1,0 +1,101 @@
+{
+  "chapter": "ch50",
+  "cards": [
+    {
+      "id": "ch50-c01",
+      "front": "What is the cost-of-defect curve, and why does it matter for security?",
+      "back": "The cost-of-defect curve states that the earlier in development a bug is found and fixed, the cheaper it is. A vulnerability caught during code review takes minutes to fix; the same vulnerability exploited in a breach may cost millions. This is the core argument for building security into the development process rather than testing it in at the end.",
+      "tags": ["SDLC", "fundamentals"]
+    },
+    {
+      "id": "ch50-c02",
+      "front": "What is the SDLC, and what security activities belong in each phase?",
+      "back": "The SDLC (Software Development Lifecycle) is the structured process from requirements to deployment. Security activities by phase: Requirements — define security requirements; Design — threat modeling, security architecture; Implementation — secure coding standards, SAST, code review, SCA; Testing — DAST, penetration testing; Deployment/Operations — secure configuration, patch management.",
+      "tags": ["SDLC", "phases"]
+    },
+    {
+      "id": "ch50-c03",
+      "front": "What is threat modeling, and what four questions does it answer?",
+      "back": "Threat modeling is a structured analysis of a system to identify and mitigate threats before building. The four questions (from Adam Shostack): What are we building? What can go wrong? What are we going to do about it? Did we do a good job?",
+      "tags": ["threat-modeling", "design"]
+    },
+    {
+      "id": "ch50-c04",
+      "front": "What does STRIDE stand for?",
+      "back": "STRIDE is a threat modeling framework with six categories: Spoofing (impersonating another user or system), Tampering (unauthorized modification of data), Repudiation (denying an action occurred), Information Disclosure (exposing data to unauthorized parties), Denial of Service (making a system unavailable), and Elevation of Privilege (gaining permissions beyond what was granted).",
+      "tags": ["threat-modeling", "STRIDE"]
+    },
+    {
+      "id": "ch50-c05",
+      "front": "What is the 'shift left' principle in secure development?",
+      "back": "Shift left means moving security activities earlier in the development timeline. 'Left' refers to the earlier, left-hand side of a timeline diagram running from requirements to production. Shifting security left means catching vulnerabilities during design and coding rather than during testing or, worst of all, in production — consistent with the cost-of-defect curve.",
+      "tags": ["shift-left", "fundamentals"]
+    },
+    {
+      "id": "ch50-c06",
+      "front": "What is SAST, and what is its main limitation?",
+      "back": "SAST (Static Application Security Testing) analyzes source code or compiled code without executing it, scanning for known vulnerability patterns. Its main limitation is that it produces both false positives (flagging safe code) and false negatives (missing real vulnerabilities), and it cannot detect vulnerabilities that only emerge at runtime — those require dynamic testing.",
+      "tags": ["SAST", "testing"]
+    },
+    {
+      "id": "ch50-c07",
+      "front": "What is SCA, and why has it become critical in modern development?",
+      "back": "SCA (Software Composition Analysis) scans an application's open-source dependencies against databases of known vulnerable versions. It is critical because modern applications contain hundreds of open-source libraries — if any has a known CVE, the application is vulnerable. The Log4Shell crisis (CVE-2021-44228) illustrated this at global scale: a single widely used library contained a critical remote code execution vulnerability.",
+      "tags": ["SCA", "dependencies"]
+    },
+    {
+      "id": "ch50-c08",
+      "front": "What is the difference between SAST and DAST?",
+      "back": "SAST (Static Application Security Testing) analyzes code without running it — it sees the code but not its runtime behavior. DAST (Dynamic Application Security Testing) tests the running application from the outside, sending malicious inputs and observing responses — it sees behavior but not the code. They are complementary: SAST catches issues visible in code structure; DAST catches issues that only emerge when the application runs.",
+      "tags": ["SAST", "DAST", "testing"]
+    },
+    {
+      "id": "ch50-c09",
+      "front": "What is DevSecOps?",
+      "back": "DevSecOps is the integration of security (Sec) into the DevOps continuous delivery pipeline. Instead of security being a final approval gate before release, DevSecOps makes security a continuous practice embedded throughout development: automated security scanning on every commit, security as code, and developers sharing responsibility for security outcomes alongside security engineers.",
+      "tags": ["DevSecOps", "CI/CD"]
+    },
+    {
+      "id": "ch50-c10",
+      "front": "What is a CI/CD pipeline, and what security tools might be embedded in it?",
+      "back": "A CI/CD (Continuous Integration / Continuous Delivery) pipeline is the automated series of steps code passes through from developer commit to production deployment. Security tools embedded in it include: SAST (code scanning), SCA (dependency scanning), secrets detection (finding committed credentials), container image scanning, IaC scanning (infrastructure misconfigurations), and DAST (scanning the running application in staging).",
+      "tags": ["DevSecOps", "CI/CD", "tools"]
+    },
+    {
+      "id": "ch50-c11",
+      "front": "Why is hard-coding secrets in source code dangerous, and what is the correct solution?",
+      "back": "Hard-coded secrets (passwords, API keys, database credentials) in source code are dangerous because if the code is committed to a version control system — especially a public one — the secret is exposed to anyone who can read the repository. Automated tools continuously scan public repositories for secrets. The correct solution is a secrets manager (like HashiCorp Vault, AWS Secrets Manager, or Azure Key Vault) that provides secrets to applications at runtime through an authenticated API.",
+      "tags": ["secrets", "DevSecOps"]
+    },
+    {
+      "id": "ch50-c12",
+      "front": "What is Infrastructure as Code (IaC), and how does it improve security?",
+      "back": "Infrastructure as Code (IaC) defines cloud infrastructure (servers, networks, security groups, databases) as version-controlled code files rather than manual settings. Security benefits: IaC files can be scanned by security tools (like Checkov or tfsec) to detect misconfigurations before deployment; configurations are reviewable, auditable, and consistent; and security policy changes are tracked in version history just like application code.",
+      "tags": ["IaC", "DevSecOps"]
+    },
+    {
+      "id": "ch50-c13",
+      "front": "What is a bug bounty program, and how does it complement internal security testing?",
+      "back": "A bug bounty program pays external security researchers for finding and responsibly disclosing vulnerabilities. It complements internal testing by leveraging the large pool of independent security talent that no single organization could employ — thousands of researchers competing to find the vulnerabilities that internal SAST, DAST, and penetration testing missed, particularly novel logical and business-logic flaws.",
+      "tags": ["bug-bounty", "testing"]
+    },
+    {
+      "id": "ch50-c14",
+      "front": "What is responsible disclosure (coordinated disclosure)?",
+      "back": "Responsible disclosure (also called coordinated disclosure) is the practice where a security researcher who finds a vulnerability notifies the vendor privately first, giving them a reasonable period — typically 90 days — to develop and release a fix before publishing the vulnerability details publicly. This protects users by allowing patching before attackers learn the details.",
+      "tags": ["bug-bounty", "disclosure"]
+    },
+    {
+      "id": "ch50-c15",
+      "front": "What is a CVE, and how does it relate to SCA tools?",
+      "back": "A CVE (Common Vulnerabilities and Exposures) is a standardized identifier for a publicly known software vulnerability — for example, CVE-2021-44228 is the identifier for Log4Shell. SCA tools compare an application's dependencies against databases of known CVEs to alert when the application uses a library version that has a documented vulnerability.",
+      "tags": ["CVE", "SCA", "vulnerabilities"]
+    },
+    {
+      "id": "ch50-c16",
+      "front": "Why is developer security education described as the single most important factor in secure development?",
+      "back": "Tools can catch known vulnerability patterns, but developers who understand why those patterns are dangerous write safer code from the beginning — producing fewer vulnerabilities for tools to catch. A developer who has experimented with exploiting a SQL injection in a practice environment understands viscerally why parameterized queries matter. No amount of automated tooling compensates for developers who do not understand the threats their code must defend against.",
+      "tags": ["education", "culture"]
+    }
+  ]
+}

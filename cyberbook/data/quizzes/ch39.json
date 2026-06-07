@@ -1,0 +1,151 @@
+{
+  "chapter": "ch39",
+  "questions": [
+    {
+      "id": "ch39-q01",
+      "type": "mcq",
+      "prompt": "On a modern switched Ethernet network, why can't an attacker simply put their interface in promiscuous mode to capture all network traffic?",
+      "choices": [
+        "Promiscuous mode is disabled by modern operating systems for security reasons",
+        "Switches forward frames only to the specific port where the destination MAC address is connected, so the attacker only receives frames addressed to their own MAC address",
+        "Promiscuous mode only works on Wi-Fi, not on Ethernet",
+        "Encryption on Ethernet switches prevents promiscuous mode from seeing any data"
+      ],
+      "answer": 1,
+      "explanation": "Switches are intelligent: they learn which MAC address is on each port and forward frames only to the correct port. Unlike hubs, which broadcast to all ports, a switch means the attacker only physically receives frames addressed to their own MAC address — making passive sniffing of other devices' traffic impossible without an active attack like ARP spoofing or a switch configuration vulnerability."
+    },
+    {
+      "id": "ch39-q02",
+      "type": "mcq",
+      "prompt": "An attacker sends an ARP reply to a victim's computer claiming that the gateway's IP address belongs to the attacker's MAC address, and sends another ARP reply to the gateway claiming the victim's IP address belongs to the attacker's MAC address. What position has the attacker established?",
+      "choices": [
+        "A denial-of-service position that prevents the victim from communicating",
+        "A man-in-the-middle position where all traffic between victim and gateway flows through the attacker's machine",
+        "A DNS spoofing position that redirects domain lookups",
+        "A BGP hijack position that affects routing for the entire subnet"
+      ],
+      "answer": 1,
+      "explanation": "By poisoning both sides' ARP caches — the victim thinks the gateway's IP maps to the attacker's MAC, and the gateway thinks the victim's IP maps to the attacker's MAC — all traffic between them is directed to the attacker's machine. The attacker can forward it transparently while reading and optionally modifying it. This is the classic MITM position established through ARP spoofing."
+    },
+    {
+      "id": "ch39-q03",
+      "type": "mcq",
+      "prompt": "SSL stripping works by:",
+      "choices": [
+        "Cracking the TLS encryption key using GPU acceleration",
+        "Exploiting a certificate authority to issue a fraudulent certificate for the target domain",
+        "Intercepting the initial HTTP connection and preventing the upgrade to HTTPS, maintaining an HTTP connection to the victim while holding an HTTPS connection to the real server",
+        "Injecting a malicious browser extension that disables HTTPS"
+      ],
+      "answer": 2,
+      "explanation": "SSL stripping does not break encryption — it prevents it from being established. The attacker in a MITM position intercepts the victim's initial HTTP request (made before a redirect to HTTPS), responds with the content served over HTTP, and maintains their own HTTPS connection to the legitimate server. No cryptography needs to be broken. The defense is HSTS, which causes the browser to upgrade to HTTPS itself before any network request, eliminating the initial HTTP opportunity."
+    },
+    {
+      "id": "ch39-q04",
+      "type": "mcq",
+      "prompt": "A company deploys HSTS preloading for their domain. How does this change a user's first visit compared to a standard HSTS deployment?",
+      "choices": [
+        "The first visit is identical; preloading only affects subsequent visits",
+        "The browser requires a hardware security key for the first visit",
+        "The browser enforces HTTPS-only for that domain even on the first visit, because the domain is on a list built into the browser itself — no server interaction needed first",
+        "Preloading redirects the first visit through a trusted CDN to verify the certificate"
+      ],
+      "answer": 2,
+      "explanation": "Standard HSTS requires the browser to receive the HSTS header from the server at least once before it enforces the HTTPS-only policy — meaning the first visit is vulnerable to SSL stripping. HSTS preloading puts the domain on a list included in the browser's source code. The browser enforces HTTPS-only for that domain from the very first request, with no server interaction required."
+    },
+    {
+      "id": "ch39-q05",
+      "type": "short",
+      "prompt": "Explain in your own words how the Kaminsky attack exploited DNS and what defense was deployed in response.",
+      "answer": "DNS resolvers use a 16-bit transaction ID to match responses to queries — only 65,536 possibilities. Kaminsky showed that by querying a resolver for nonexistent subdomains (which it would look up from authoritative servers), an attacker could simultaneously flood the resolver with forged responses guessing the transaction ID. Because the resolver was actively waiting for a real response, a forged response that guessed the right ID would be accepted and cached — poisoning the record for the entire parent domain via the injected authority section. The defense added source port randomization: the resolver also randomizes which port it sends queries from, meaning an attacker now has to guess both the transaction ID and the source port simultaneously — increasing the search space from 65,536 to over 4 billion possibilities.",
+      "explanation": "Good answers should explain: the race to guess the transaction ID, why querying nonexistent subdomains was clever (it forced the resolver to await a reply, giving the attacker a window), the authority record injection that poisoned the whole domain, and why port randomization dramatically raised the guessing cost."
+    },
+    {
+      "id": "ch39-q06",
+      "type": "mcq",
+      "prompt": "Dynamic ARP Inspection (DAI) on a managed switch defends against ARP spoofing by:",
+      "choices": [
+        "Encrypting all ARP traffic on the network segment",
+        "Blocking all gratuitous ARP messages regardless of source",
+        "Validating ARP packets against a trusted IP-to-MAC binding database (typically from DHCP leases) and dropping packets that claim unauthorized mappings",
+        "Requiring ARP requests to be digitally signed by a certificate authority"
+      ],
+      "answer": 2,
+      "explanation": "DAI maintains a binding table — usually populated by snooping DHCP transactions to learn which MAC address received which IP address. When an ARP packet arrives, DAI checks whether the claimed IP-to-MAC mapping matches the binding table. If it does not match (as a spoofed ARP reply would not), the switch drops the packet before it can poison any device's ARP cache. This is one of the most effective technical controls against ARP spoofing."
+    },
+    {
+      "id": "ch39-q07",
+      "type": "short",
+      "prompt": "Why does encrypting all traffic with HTTPS and TLS serve as a defense against multiple different network attacks simultaneously?",
+      "answer": "TLS provides three protections at once: confidentiality (sniffed traffic is ciphertext, unreadable), integrity (TLS message authentication codes detect any modification, so MITM modification attacks cause connection failures), and authentication (TLS certificate validation means the browser verifies it is talking to the legitimate server — so even if DNS is poisoned or BGP reroutes traffic, connecting to the wrong server produces a certificate error that alerts the user). SSL stripping is defeated by HSTS. Together, these mean encryption protects against: passive sniffing, MITM modification, DNS spoofing, and BGP hijacking.",
+      "explanation": "Good answers should name all three properties of TLS (confidentiality, integrity, authentication) and connect each to a specific attack it defeats. The certificate validation point against DNS/BGP attacks is often overlooked and is worth noting."
+    },
+    {
+      "id": "ch39-q08",
+      "type": "mcq",
+      "prompt": "An evil twin attack exploits which common Wi-Fi client behavior?",
+      "choices": [
+        "The tendency of users to share their Wi-Fi password with untrusted strangers",
+        "Automatic reconnection to networks with a known SSID, regardless of which physical access point is broadcasting it",
+        "The WPA2 protocol's use of a static shared key for all clients",
+        "Browsers that cache and auto-fill login credentials for captive portal pages"
+      ],
+      "answer": 1,
+      "explanation": "Wi-Fi clients store profiles for networks they have connected to, indexed by SSID (the network name). When a client sees a network with a matching SSID, it may automatically connect — even if it is a different physical access point than the one it originally connected to. An evil twin attack exploits this by broadcasting the same SSID as a known network. The client connects to the rogue access point instead of the legitimate one, placing the attacker in a MITM position."
+    },
+    {
+      "id": "ch39-q09",
+      "type": "lab",
+      "prompt": "On your own machine, open Wireshark (install it if needed: wireshark.org) and start a capture on your active network interface. Then open a browser and visit an HTTP (not HTTPS) website — you can use http://neverssl.com, which deliberately serves over HTTP for testing purposes. In Wireshark, filter for 'http' in the display filter bar. What do you see in the HTTP GET requests and responses? What would be visible to an attacker on the same network?",
+      "answer": "You will see the HTTP GET request from your browser containing the Host header, URL path, and other headers in plaintext. The response contains the full HTML content in plaintext. If the site had a login form and you submitted it, your username and password would appear as plaintext in an HTTP POST request body in Wireshark. An attacker on the same network segment in a MITM position would see exactly this — every header, every credential, every page content — without any special decryption.",
+      "explanation": "This lab is safe, legal, uses the reader's own machine and network, and deliberately visits a site that serves HTTP by design. It makes concrete the abstract claim that unencrypted traffic is readable — the reader sees their own HTTP traffic exactly as an attacker would. This is one of the most impactful security demonstrations for beginners."
+    },
+    {
+      "id": "ch39-q10",
+      "type": "mcq",
+      "prompt": "BGP hijacking is difficult for individual organizations to prevent directly because:",
+      "choices": [
+        "BGP runs on Layer 1 hardware that only ISPs can access",
+        "BGP announcements are made by upstream carriers and backbone networks outside the organization's control; the organization cannot prevent a carrier from accepting a fraudulent announcement",
+        "BGP is encrypted using proprietary algorithms that organizations cannot inspect",
+        "Modern firewalls filter BGP traffic automatically, making organizational intervention unnecessary"
+      ],
+      "answer": 1,
+      "explanation": "BGP operates between autonomous systems — the large networks that make up the internet's backbone, typically operated by ISPs and major carriers. An organization's packets travel through these carrier networks; the organization has no control over how carriers configure their BGP routers or whether they accept fraudulent route announcements. RPKI helps by enabling carriers to validate routes, but adoption is not universal. The practical defense for individual organizations is end-to-end encryption so that even misdirected traffic cannot be read or modified."
+    },
+    {
+      "id": "ch39-q11",
+      "type": "short",
+      "prompt": "You are reviewing the security of a corporate internal network and discover that the internal HR portal serves its login page over HTTP, not HTTPS. The security team argues 'it is fine because it is on the internal network behind the firewall.' Explain why this reasoning is flawed.",
+      "answer": "The internal network defense is flawed for two reasons. First, the threat is not only from outside the firewall: an attacker who has gained any internal foothold — through a phishing email, a compromised device on the network, a malicious insider, or physical access — can perform ARP spoofing on the local subnet and establish a MITM position. That internal attacker would then capture all credentials submitted to the HR portal in plaintext. Second, the internal network is not a security boundary in modern threat models; lateral movement from an initial compromise (covered in Chapter 42) routinely leads to internal network access. 'Internal' does not mean 'trusted.' TLS should be used on all networks, internal and external.",
+      "explanation": "Good answers must challenge the 'internal = safe' assumption by: naming ARP spoofing as the specific attack mechanism, explaining how an internal attacker position is achievable (compromise, insider, physical access), and stating the general principle that encryption must be end-to-end regardless of network location."
+    },
+    {
+      "id": "ch39-q12",
+      "type": "mcq",
+      "prompt": "Network flow data (NetFlow/sFlow) is valuable for detecting attacks even on fully encrypted networks because:",
+      "choices": [
+        "Flow data decrypts TLS traffic using session keys captured from memory",
+        "Flow data captures the metadata of connections — source, destination, volume, timing — and anomalous patterns are detectable even without seeing content",
+        "Flow data contains a copy of every packet payload before encryption is applied",
+        "Flow data only works for HTTP traffic, which is always unencrypted"
+      ],
+      "answer": 1,
+      "explanation": "Network flow data captures metadata — who talked to whom, when, for how long, and how much data was exchanged — without recording packet content. Even when all content is encrypted, anomalies are visible: a workstation suddenly communicating with hundreds of internal hosts (lateral movement), unexpectedly large data transfers to an external IP (exfiltration), or a new device appearing and generating ARP-shaped traffic (ARP spoofing). Behavioral anomalies in flow data are a primary detection mechanism for encrypted-channel attacks."
+    },
+    {
+      "id": "ch39-q13",
+      "type": "lab",
+      "prompt": "On your own machine, open a terminal and run 'arp -a' (works on Linux, macOS, and Windows). Read the output, which shows your current ARP cache — the table mapping IP addresses to MAC addresses for devices your machine has recently communicated with. Find your default gateway's entry. Then on a second terminal, run 'arp -a' again a few minutes later. Have any entries changed? What would you expect to see differently in an ARP spoofing scenario?",
+      "answer": "The 'arp -a' output shows IP addresses and their corresponding MAC addresses (and whether entries are dynamic or static). Your gateway's entry should remain consistent between the two runs. In an ARP spoofing attack, you would see the gateway's IP address suddenly mapped to a different MAC address — one belonging to the attacker's machine rather than your legitimate router. Monitoring for unexpected changes in the gateway's MAC address in the ARP table is a manual method of detecting ARP spoofing.",
+      "explanation": "This is a safe, read-only command available on all major operating systems that teaches the reader what ARP tables look like, what normal looks like, and exactly what change an ARP spoofing attack would produce. No special tools or elevated permissions are needed."
+    },
+    {
+      "id": "ch39-q14",
+      "type": "short",
+      "prompt": "Compare passive sniffing and ARP spoofing as attack techniques: what can each accomplish, and when would an attacker use one versus the other?",
+      "answer": "Passive sniffing simply listens to traffic that physically reaches the attacker's interface. On a hub or unencrypted Wi-Fi, this captures traffic from all devices. On a switched Ethernet network, passive sniffing only sees the attacker's own traffic — it cannot intercept other devices' communications. ARP spoofing is an active attack that redirects other devices' traffic through the attacker's machine, enabling MITM capability on switched networks. An attacker would use passive sniffing where it is sufficient (open Wi-Fi, legacy hub networks) because it leaves no trace. On a switched network, ARP spoofing is necessary to get other devices' traffic — but it is active and detectable by tools like Dynamic ARP Inspection or ARP table monitoring. The choice depends on the network topology and detection risk tolerance.",
+      "explanation": "Good answers should correctly identify the limitations of each: passive sniffing is limited by what traffic physically arrives; ARP spoofing overcomes switch forwarding but is active and detectable. The answer should connect technique choice to the network topology."
+    }
+  ]
+}

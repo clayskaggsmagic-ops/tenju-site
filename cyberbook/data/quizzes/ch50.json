@@ -1,0 +1,144 @@
+{
+  "chapter": "ch50",
+  "questions": [
+    {
+      "id": "ch50-q01",
+      "type": "mcq",
+      "prompt": "According to the cost-of-defect curve, when is a security vulnerability cheapest to fix?",
+      "choices": [
+        "When it is discovered by a penetration tester before release",
+        "When a customer reports it after deployment",
+        "When a developer catches it while writing the code",
+        "When an attacker exploits it, triggering an incident response"
+      ],
+      "answer": 2,
+      "explanation": "The cost-of-defect curve shows that fixing a bug in the moment it is written — by the developer, before it is ever committed — is the cheapest scenario: no context-switching delay, no regression testing, no deployment coordination. Each subsequent phase (code review, QA, pre-release pentest, production discovery, breach) multiplies the cost significantly."
+    },
+    {
+      "id": "ch50-q02",
+      "type": "mcq",
+      "prompt": "A development team uses a SAST tool that scans code for vulnerabilities. The tool finds no vulnerabilities. Can the team be confident the application is secure?",
+      "choices": [
+        "Yes — SAST tools provide comprehensive security coverage",
+        "No — SAST has both false negatives (missing real vulnerabilities) and cannot detect runtime behavior; dynamic testing and human review are also needed",
+        "Yes, if the SAST tool is from a reputable vendor",
+        "No — SAST is only useful for compliance, not actual security"
+      ],
+      "answer": 1,
+      "explanation": "SAST tools are effective at finding known vulnerability patterns in code structure but have false negatives (missed vulnerabilities) and cannot detect vulnerabilities that only emerge at runtime (like certain business-logic flaws or injection vulnerabilities with complex patterns). DAST, penetration testing, and human code review are complementary and necessary."
+    },
+    {
+      "id": "ch50-q03",
+      "type": "mcq",
+      "prompt": "Which STRIDE threat category is addressed by implementing digital signatures on transactions?",
+      "choices": [
+        "Spoofing",
+        "Tampering",
+        "Repudiation",
+        "Denial of Service"
+      ],
+      "answer": 2,
+      "explanation": "Repudiation is the threat that a user denies performing an action ('I never authorized that transaction'). Digital signatures cryptographically bind an action to the signer's private key, providing non-repudiation evidence. Logging alone provides some protection against repudiation, but digital signatures provide cryptographic proof. Tampering would be addressed by integrity checks; Spoofing by authentication."
+    },
+    {
+      "id": "ch50-q04",
+      "type": "mcq",
+      "prompt": "A developer accidentally commits an AWS access key to a public GitHub repository. What is the MOST immediate risk?",
+      "choices": [
+        "The code will fail to compile because secrets cannot be stored in code",
+        "Automated scanners — both security tools and attacker tools — continuously scan public repositories for secret patterns, so the key may be exploited within minutes of the commit",
+        "The developer's commit will be rejected by GitHub's security systems",
+        "The secret will be automatically rotated by GitHub"
+      ],
+      "answer": 1,
+      "explanation": "Attackers (and security scanners) continuously monitor public repositories for credential patterns. Exposed AWS keys have historically been exploited within minutes to spin up expensive cloud resources or access sensitive data. The correct prevention is using a secrets manager and detecting secrets before commit with tools like Gitleaks or TruffleHog."
+    },
+    {
+      "id": "ch50-q05",
+      "type": "mcq",
+      "prompt": "What is the primary benefit of integrating security scanning into a CI/CD pipeline rather than running security reviews as a separate phase?",
+      "choices": [
+        "CI/CD pipelines can detect vulnerabilities that human analysts cannot",
+        "Security findings reach developers immediately in the same workflow they use for build failures, making remediation faster and more natural",
+        "CI/CD security scanning eliminates the need for penetration testing",
+        "Automated scanning in CI/CD is required by most security compliance frameworks"
+      ],
+      "answer": 1,
+      "explanation": "Integrating security scanning in CI/CD means developers receive security findings immediately after committing code, in the same feedback loop they already use — treating security defects the same as test failures or build errors. This eliminates the delay and context-switching of a separate security phase, and normalizes security as a standard part of development rather than an external gate."
+    },
+    {
+      "id": "ch50-q06",
+      "type": "short",
+      "prompt": "Explain what threat modeling is, describe the four questions it answers, and give one example of a threat and mitigation you might identify using the STRIDE framework for a login page.",
+      "answer": "Threat modeling is a structured analysis of a system to identify threats before building it, so mitigations can be designed in from the start. The four questions: What are we building? What can go wrong? What are we going to do about it? Did we do a good job? For a login page, a STRIDE analysis example: Spoofing threat — an attacker could impersonate a legitimate user by guessing or stealing their password. Mitigation: implement multi-factor authentication (MFA) and account lockout after repeated failures. Tampering threat — an attacker could intercept the login request and modify the username field. Mitigation: enforce TLS encryption on all login traffic. Denial of Service threat — an attacker could flood the login endpoint with requests to prevent legitimate users from authenticating. Mitigation: rate limiting and CAPTCHA.",
+      "explanation": "A complete answer defines threat modeling, lists all four questions correctly, and provides at least one specific threat-mitigation pair using a named STRIDE category. The example does not need to match this exactly."
+    },
+    {
+      "id": "ch50-q07",
+      "type": "mcq",
+      "prompt": "What is Software Composition Analysis (SCA) specifically designed to detect?",
+      "choices": [
+        "Vulnerabilities in code written by developers in the current project",
+        "Known vulnerabilities in open-source libraries and frameworks that the application depends on",
+        "Security misconfigurations in cloud infrastructure",
+        "Malware embedded in compiled binaries"
+      ],
+      "answer": 1,
+      "explanation": "SCA specifically inventories an application's open-source dependencies (its library and framework dependencies) and compares their versions against databases of known CVEs. This is distinct from SAST, which analyzes the application's own code. SCA is critical because modern applications use hundreds of libraries, and a vulnerability in any one of them affects the entire application."
+    },
+    {
+      "id": "ch50-q08",
+      "type": "short",
+      "prompt": "Explain what DevSecOps means and describe how it differs from the traditional approach of having a security team review software at the end of development.",
+      "answer": "DevSecOps integrates security throughout the entire continuous delivery pipeline rather than applying it as a final gate before release. In the traditional approach, a development team builds software, then hands it to a security team for review; the security team finds vulnerabilities; they go back to development for fixes — a slow, costly cycle, especially when architectural issues are found late. In DevSecOps, security tools (SAST, SCA, secrets detection, DAST) run automatically on every code commit; security requirements are part of the design phase; developers are trained to find and fix security issues themselves; and security engineers serve as enablers and advisors rather than gatekeepers. Security findings surface immediately in the developer's normal workflow rather than weeks or months later in a formal report.",
+      "explanation": "A complete answer explains both models, contrasts the timing and feedback mechanisms, and describes the cultural shift (security as shared responsibility vs. security as a separate team's job)."
+    },
+    {
+      "id": "ch50-q09",
+      "type": "mcq",
+      "prompt": "A security researcher finds a SQL injection vulnerability in a company's web application. They notify the company privately and wait 90 days before publishing details. What is this practice called?",
+      "choices": [
+        "Bug bounty",
+        "Responsible disclosure (coordinated disclosure)",
+        "Penetration testing",
+        "Exploit development"
+      ],
+      "answer": 1,
+      "explanation": "Responsible disclosure (also called coordinated disclosure) is the practice of notifying a vendor privately before publishing vulnerability details, allowing time for a fix. The 90-day timeline is a standard established by Google Project Zero. Bug bounties are programs that pay researchers for findings, but a researcher can practice responsible disclosure whether or not there is a bug bounty program."
+    },
+    {
+      "id": "ch50-q10",
+      "type": "short",
+      "prompt": "Explain Infrastructure as Code (IaC) and describe how security scanning of IaC files prevents a category of vulnerability that neither SAST nor DAST can address.",
+      "answer": "Infrastructure as Code (IaC) is the practice of defining cloud infrastructure — servers, networks, security groups, databases — as version-controlled code files (using tools like Terraform or AWS CloudFormation) rather than manual settings. IaC security scanners (like Checkov or tfsec) analyze these files to detect misconfigurations before infrastructure is deployed: for example, an S3 bucket configured to be publicly readable, a security group allowing SSH from the entire internet, or a database instance with encryption disabled. This is a category of vulnerability that SAST cannot address (because SAST analyzes application code, not infrastructure configuration) and DAST cannot address (because DAST probes a running application, not the infrastructure settings that define the deployment environment). IaC scanning closes this gap by applying automated security review to configuration before deployment.",
+      "explanation": "A complete answer explains IaC, names a specific tool or gives an example of a detectable misconfiguration, and clearly explains why this fills a gap that SAST and DAST cannot cover."
+    },
+    {
+      "id": "ch50-q11",
+      "type": "lab",
+      "prompt": "Using the OWASP WebGoat application (available free at github.com/WebGoat/WebGoat — run it locally with Docker following the project's instructions), complete the 'SQL Injection (Introduction)' lesson. After completing it, write down: what line of code or query pattern caused the vulnerability, and what the fix would be in terms of the secure coding practice described in this chapter.",
+      "answer": "The SQL injection lesson demonstrates that vulnerabilities occur when user input is directly concatenated into a SQL query string (e.g., 'SELECT * FROM users WHERE username = ' + userInput). The fix is using parameterized queries (also called prepared statements), where the query structure is defined separately from the data: 'SELECT * FROM users WHERE username = ?' — the database receives the query template and the user-provided value separately and never interprets the value as SQL syntax. This is one of the most important secure coding practices for web application developers.",
+      "explanation": "This lab uses a deliberately vulnerable application designed for learning — it is safe and legal to use on your own machine. Completing it builds visceral understanding of why secure coding standards (parameterized queries) exist, connecting the hands-on vulnerability experience to the defensive practice described in the chapter."
+    },
+    {
+      "id": "ch50-q12",
+      "type": "mcq",
+      "prompt": "Which STRIDE category is most directly addressed by implementing comprehensive audit logging of all administrative actions?",
+      "choices": [
+        "Spoofing",
+        "Tampering",
+        "Repudiation",
+        "Denial of Service"
+      ],
+      "answer": 2,
+      "explanation": "Repudiation is the threat that a user denies having performed an action. Comprehensive audit logging creates a timestamped, tamper-evident record of who did what and when, making it very difficult to credibly deny administrative actions that are logged. Spoofing is addressed by authentication, tampering by integrity controls, and denial of service by availability controls."
+    },
+    {
+      "id": "ch50-q13",
+      "type": "short",
+      "prompt": "Describe the security requirements that should be captured during the SDLC requirements phase for a new application that allows users to log in, view their medical records, and message their doctor.",
+      "answer": "Security requirements for this application should include: Authentication — users must authenticate with strong credentials; MFA should be required given the sensitivity of medical data; session tokens must expire after a reasonable period. Authorization — users may only access their own medical records and message their own doctor; administrators have separate, audited access to records. Data protection — all medical data must be encrypted at rest and in transit (TLS for all connections); data must be handled in compliance with HIPAA requirements for healthcare data in the US. Audit logging — all access to medical records and messages must be logged with user identity, timestamp, and action. Error handling — error messages must not reveal internal system details, database structure, or other users' information. Input validation — all messages and user inputs must be validated to prevent injection attacks.",
+      "explanation": "A good answer captures requirements across multiple security dimensions: authentication strength, authorization specificity, data protection (encryption), compliance context (HIPAA), logging, and input handling. The exact requirements listed may vary; what matters is the breadth and specificity."
+    }
+  ]
+}

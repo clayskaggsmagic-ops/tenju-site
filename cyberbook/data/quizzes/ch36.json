@@ -1,0 +1,157 @@
+{
+  "chapter": "ch36",
+  "questions": [
+    {
+      "id": "ch36-q01",
+      "type": "mcq",
+      "prompt": "A port scanner sends a SYN packet to port 443 on a target host and receives a RST packet in reply. What does this mean?",
+      "choices": [
+        "Port 443 is open and running HTTPS",
+        "Port 443 is filtered by a firewall",
+        "Port 443 is closed — the host is alive but nothing is listening there",
+        "The target host is offline"
+      ],
+      "answer": 2,
+      "explanation": "In TCP scanning, a RST (reset) response means the port is closed: the host received the SYN and actively replied to say 'nothing is here.' A SYN-ACK would indicate the port is open. No response at all indicates the port is filtered (a firewall is silently dropping the probes)."
+    },
+    {
+      "id": "ch36-q02",
+      "type": "mcq",
+      "prompt": "Which nmap flag combination would run a SYN scan with version detection and OS fingerprinting?",
+      "choices": [
+        "-sT -sV",
+        "-sS -sV -O",
+        "-sU -A",
+        "-sN -sV"
+      ],
+      "answer": 1,
+      "explanation": "-sS enables the SYN (half-open) scan, -sV enables version detection, and -O enables OS fingerprinting. Together they produce a thorough scan profile without completing full TCP handshakes. -sT is the connect scan (not SYN), -sU is the UDP scan, and -sN is a null scan — a different evasion technique."
+    },
+    {
+      "id": "ch36-q03",
+      "type": "mcq",
+      "prompt": "During an authorized penetration test, a scanner finds that a network device responds to SNMP queries on UDP port 161 using the community string 'public'. Why is this a critical finding?",
+      "choices": [
+        "SNMP should always run on TCP, not UDP",
+        "'public' is a reserved community string that grants administrator privileges automatically",
+        "The default 'public' community string gives anyone read access to the device's full configuration, including routing tables and interface details",
+        "SNMP on port 161 is blocked by all modern firewalls by default"
+      ],
+      "answer": 2,
+      "explanation": "'public' is the factory default read-only community string on many network devices. Anyone who can reach the device on UDP 161 and knows (or guesses) this default gains access to comprehensive device configuration data. This commonly results in full topology disclosure without any authentication beyond the default string."
+    },
+    {
+      "id": "ch36-q04",
+      "type": "mcq",
+      "prompt": "A web server scan reveals that the Server response header reads 'Apache 2.4.29'. Why is this significant to an attacker?",
+      "choices": [
+        "Apache servers on port 80 are always vulnerable to SQL injection",
+        "The specific version number can be checked against CVE databases to find known unpatched vulnerabilities in that version",
+        "Apache 2.4.29 uses a weak encryption algorithm by default",
+        "Version numbers in response headers always indicate the server is misconfigured"
+      ],
+      "answer": 1,
+      "explanation": "Knowing the exact software version lets an attacker search CVE databases for known vulnerabilities in that specific version. If the version is unpatched, there may be public exploits available. This is why version disclosure through banner grabbing is a real security concern — administrators can configure web servers to suppress or falsify the Server header."
+    },
+    {
+      "id": "ch36-q05",
+      "type": "short",
+      "prompt": "Explain the difference between a port scan and enumeration. Give one concrete example of information that enumeration would reveal that a port scan alone could not.",
+      "answer": "A port scan determines which ports are open and, at most, what type of service is running. Enumeration goes deeper by interacting with discovered services to extract specific information. For example, a port scan might reveal that port 445 is open (SMB is running). SMB enumeration can then reveal the specific Windows user account names on the system, the names of shared folders, and the exact Windows version and patch level — none of which are visible from the port scan result alone.",
+      "explanation": "A good answer clearly distinguishes the two phases (discovery vs. information extraction) and gives a concrete example with specific data types that only enumeration reveals."
+    },
+    {
+      "id": "ch36-q06",
+      "type": "mcq",
+      "prompt": "Why does directory enumeration on a web server sometimes find resources that are not linked from any public page?",
+      "choices": [
+        "Web servers automatically hide all resources from search engine indexing",
+        "Developers sometimes create administrative pages, backup files, or test pages and don't remove them from production servers or link them publicly",
+        "HTTP servers always expose their full directory listing when queried",
+        "Directory enumeration tools exploit SQL injection to find hidden paths"
+      ],
+      "answer": 1,
+      "explanation": "Web servers don't have to link to every resource they host — content exists at any path the server is configured to serve. Developers frequently create admin interfaces, backup files (like config.php.bak), and test pages that are never linked publicly but remain accessible at their URL. Directory enumeration tools work through lists of common path names to find these unlinked resources."
+    },
+    {
+      "id": "ch36-q07",
+      "type": "short",
+      "prompt": "You are a defender reviewing a firewall audit. You find that your organization's firewall allows TCP port 3389 (RDP) inbound from any internet IP address to a Windows server. Describe the specific risks this creates and what you would do to remediate it.",
+      "answer": "Exposing RDP to the internet creates two main risks: (1) Any attacker can attempt brute-force or password-spray attacks against any Windows user account on that server, since RDP provides direct authentication. (2) If the server runs an unpatched Windows version, it may be vulnerable to critical remote vulnerabilities like BlueKeep (CVE-2019-0708) that allow unauthenticated takeover. Remediation: immediately block port 3389 from the public internet at the firewall (restrict it to internal IP ranges only), and require administrators who need remote access to connect via VPN first, then RDP to the server from the VPN-assigned address.",
+      "explanation": "A good answer names both the credential-attack and the unauthenticated-exploit risks, and describes a concrete remediation that doesn't simply 'close the port' but also addresses how legitimate admin access continues."
+    },
+    {
+      "id": "ch36-q08",
+      "type": "mcq",
+      "prompt": "An attacker performs a port scan but spreads the probes over 72 hours, sending only a few packets per hour. What evasion technique is this?",
+      "choices": [
+        "Decoy scanning",
+        "Packet fragmentation",
+        "Low-and-slow scanning",
+        "Source port manipulation"
+      ],
+      "answer": 2,
+      "explanation": "Low-and-slow scanning spreads probes over a long time period to stay below rate-based detection thresholds. Many IDS rules trigger when a single IP sends connection attempts to many ports within a short time window; spreading those attempts over days avoids triggering time-window rules. Defenders counter this with time-based correlation in SIEM systems."
+    },
+    {
+      "id": "ch36-q09",
+      "type": "lab",
+      "prompt": "Hands-on (on your own equipment only): Install nmap on your computer (available free at nmap.org for Windows, macOS, and Linux). Run a basic TCP connect scan against your own home router's internal IP address. The command syntax is: nmap -sT [your router's IP address]. Document the open ports you find and look up what each port number is typically used for. Do not scan any IP address you don't own.",
+      "answer": "You should find at least one open port — typically port 80 (HTTP for the router's web admin interface) or port 443 (HTTPS admin interface). Some routers also expose port 22 (SSH), port 23 (Telnet — a security concern), or custom management ports. Any Telnet or unencrypted HTTP management interface is a finding: these services transmit credentials in cleartext. You might also see port 53 (DNS) if your router runs its own DNS resolver.",
+      "explanation": "This lab teaches nmap's basic operation, builds intuition for reading scan results, and often produces real findings (like exposed admin interfaces) on the reader's own equipment — making the learning immediately relevant and actionable."
+    },
+    {
+      "id": "ch36-q10",
+      "type": "mcq",
+      "prompt": "What is the primary purpose of a honeypot in network security?",
+      "choices": [
+        "To encrypt sensitive data at rest",
+        "To act as a decoy system that attracts and detects attackers, since any connection to it is by definition suspicious",
+        "To filter malicious traffic before it reaches real servers",
+        "To automatically patch vulnerabilities in production systems"
+      ],
+      "answer": 1,
+      "explanation": "A honeypot has no legitimate function — it's a fake system designed to be attractive to attackers. Because no real user should ever connect to it, any connection is suspicious and triggers alerts. Honeypots are particularly good at detecting scanning (when a scanner probes the honeypot's ports) and post-compromise exploration (when a compromised machine tries to spread laterally and contacts the honeypot)."
+    },
+    {
+      "id": "ch36-q11",
+      "type": "short",
+      "prompt": "Why is it important to scan your own systems before attackers do? What would a defender do with the results of a self-scan?",
+      "answer": "Self-scanning reveals exactly what an attacker would see from the outside: which ports are open, which software versions are running, which services are unexpectedly exposed. A defender who scans first can: (1) close or firewall ports that shouldn't be internet-accessible; (2) update software identified as outdated by checking scan results against CVE databases; (3) identify misconfigurations like default credentials or zone transfers before they're exploited; and (4) establish a baseline so future scans can detect unexpected changes — new open ports may indicate a backdoor or misconfiguration.",
+      "explanation": "A good answer frames self-scanning as proactive risk reduction (find before attackers do) and describes concrete actions taken after the scan, not just collecting the data."
+    },
+    {
+      "id": "ch36-q12",
+      "type": "mcq",
+      "prompt": "OS fingerprinting works because different operating systems respond differently to unusual network packets. Which nmap flag enables OS fingerprinting?",
+      "choices": [
+        "-sV",
+        "-O",
+        "-A",
+        "-p"
+      ],
+      "answer": 1,
+      "explanation": "-O enables OS detection in nmap, which sends a series of specially crafted TCP and UDP packets and compares the responses to nmap's database of OS fingerprints. -sV is for service/version detection. -A runs an aggressive scan combining OS detection, version detection, scripting, and traceroute. -p specifies which ports to scan."
+    },
+    {
+      "id": "ch36-q13",
+      "type": "short",
+      "prompt": "Explain how network segmentation limits the value of scanning for an attacker who has already compromised one system inside the network.",
+      "answer": "Network segmentation divides the network into isolated zones with firewalls between them. An attacker who has compromised a system in one zone (for example, a web server in a DMZ — a demilitarized zone exposed to the internet) can scan from that compromised system to try to find other targets. But if internal firewalls are in place, the compromised server can only reach the hosts and ports explicitly permitted by the inter-zone firewall rules — it cannot scan the entire internal network freely. This forces the attacker to find additional vulnerabilities just to move between zones, and each zone crossing is another detection opportunity.",
+      "explanation": "A good answer explains that segmentation limits scan reach from a compromised system, explains why (inter-zone firewalls restrict what the compromised host can reach), and notes the detection benefit of each boundary crossing."
+    },
+    {
+      "id": "ch36-q14",
+      "type": "mcq",
+      "prompt": "An authorized penetration tester finds through directory enumeration that the path '/admin/backup.sql' returns a 200 OK response on a production web server. What type of finding is this and why is it significant?",
+      "choices": [
+        "An informational finding with low risk — SQL files contain no sensitive data",
+        "A critical finding — a SQL database backup may contain all records, user credentials, and application data in plaintext",
+        "A medium finding only if the file is larger than 1 MB",
+        "Not a finding — backup files are a normal part of web server operation"
+      ],
+      "answer": 1,
+      "explanation": "A SQL backup file accessible from the public internet is a critical finding. SQL dumps often contain entire database contents: user accounts, hashed or plaintext passwords, customer personal information, financial records, and application configuration with database credentials. This is a complete data breach waiting to happen. Backup files should never be stored in web-accessible directories."
+    }
+  ]
+}

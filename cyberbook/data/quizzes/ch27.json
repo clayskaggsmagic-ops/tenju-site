@@ -1,0 +1,157 @@
+{
+  "chapter": "ch27",
+  "questions": [
+    {
+      "id": "ch27-q01",
+      "type": "mcq",
+      "prompt": "A web application's authentication middleware encounters an unexpected database error while checking credentials. It logs the error and passes the request through to the application anyway. What principle does this violate?",
+      "choices": [
+        "Least privilege",
+        "Economy of mechanism",
+        "Fail securely",
+        "Separation of privilege"
+      ],
+      "answer": 2,
+      "explanation": "Passing the request through when authentication cannot be verified is 'failing open' — the system defaults to permitting access when it cannot confirm permission. This violates the principle of failing securely, which requires that when in doubt, the system should deny. The correct behavior is to return an error and reject the request until the database is available."
+    },
+    {
+      "id": "ch27-q02",
+      "type": "mcq",
+      "prompt": "A corporate firewall is the only security control preventing unauthorized access to an internal database server. The firewall is bypassed via a phishing attack that tricks an employee into running malware from inside the network. What principle was violated by relying on the firewall alone?",
+      "choices": [
+        "Zero trust",
+        "Defense in depth",
+        "Economy of mechanism",
+        "Complete mediation"
+      ],
+      "answer": 1,
+      "explanation": "Relying on a single control — the perimeter firewall — violates defense in depth. When that one control was bypassed (from inside the network, where it offers no protection), there were no further layers: no authentication on the database, no network segmentation, no monitoring. Defense in depth requires that even if the firewall fails, additional independent controls remain."
+    },
+    {
+      "id": "ch27-q03",
+      "type": "mcq",
+      "prompt": "A startup's security design relies on the fact that their API uses an unusual, unpublished parameter structure that 'no one would know about.' What principle does this violate?",
+      "choices": [
+        "Least privilege",
+        "Separation of privilege",
+        "Open design (Kerckhoffs's principle) — security through obscurity is not a strategy",
+        "Psychological acceptability"
+      ],
+      "answer": 2,
+      "explanation": "Relying on the secrecy of the design — the unusual parameter structure — rather than proper authentication and authorization is security through obscurity. Kerckhoffs's principle (open design) says a system should be secure even if the attacker knows exactly how it works. An attacker who discovers or reverse-engineers the parameter structure (which is inevitable) faces no remaining defense."
+    },
+    {
+      "id": "ch27-q04",
+      "type": "short",
+      "prompt": "A microservices application processes user payments. Using STRIDE, identify at least three threats to the payment processing service and name a control that addresses each.",
+      "answer": "Spoofing: an attacker impersonates a legitimate client service — control: mutual TLS authentication between services (requiring both sides to present certificates). Tampering: an attacker modifies payment amounts in transit — control: message signing or integrity checks (HMAC) on payment data. Information Disclosure: payment data (card numbers, amounts) is exposed to unauthorized services — control: encryption at rest and in transit, access control so only the payment service can read raw card data. Elevation of Privilege: a bug in the payment service allows an attacker to access admin-only functions — control: strict authorization checks on every endpoint, least privilege on service accounts. Denial of Service: the service is overwhelmed with fraudulent payment requests — control: rate limiting, input validation, circuit breakers.",
+      "explanation": "A complete answer identifies at least three STRIDE categories with plausible threats specific to a payment service and names a concrete control for each. Bonus: connecting the threats to controls that were introduced in earlier chapters (TLS from Chapter 18, HMAC from Chapter 22, access control from Chapter 25)."
+    },
+    {
+      "id": "ch27-q05",
+      "type": "mcq",
+      "prompt": "What is the core difference between the perimeter model and zero trust?",
+      "choices": [
+        "The perimeter model uses hardware firewalls; zero trust uses software firewalls",
+        "The perimeter model grants implicit trust to everything inside the network; zero trust requires explicit authentication and authorization for every request regardless of network origin",
+        "Zero trust eliminates the need for any authentication since users are always monitored",
+        "The perimeter model is used only for cloud environments; zero trust for on-premises"
+      ],
+      "answer": 1,
+      "explanation": "The perimeter model's defining characteristic is implicit trust based on network location — inside the network equals trusted. Zero trust removes that assumption: every request must be authenticated and authorized every time, from anywhere. Zero trust does not eliminate authentication — it requires more of it. It is applicable to both cloud and on-premises environments."
+    },
+    {
+      "id": "ch27-q06",
+      "type": "short",
+      "prompt": "Explain in your own words why 'security through obscurity' is considered insufficient as a standalone security strategy, and give an example of when obscurity can still play a useful supporting role.",
+      "answer": "Security through obscurity is insufficient because obscurity is not reliably permanent: designs get reverse-engineered, source code leaks, insiders leave, and attackers are patient. When the design is eventually discovered, no real security remains. A proper security design must withstand an attacker who fully understands the mechanism, relying only on the secrecy of credentials or keys. However, obscurity can be a useful supporting layer — not a primary defense. For example, running an SSH server on a non-standard port (instead of the default port 22) reduces automated scanning noise without providing real security, but it is a low-cost supporting measure on top of proper authentication and key-based access.",
+      "explanation": "A strong answer explains why obscurity fails (it is not permanent), references Kerckhoffs's principle, and correctly notes that obscurity can be a supporting layer — just never the primary one. The SSH port example or similar illustrates the nuance."
+    },
+    {
+      "id": "ch27-q07",
+      "type": "mcq",
+      "prompt": "An application caches an authorization decision at login: 'Alice is an admin.' Four hours later, Alice is fired and her account is revoked. But Alice is still logged in and the cached decision still says 'admin.' What principle was violated?",
+      "choices": [
+        "Fail securely",
+        "Economy of mechanism",
+        "Complete mediation",
+        "Psychological acceptability"
+      ],
+      "answer": 2,
+      "explanation": "Complete mediation requires that every access to every resource be checked every time, not just at login. By caching the authorization decision and not re-checking it on subsequent requests, the system allows the stale decision to persist even after Alice's access was revoked. The fix is to re-verify authorization on every request, or at frequent short intervals tied to the revocation event."
+    },
+    {
+      "id": "ch27-q08",
+      "type": "mcq",
+      "prompt": "Which of the following is the best example of the principle of psychological acceptability?",
+      "choices": [
+        "Requiring a 32-character random password that must be changed every 30 days",
+        "Designing a password manager integration that auto-fills credentials so that using a strong unique password is as easy as using a weak one",
+        "Adding a warning dialog that appears every time a user opens a file",
+        "Requiring two-factor authentication only for administrators, because regular users find it too complex"
+      ],
+      "answer": 1,
+      "explanation": "Psychological acceptability means making the secure path the easy path. A password manager integration makes using a strong, unique password effortless — users do not need to remember or type it, so they naturally use the stronger option. Options A and C impose friction that users typically resent and work around (writing down passwords, disabling warnings). Option D applies security only where it is operationally convenient, not where risk requires it."
+    },
+    {
+      "id": "ch27-q09",
+      "type": "lab",
+      "prompt": "Hands-on threat modeling exercise (no tools required): Pick a simple system you use daily — your email account, a home Wi-Fi network, or a personal website. Draw a rough diagram showing: the components (your device, the email server, the internet, your browser), the data flows (login, email transmission), and one trust boundary. Then apply STRIDE: for each component, list at least one realistic threat in each of the six categories. For Denial of Service and Repudiation, even a brief example counts. What control would you add for the highest-priority threat you identified?",
+      "answer": "For an email account: Spoofing — attacker sends emails impersonating you (control: DMARC/DKIM email authentication). Tampering — attacker modifies email in transit (control: TLS encryption for SMTP). Repudiation — you deny sending a message you actually sent (control: server-side send logs with timestamps). Information Disclosure — attacker reads your inbox if the session cookie is stolen (control: HTTPS-only, short session lifetimes, MFA). Denial of Service — attacker floods your inbox with spam preventing legitimate mail (control: spam filters, rate limiting). Elevation of Privilege — attacker gains account access via password reset (control: strong MFA on the account and the recovery email).",
+      "explanation": "The goal of this lab is practicing the threat modeling habit, not producing a perfect document. A good attempt identifies a real system, draws a coherent diagram, and generates at least one plausible threat per STRIDE category. Identifying the highest-priority threat (typically Information Disclosure or Spoofing for most personal accounts) and naming a concrete control demonstrates applied understanding."
+    },
+    {
+      "id": "ch27-q10",
+      "type": "mcq",
+      "prompt": "Why is adding a security product (such as a firewall or intrusion detection system) not sufficient to make a system 'secure'?",
+      "choices": [
+        "Security products always have bugs that make them less secure than having nothing",
+        "Security is a property of the whole system — including people, processes, and technology — and a product only addresses one part; it must be correctly configured, monitored, and integrated to provide real protection",
+        "Only open-source security tools are effective; commercial products are designed to fail",
+        "Security products only protect against known threats and are useless against new attacks"
+      ],
+      "answer": 1,
+      "explanation": "Security is a property of a whole system. A firewall that is misconfigured, a detection system whose alerts are never reviewed, or an encryption tool applied to the wrong data does not provide meaningful security. People (who configure and operate tools), processes (who respond to alerts), and technology must work together. Option A is false — products have bugs but are generally better than nothing. Option C is false — commercial products can be highly effective. Option D understates most products' capabilities."
+    },
+    {
+      "id": "ch27-q11",
+      "type": "short",
+      "prompt": "Describe a real or realistic scenario where least privilege would have contained the damage from a breach that otherwise spread widely. Explain specifically what permissions were excessive and what the outcome would have been if least privilege had been applied.",
+      "answer": "Example: A web application's database connection uses a database account with full read/write/delete privileges and the ability to execute system commands (via xp_cmdshell in SQL Server, for instance). An attacker exploits a SQL injection vulnerability. With full privileges, they read the entire database, exfiltrate all user records, delete tables, and use xp_cmdshell to run commands on the underlying server — pivoting to the rest of the network. If least privilege had been applied, the database account would have had only SELECT and INSERT on the specific tables the application needs, with no ability to execute system commands. The SQL injection would still succeed, but the attacker's access would be limited to reading those specific tables — serious, but vastly less catastrophic.",
+      "explanation": "A strong answer names the excessive permissions specifically, traces the attack path enabled by them, and explicitly contrasts the outcome under least privilege. Any realistic scenario (IoT device, cloud service account, employee with admin rights) with the same structure is equally valid."
+    },
+    {
+      "id": "ch27-q12",
+      "type": "mcq",
+      "prompt": "What does 'residual risk' mean, and who should decide how much of it is acceptable?",
+      "choices": [
+        "Risk that is too small to measure; it can be ignored by engineers",
+        "The risk that remains after security controls have been applied; it should be explicitly accepted by organizational leadership, not hidden in technical decisions",
+        "Risk that exists only in legacy systems; new systems have no residual risk",
+        "Risk transferred to a third party through insurance; the organization bears none of it"
+      ],
+      "answer": 1,
+      "explanation": "Residual risk is what remains after controls are applied — no control eliminates risk entirely. The decision about what residual risk is acceptable is a business and governance decision, not purely a technical one, because it involves trade-offs between security investment and operational cost/benefit. When engineers hide risk in configuration decisions without surfacing it to leadership, the organization is making uninformed risk decisions. Options A, C, and D misrepresent the concept."
+    },
+    {
+      "id": "ch27-q13",
+      "type": "mcq",
+      "prompt": "The principle of separation of privilege says access should require more than one condition. Which of the following BEST exemplifies this principle?",
+      "choices": [
+        "Using a very long password instead of a short one",
+        "Requiring both a password and a hardware security key to access a production server",
+        "Dividing a large permission into several smaller ones",
+        "Running a service as a non-root user"
+      ],
+      "answer": 1,
+      "explanation": "Separation of privilege means requiring multiple independent conditions before access is granted — no single token or credential alone is sufficient. Requiring both a password (something you know) and a hardware key (something you have) is a direct implementation. Option A makes one condition stronger but still one condition. Option C relates to least privilege. Option D is also least privilege, not separation of privilege."
+    },
+    {
+      "id": "ch27-q14",
+      "type": "short",
+      "prompt": "Explain in your own words the four steps of threat modeling and why it is better to do this before building a system than after.",
+      "answer": "The four steps are: (1) What are we building? — document the system's components, data flows, and trust boundaries. (2) What could go wrong? — systematically identify threats using a framework like STRIDE. (3) What are we going to do about it? — for each threat, decide to mitigate, accept, transfer, or eliminate it. (4) Did we do a good enough job? — review and update the model as the system changes. Doing this before building is better because fixing security problems in design is cheap — change a diagram. Fixing them after deployment requires rearchitecting running code, potentially shutting down services, and retraining users. Security designed in is also more coherent than security bolted on afterward, which typically consists of incomplete patches on top of a fundamentally flawed design.",
+      "explanation": "A good answer names all four steps, provides a brief description of each, and articulates the economic and quality argument for doing it early. The analogy to fixing a design flaw on paper versus rebuilding a house wall is a valid addition."
+    }
+  ]
+}

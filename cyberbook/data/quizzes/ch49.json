@@ -1,0 +1,131 @@
+{
+  "chapter": "ch49",
+  "questions": [
+    {
+      "id": "ch49-q01",
+      "type": "mcq",
+      "prompt": "According to the Pyramid of Pain, which type of indicator is the MOST difficult for an attacker to change when defenders begin detecting it?",
+      "choices": [
+        "File hashes (SHA-256 checksums of malware)",
+        "IP addresses of command-and-control servers",
+        "Tactics, Techniques, and Procedures (TTPs)",
+        "Domain names registered for attacker infrastructure"
+      ],
+      "answer": 2,
+      "explanation": "TTPs are at the top of the Pyramid of Pain because they represent the attacker's fundamental methods of operation. Changing TTPs requires the attacker to retrain, rethink their approach, and redevelop their capabilities. File hashes can be changed in seconds. IP addresses and domains require minutes to hours. TTPs require significant effort and time."
+    },
+    {
+      "id": "ch49-q02",
+      "type": "mcq",
+      "prompt": "A threat hunter forms the following hypothesis: 'If an attacker using APT29's known techniques has targeted our environment, we may see OAuth access tokens being used from geographic locations inconsistent with the owning user's normal activity.' What makes this a GOOD hunting hypothesis?",
+      "choices": [
+        "It is vague enough to cover many possible attack types",
+        "It is specific about what technique to look for, what data to query, and what would constitute evidence",
+        "It requires no threat intelligence input",
+        "It can be validated without any log data"
+      ],
+      "answer": 1,
+      "explanation": "A good hunting hypothesis is specific and testable: it identifies the suspected technique, points to specific data sources to examine, and defines what evidence would confirm or refute the hypothesis. Vague hypotheses ('there might be an attacker') provide no direction and cannot be falsified."
+    },
+    {
+      "id": "ch49-q03",
+      "type": "mcq",
+      "prompt": "What does MITRE ATT&CK primarily provide to defenders?",
+      "choices": [
+        "A list of known malicious IP addresses to block at the firewall",
+        "A comprehensive catalog of adversary tactics and techniques with detection guidance, enabling defenders to assess coverage and guide hunting",
+        "Regulatory compliance requirements for security programs",
+        "A scoring system that rates the security posture of individual organizations"
+      ],
+      "answer": 1,
+      "explanation": "MITRE ATT&CK is a behavioral framework — it catalogs what attackers do (tactics and techniques) with detection guidance and threat actor profiles. It is not a blocklist of indicators. Its value is enabling precise communication about attacker behavior, guiding hunting hypotheses, and assessing detection coverage gaps."
+    },
+    {
+      "id": "ch49-q04",
+      "type": "mcq",
+      "prompt": "An organization subscribes to an ISAC in its industry sector. One member detects a new phishing campaign and shares the indicators with the ISAC. What happens to other member organizations?",
+      "choices": [
+        "Nothing — ISAC membership is informational only and does not affect operations",
+        "They receive the indicators and can configure their defenses before the attackers move on to new targets",
+        "They must independently verify the indicators before they become useful",
+        "The indicators are only shared with government agencies, not private sector members"
+      ],
+      "answer": 1,
+      "explanation": "The core value of an ISAC is rapid collective defense: one member's detection becomes everyone's protection within hours, before attackers move to the next target. This peer-to-peer sharing within a trusted community is significantly faster than waiting for public vendor reports."
+    },
+    {
+      "id": "ch49-q05",
+      "type": "mcq",
+      "prompt": "A threat hunt finds no evidence of the attacker activity the hunter was looking for. Which statement BEST describes the value of the hunt?",
+      "choices": [
+        "The hunt had no value since no attacker was found",
+        "The hunt provided false assurance that the environment is secure",
+        "The hunt still produced value by deepening the hunter's knowledge of what the technique looks like in this environment, enabling creation of new automated detection rules",
+        "The hunt should be repeated immediately with the same hypothesis"
+      ],
+      "answer": 2,
+      "explanation": "A threat hunt is valuable even when no attacker is found. The hunter learns what a specific technique's evidence would look like in their environment's data, and can convert that understanding into new SIEM rules or behavioral detections. This is the virtuous cycle: hunting improves automated monitoring coverage over time."
+    },
+    {
+      "id": "ch49-q06",
+      "type": "short",
+      "prompt": "Explain the Pyramid of Pain in your own words and give a concrete example of why TTP-based detection is more valuable than hash-based detection.",
+      "answer": "The Pyramid of Pain describes how difficult it is for an attacker to evade detection once defenders start using a specific type of indicator. At the bottom of the pyramid are file hashes — an attacker can change a file hash by recompiling their malware or adding a single byte, which takes seconds. At the top are TTPs — the attacker's behavioral patterns. For example: if a defender detects that an attacker's malware has hash X and blocks that hash, the attacker simply recompiles and produces hash Y, evading detection immediately. But if a defender detects the pattern 'a Word document spawning PowerShell, which downloads a script from an external URL' — a TTP — the attacker must fundamentally redesign their delivery mechanism to evade that detection, which requires significant effort and testing. TTP detection forces the attacker to invest substantially in retooling.",
+      "explanation": "A good answer defines the pyramid accurately, explains the gradient of attacker effort, and gives a concrete example showing why hash-based detection is easily evaded while TTP-based detection is not. The example does not need to match this exactly."
+    },
+    {
+      "id": "ch49-q07",
+      "type": "short",
+      "prompt": "Describe the stack counting technique in threat hunting and explain why statistical rarity is a useful signal for investigation.",
+      "back": "Stack counting involves taking all instances of a particular artifact across a fleet — for example, every unique PowerShell command executed across all Windows machines in the past week — and counting how often each unique value appears. Most values appear frequently: they are normal operations performed by IT staff or software. Values that appear only once or twice are statistical anomalies. An attacker performing a novel action necessarily does so rarely compared to the baseline of normal operations. Rarity does not prove malice, but it narrows the field from millions of events to a handful of anomalies that deserve human review — making the hunt tractable.",
+      "explanation": "A good answer explains the mechanism (frequency counting), the logic (normal things are frequent, unusual things are rare), the limitation (rare does not mean malicious), and the value (practical narrowing of the search space)."
+    },
+    {
+      "id": "ch49-q08",
+      "type": "mcq",
+      "prompt": "Why is threat intelligence that is highly relevant to defense contractors potentially irrelevant — or even harmful as noise — for a mid-size retail company?",
+      "choices": [
+        "Retail companies do not use computers that are targeted by threat actors",
+        "Defense contractor intelligence covers nation-state espionage techniques that differ significantly from the financially motivated attacks retail companies face, so consuming it adds noise without relevant signal",
+        "Intelligence cannot be shared across industry sectors due to legal restrictions",
+        "Retail companies do not have the budget for threat intelligence programs"
+      ],
+      "answer": 1,
+      "explanation": "Intelligence relevance depends on the organization's specific threat profile. Nation-state actors targeting defense contractors use sophisticated long-dwell espionage techniques. Retail companies are primarily targeted by financially motivated criminal groups using different techniques. Consuming irrelevant intelligence creates alert noise, wastes analyst time, and can contribute to alert fatigue — making the security program less effective, not more."
+    },
+    {
+      "id": "ch49-q09",
+      "type": "short",
+      "prompt": "Explain the relationship between threat hunting and automated SIEM monitoring. Are they competing approaches or complementary ones?",
+      "answer": "They are complementary. Automated SIEM monitoring is driven by rules and algorithms — it detects patterns that match known signatures or exceed behavioral thresholds. Skilled attackers learn the contours of automated detection and operate below those thresholds. Threat hunting is the human-driven complement: analysts use intelligence to hypothesize what techniques might be present, then manually search for evidence that automated detection would miss. Hunt findings that confirm attacker activity trigger incident response. Hunt findings about what a technique looks like in the environment produce new SIEM rules — continuously improving automated monitoring. Over time, hunting raises the floor of what automated systems detect, while hunting itself remains necessary for novel techniques that rules have not yet been written for.",
+      "explanation": "A good answer clearly distinguishes the two approaches, explains why both are necessary (the gap that hunting fills), and describes the feedback loop where hunting output improves automated monitoring."
+    },
+    {
+      "id": "ch49-q10",
+      "type": "mcq",
+      "prompt": "What is the primary purpose of STIX and TAXII in the threat intelligence ecosystem?",
+      "choices": [
+        "To encrypt threat intelligence data in transit",
+        "To provide a standardized schema and transport protocol for machine-readable threat intelligence sharing",
+        "To score threat actors on a severity scale",
+        "To provide a legal framework for sharing intelligence between companies"
+      ],
+      "answer": 1,
+      "explanation": "STIX (Structured Threat Information eXpression) defines a common schema for expressing threat intelligence data in a machine-readable format. TAXII (Trusted Automated eXchange of Intelligence Information) is the protocol for transporting STIX data between organizations and systems. Together they enable automatic ingestion of threat indicators into security tools without manual re-entry, making intelligence sharing scalable and fast."
+    },
+    {
+      "id": "ch49-q11",
+      "type": "lab",
+      "prompt": "Visit the MITRE ATT&CK website (attack.mitre.org) in a web browser. Click on 'Matrices' and then 'Enterprise.' Find the 'Initial Access' tactic column and click on the 'Phishing' technique (T1566). Read the description, then look at the 'Detection' section. What log sources and behaviors does ATT&CK recommend monitoring to detect phishing? How does this connect to the logging sources described in Chapter 47?",
+      "answer": "The ATT&CK page for T1566 (Phishing) describes detection through: monitoring email gateway logs for suspicious attachments and links, examining endpoint logs for unusual process creation following document opens (e.g., Office spawning PowerShell), and monitoring network logs for connections to newly registered or suspicious domains. These directly connect to Chapter 47's discussion of application logs (email server logs), EDR telemetry (process creation events), and network logs (firewall and DNS logs). The exercise demonstrates how ATT&CK's detection guidance maps to real log sources.",
+      "explanation": "This safe, legal exercise builds familiarity with the ATT&CK framework as a practical tool and demonstrates how theoretical threat intelligence translates into concrete detection guidance using the log sources discussed in Chapter 47. No software installation required."
+    },
+    {
+      "id": "ch49-q12",
+      "type": "short",
+      "prompt": "What are the three levels of threat intelligence (strategic, operational, and technical), and who are the primary consumers of each?",
+      "answer": "Strategic threat intelligence is high-level and non-technical — it covers the overall threat landscape, attacker motivations, and emerging trends. Primary consumers are senior leadership and boards who make resource allocation decisions. Operational threat intelligence covers specific ongoing attack campaigns and adversary group behaviors. Primary consumers are SOC managers and incident response teams who adjust defensive posture based on current campaigns. Technical threat intelligence is the most granular — specific IOCs, file hashes, IP addresses, and behavioral signatures — fed directly into security tools for automated detection. Primary consumers are frontline SOC analysts and the SIEM/firewall systems themselves.",
+      "explanation": "A good answer correctly identifies all three levels, describes the nature of each accurately, and identifies appropriate consumers. The key insight is that different stakeholders need different levels of abstraction to act on intelligence effectively."
+    }
+  ]
+}

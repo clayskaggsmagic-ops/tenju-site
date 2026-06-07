@@ -1,0 +1,157 @@
+{
+  "chapter": "ch42",
+  "questions": [
+    {
+      "id": "ch42-q01",
+      "type": "mcq",
+      "prompt": "An attacker has a low-privilege shell on a Linux server as the 'www-data' user. They discover that the 'find' binary has the SUID bit set and is owned by root. Why is this a privilege escalation opportunity?",
+      "choices": [
+        "The find binary can connect to remote servers to download payloads",
+        "The find binary runs with root's permissions due to SUID, and can execute commands or spawn a shell",
+        "The find binary can read the /etc/passwd file, which contains root's password",
+        "SUID on find causes it to bypass firewall rules"
+      ],
+      "answer": 1,
+      "explanation": "When a SUID binary owned by root is executed, it runs with root's permissions. Many binaries, including find, have documented ways to execute arbitrary commands (find -exec). Executing a shell command via find while it runs as root yields a root shell. GTFOBins documents this exact technique. /etc/passwd contains usernames but not passwords (those are in /etc/shadow). SUID has nothing to do with network or firewall behavior."
+    },
+    {
+      "id": "ch42-q02",
+      "type": "mcq",
+      "prompt": "A Windows service is configured with the executable path: C:\\Program Files\\Acme Corp\\updater.exe (no quotes). An attacker has write access to C:\\. What file should they create to exploit the unquoted path vulnerability?",
+      "choices": [
+        "C:\\Program Files\\Acme.exe",
+        "C:\\Program.exe",
+        "C:\\Windows\\System32\\updater.exe",
+        "C:\\Program Files\\Acme Corp\\updater.exe.bak"
+      ],
+      "answer": 1,
+      "explanation": "Windows resolves unquoted paths by trying progressively longer token splits. For 'C:\\Program Files\\Acme Corp\\updater.exe', it first tries 'C:\\Program.exe' (splitting at the first space). An attacker with write access to C:\\ can place a malicious 'Program.exe' there and Windows will execute it when the service starts, before ever reaching the real updater.exe. The other paths are either not tried first or not in the expected search order."
+    },
+    {
+      "id": "ch42-q03",
+      "type": "mcq",
+      "prompt": "Pass-the-Hash works without knowing the victim's plaintext password. What authentication protocol does it exploit, and why does that protocol make hash reuse possible?",
+      "choices": [
+        "Kerberos, because Kerberos tickets contain the hash directly",
+        "NTLM, because the authentication challenge-response uses the hash itself to sign responses",
+        "LDAP, because directory queries use the hash as a lookup key",
+        "TLS, because TLS uses hashes for certificate validation"
+      ],
+      "answer": 1,
+      "explanation": "NTLM authentication works by having the server send a random challenge; the client responds with the challenge encrypted using the NTLM hash. The hash itself is the authentication secret, not the plaintext password. An attacker who possesses the hash can produce the correct response without knowing the password. Kerberos is different — it uses tickets, not hash-based challenge-response. LDAP and TLS don't work this way."
+    },
+    {
+      "id": "ch42-q04",
+      "type": "mcq",
+      "prompt": "What makes a Golden Ticket more dangerous than a regular stolen Kerberos TGT?",
+      "choices": [
+        "Golden Tickets are encrypted with AES-256, making them impossible to detect",
+        "Golden Tickets are forged using the KRBTGT master key, allowing any user, any privilege level, and any expiration date — and they survive victim password resets",
+        "Golden Tickets bypass the domain controller entirely, so they cannot be revoked",
+        "Golden Tickets are only valid for domain admin accounts, limiting their use"
+      ],
+      "answer": 1,
+      "explanation": "A Golden Ticket is signed with the KRBTGT hash — the Kerberos master key. This lets the attacker forge a TGT for any user with any privileges and any validity period. Because the domain controller can't distinguish a forged ticket from a real one (both are correctly signed with KRBTGT), the attacker maintains access even after victim passwords are reset. KRBTGT must be rotated twice to invalidate existing Golden Tickets. They don't bypass the DC — they fool it."
+    },
+    {
+      "id": "ch42-q05",
+      "type": "mcq",
+      "prompt": "Kerberoasting requires which minimum level of privilege in the target Active Directory domain?",
+      "choices": [
+        "Domain Administrator",
+        "Local Administrator on any domain-joined machine",
+        "Any valid domain user account",
+        "SYSTEM on the domain controller"
+      ],
+      "answer": 2,
+      "explanation": "Any authenticated domain user can request Kerberos service tickets for any service registered in the domain — this is by design in Kerberos. Kerberoasting exploits this by requesting service tickets for service accounts and cracking them offline. No elevation is required. This makes Kerberoasting accessible to an attacker who has compromised even a low-privilege employee account."
+    },
+    {
+      "id": "ch42-q06",
+      "type": "short",
+      "prompt": "Explain what 'living off the land' means in post-exploitation and why it makes detection harder than detecting custom malware tools.",
+      "answer": "Living off the land means using built-in operating system tools — PowerShell, WMI, PsExec, RDP, SMB administrative shares — for malicious activity rather than deploying custom attacker-written tools. It's harder to detect because these tools are also used by legitimate administrators for the same tasks. Antivirus and signature-based detection won't flag PsExec or PowerShell just for existing. Effective detection requires behavioral analysis — who is using the tool, from where, to which destination, at what time, in what sequence — rather than just what tool is running.",
+      "explanation": "A good answer distinguishes between signature detection (won't fire on built-in tools) and behavioral detection (contextual anomaly), and explains why the attacker's use of native tools creates ambiguity."
+    },
+    {
+      "id": "ch42-q07",
+      "type": "mcq",
+      "prompt": "A security analyst sees Windows Event ID 4624 (successful logon) with Logon Type 3 (network logon) and NTLM authentication from a finance workstation to a server that it has never connected to before. The account is a domain admin account. What should the analyst suspect?",
+      "choices": [
+        "A scheduled backup job ran on the finance workstation",
+        "Possible Pass-the-Hash lateral movement using a domain admin credential",
+        "A normal roaming profile synchronization event",
+        "A Windows Update download in progress"
+      ],
+      "answer": 1,
+      "explanation": "A domain admin account authenticating via NTLM (not Kerberos, which is the default for domain accounts) from an unexpected source machine to a server it's never accessed is a high-suspicion indicator of Pass-the-Hash. Legitimate admin activity typically uses Kerberos in a domain environment. Backup jobs, profile sync, and Windows Update don't generate NTLM network logons from finance workstations to arbitrary servers."
+    },
+    {
+      "id": "ch42-q08",
+      "type": "short",
+      "prompt": "What is DCSync and what specific Active Directory right does an account need for an attacker to misuse it?",
+      "answer": "DCSync abuses Active Directory's domain controller replication protocol (Directory Replication Service, DRS). Domain controllers use this protocol to synchronize their databases. An account granted the 'Replicating Directory Changes' and 'Replicating Directory Changes All' rights can issue DRS replication requests, causing the domain controller to respond with all users' NTLM hashes and Kerberos credentials. Attackers with these rights (which are sometimes granted too broadly) can extract the entire domain's credential database without ever running code on the domain controller. The attacker's tool mimics a domain controller pulling a sync.",
+      "explanation": "A good answer names the specific replication rights required, explains the mechanism (mimicking a domain controller), and notes the significance of not needing to run code on the DC itself."
+    },
+    {
+      "id": "ch42-q09",
+      "type": "mcq",
+      "prompt": "What does Microsoft Credential Guard protect and which attack technique does it specifically prevent?",
+      "choices": [
+        "It encrypts the hard drive and prevents ransomware from encrypting user files",
+        "It isolates LSASS credentials in a hardware-enforced enclave, preventing Mimikatz-style memory extraction and thus blocking freshly harvested Pass-the-Hash attacks",
+        "It blocks all NTLM authentication, forcing Kerberos use",
+        "It prevents domain admin accounts from logging into non-privileged workstations"
+      ],
+      "answer": 1,
+      "explanation": "Credential Guard uses virtualization-based security to run LSASS in an isolated virtual machine that even SYSTEM-level code cannot access. This prevents tools like Mimikatz from reading credentials from LSASS memory. Without extractable hashes or tickets, Pass-the-Hash and Pass-the-Ticket from freshly dumped credentials become infeasible. It doesn't block NTLM entirely, encrypt drives, or restrict account login locations."
+    },
+    {
+      "id": "ch42-q10",
+      "type": "lab",
+      "prompt": "On your own Linux machine (or a Linux VM), run the command: find / -perm -4000 -type f 2>/dev/null\n\nThis lists all SUID files. Compare the output against a reference list of expected SUID binaries for your distribution (your distribution's security documentation or a quick web search for 'expected SUID binaries [distro name]'). Note any entries that seem unusual or unnecessary. Do not attempt to exploit them — just practice the identification step.",
+      "answer": "You should see a list of binaries with the SUID bit set — typically including passwd, su, sudo, ping, and a few others depending on your distribution. Any binary outside your distribution's expected SUID list — especially text editors, scripting interpreters, or archive tools — is worth investigating. Removing unnecessary SUID bits with chmod u-s [binary] (as root) reduces the attack surface.",
+      "explanation": "This exercise practices the defensive audit step that would catch a misconfigured SUID binary before an attacker exploits it. It's safe on your own system and teaches you what 'normal' looks like as a baseline for detecting anomalies."
+    },
+    {
+      "id": "ch42-q11",
+      "type": "mcq",
+      "prompt": "Why must the KRBTGT password be rotated TWICE (not once) to invalidate Golden Tickets?",
+      "choices": [
+        "Because Active Directory stores two copies of every password by design",
+        "Because Kerberos encrypts tickets with both the current and previous KRBTGT hash for compatibility, so both must be rotated",
+        "Because domain controllers need 24 hours to propagate a single password change",
+        "Because Golden Tickets are cached locally and require two reboots to clear"
+      ],
+      "answer": 1,
+      "explanation": "Active Directory stores both the current and previous KRBTGT password, and accepts tickets encrypted with either. A Golden Ticket forged with the old KRBTGT hash remains valid after one rotation because the previous hash is still accepted. After the second rotation, the old hash is discarded and any tickets encrypted with it are rejected. Golden Tickets cached locally are not an issue — it's the domain controller's acceptance that matters."
+    },
+    {
+      "id": "ch42-q12",
+      "type": "short",
+      "prompt": "A security team wants to detect Kerberoasting activity in their Active Directory environment. Describe two complementary detection strategies.",
+      "answer": "First, monitor domain controller Kerberos event logs for unusual service ticket request patterns: a single user account requesting RC4-encrypted service tickets (RC4-HMAC, the weaker encryption that older service accounts use) for many different services within a short time window is the signature of automated Kerberoasting. Second, create one or more honey service accounts — fake service accounts with a weak-looking name and a monitored SPN (Service Principal Name) — that no legitimate service ever uses. Any Kerberos ticket request for these honey accounts is a high-confidence indicator of Kerberoasting, since no legitimate user should be requesting tickets for a nonexistent service.",
+      "explanation": "A strong answer identifies both a pattern-based detection method (anomalous volume of RC4 service ticket requests) and an indicator-based method (honey account), and explains why each works mechanistically."
+    },
+    {
+      "id": "ch42-q13",
+      "type": "mcq",
+      "prompt": "An attacker with local admin rights on one workstation wants to move laterally to a file server using built-in Windows tools. Which combination of technique and tool represents a typical 'living off the land' approach?",
+      "choices": [
+        "Deploy a custom compiled backdoor over FTP",
+        "Use PsExec with valid domain credentials to remotely start a command prompt on the file server",
+        "Exploit a buffer overflow in the file server's SMB stack",
+        "Send a spear-phishing email to the file server administrator"
+      ],
+      "answer": 1,
+      "explanation": "PsExec is a legitimate SysInternals utility that uses SMB and the Windows Service Control Manager to execute commands on remote systems with valid credentials. It's a built-in-adjacent, widely available Windows administration tool — using it constitutes living off the land because it blends with legitimate admin activity. Deploying a custom backdoor is the opposite of LotL. Exploiting a buffer overflow is an exploitation technique, not lateral movement. Phishing is an initial access technique."
+    },
+    {
+      "id": "ch42-q14",
+      "type": "short",
+      "prompt": "Describe how Sysmon can improve detection of post-exploitation activity in a Windows environment, and name two specific Sysmon event IDs relevant to catching lateral movement or credential theft.",
+      "answer": "Sysmon (System Monitor) is a free Sysinternals tool that provides rich telemetry not available in standard Windows event logs. It logs process creation with full command lines, network connections with process attribution, registry modifications, driver loads, and — critically for this chapter — process access events. Event ID 10 (ProcessAccess) logs when one process opens a handle to another process's memory, which is exactly what Mimikatz does when reading LSASS. Event ID 3 (NetworkConnect) logs every outbound network connection with the originating process name and destination IP, making unusual lateral connections (like a user workstation connecting to administrative shares on servers it normally doesn't reach) immediately visible. Combining Sysmon telemetry with a SIEM (Chapter 47) creates an alerting capability for the specific behaviors attackers use.",
+      "explanation": "A good answer names specific event IDs and explains the concrete attacker behavior each catches, not just 'Sysmon logs things.' The connection to SIEM and Chapter 47 shows understanding of how telemetry becomes defense."
+    }
+  ]
+}

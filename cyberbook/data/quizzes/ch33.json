@@ -1,0 +1,151 @@
+{
+  "chapter": "ch33",
+  "questions": [
+    {
+      "id": "ch33-q01",
+      "type": "mcq",
+      "prompt": "An employee receives an email claiming to be from their CEO saying: 'I'm in a board meeting and cannot talk. Wire $85,000 to this account number for the acquisition closing today — this is time sensitive and confidential. Do not discuss with anyone.' Which social engineering principles are at work?",
+      "choices": [
+        "Liking and reciprocity only",
+        "Authority, urgency, and isolation from verification",
+        "Scarcity and baiting",
+        "Fear of missing out and pretexting about a competitor"
+      ],
+      "answer": 1,
+      "explanation": "This is a classic Business Email Compromise scenario. It exploits authority (the CEO), urgency ('time sensitive'), and deliberately instructs the target not to verify ('do not discuss with anyone') — removing the most effective defense. Recognizing all three at once is key to identifying BEC."
+    },
+    {
+      "id": "ch33-q02",
+      "type": "mcq",
+      "prompt": "You receive a call from what appears on your screen to be your bank's fraud prevention number. The caller says there are suspicious charges on your account and asks for your full card number, expiration date, CVV, and online banking password to 'verify your identity.' What should you do?",
+      "choices": [
+        "Provide the information — the number matches your bank so it must be legitimate",
+        "Provide everything except the CVV",
+        "Hang up and call your bank back using the number on the back of your card or the bank's official website",
+        "Ask the caller to email you a confirmation before providing anything"
+      ],
+      "answer": 2,
+      "explanation": "Caller ID can be spoofed — a matching number does not prove the caller is who they claim. Real bank fraud departments never need your full card number, CVV, or online banking password over the phone. The correct response is to end the call and contact your bank through a trusted channel you initiate yourself."
+    },
+    {
+      "id": "ch33-q03",
+      "type": "mcq",
+      "prompt": "What distinguishes spear phishing from generic phishing?",
+      "choices": [
+        "Spear phishing only happens by phone, not by email",
+        "Spear phishing targets financial institutions specifically",
+        "Spear phishing is crafted for a specific individual using researched personal and organizational details to increase believability",
+        "Spear phishing always involves malicious attachments rather than links"
+      ],
+      "answer": 2,
+      "explanation": "Spear phishing is defined by its targeted, researched nature. Where generic phishing sends identical messages to millions of people, spear phishing is customized for a specific person — referencing real colleagues, projects, and organizational details gathered through OSINT. This dramatically increases the success rate."
+    },
+    {
+      "id": "ch33-q04",
+      "type": "mcq",
+      "prompt": "An employee finds a USB drive in the company parking lot labeled 'Employee Performance Reviews 2025.' They plug it into their work laptop to see what is on it. This is an example of which technique?",
+      "choices": [
+        "Vishing",
+        "Tailgating",
+        "Baiting",
+        "Pretexting"
+      ],
+      "answer": 2,
+      "explanation": "This is baiting — an attack that places a physical lure (the labeled USB drive) and relies on the victim's curiosity to complete the attack. The victim's own action (plugging in the drive) delivers the malware. The label is chosen specifically to maximize curiosity about the contents."
+    },
+    {
+      "id": "ch33-q05",
+      "type": "mcq",
+      "prompt": "Why is multi-factor authentication (MFA) an effective technical backstop against phishing, even after credentials are stolen?",
+      "choices": [
+        "MFA prevents phishing emails from reaching the user's inbox",
+        "MFA encrypts the password so it cannot be captured by a fake website",
+        "MFA requires a second factor the attacker typically does not have, so stolen credentials alone are not enough to log in",
+        "MFA detects when the login is from an unusual location and blocks it automatically"
+      ],
+      "answer": 2,
+      "explanation": "MFA adds a second factor beyond the password. Even if a phishing site captures the username and password perfectly, the attacker still cannot complete the login without the second factor — a phone-based code, a hardware key, etc. This is why MFA is one of the highest-impact defenses against credential phishing."
+    },
+    {
+      "id": "ch33-q06",
+      "type": "mcq",
+      "prompt": "An attacker calls an IT help desk, claims to be a traveling employee named Alex Thompson (found in the company directory), and asks for a password reset because they are locked out. The best help desk response is to:",
+      "choices": [
+        "Reset the password if the caller can confirm the employee's department and manager name",
+        "Reset the password only if the caller provides the last four digits of their employee ID",
+        "Verify the caller's identity through a separate, out-of-band channel — such as calling Alex's known phone number — before performing any account changes",
+        "Ask the caller to email a formal request, then reset the password if the email address looks correct"
+      ],
+      "answer": 2,
+      "explanation": "Information like department name and manager can easily be found through OSINT (LinkedIn, company website). An employee ID may be guessable or available through the same sources. Out-of-band verification — calling a number on record for the real Alex Thompson, not a number the caller provides — confirms identity through a channel the attacker cannot easily spoof."
+    },
+    {
+      "id": "ch33-q07",
+      "type": "short",
+      "prompt": "Explain in your own words why 'the email looks professionally written and has no spelling errors' is no longer a reliable way to distinguish legitimate email from phishing.",
+      "answer": "Historically, phishing emails were often written by non-native English speakers and contained grammatical errors that served as a warning sign. Modern generative AI tools can produce grammatically perfect, contextually appropriate text at nearly zero cost. Attackers can now generate high-quality phishing content in bulk. Writing quality is therefore no longer a reliable filter — suspicious signals like urgency, unexpected requests, and mismatched sender addresses remain more reliable than prose quality alone.",
+      "explanation": "A strong answer identifies the historical basis of the heuristic, the specific change (AI-generated text), and what remains reliable as an alternative signal. This connects to the chapter's discussion of AI-enhanced social engineering."
+    },
+    {
+      "id": "ch33-q08",
+      "type": "short",
+      "prompt": "A company's CFO receives an email that appears to come from the CEO's actual email address, asking to wire $200,000 urgently for a confidential acquisition. Explain two separate defenses the company could have had in place that would each independently have prevented this from succeeding.",
+      "answer": "First, a mandatory out-of-band verification policy for all wire transfers above a threshold amount: the CFO would be required to call the CEO on a known phone number to confirm any transfer request before processing, regardless of how legitimate the email appears. Second, multi-person approval for large transfers: requiring a second authorized approver means a single manipulated person cannot authorize the transaction. Either control independently breaks the attack.",
+      "explanation": "Good answers focus on procedural controls (out-of-band verification, dual authorization) rather than purely technical controls, since BEC attacks often succeed even when email security is solid. Both controls are independently sufficient — layered defenses mean either one would have worked."
+    },
+    {
+      "id": "ch33-q09",
+      "type": "lab",
+      "prompt": "Search your own name and your employer's or school's name in a search engine. Then look up your name on LinkedIn if you have a profile. Write down: (1) what information is publicly visible that an attacker could use to craft a convincing spear phishing message targeting you, and (2) one piece of information you could remove or reduce to lower your OSINT exposure. This is reconnaissance of yourself — the same research an attacker would do before targeting you.",
+      "answer": "You might find your employer, job title, colleagues' names, projects you have worked on, your educational background, interests, and possibly your general location. A convincing spear phishing message could reference a specific colleague by name, a recent project, or a plausible work scenario. To reduce exposure: consider making your LinkedIn profile visible only to connections, removing specific project names or technology tool endorsements, and reviewing what information appears in your public social media profiles.",
+      "explanation": "This lab teaches OSINT through the experience of being the target. The goal is not to make students paranoid but to make them aware of what is publicly visible and to build the habit of evaluating public information from an attacker's perspective. It directly supports understanding of spear phishing preparation."
+    },
+    {
+      "id": "ch33-q10",
+      "type": "mcq",
+      "prompt": "Which of the following email signals is the MOST reliable indicator that a message may be a phishing attempt?",
+      "choices": [
+        "The email contains a logo that looks like a well-known company",
+        "The email was sent at an unusual hour",
+        "The actual sender domain in the email address does not match the organization being impersonated",
+        "The email contains a hyperlink"
+      ],
+      "answer": 2,
+      "explanation": "The actual sender domain — the part after the @ sign in the real email address, not the display name — is one of the most reliable phishing signals. Legitimate banks do not send from apple-security-alert.net. Display names, logos, and even writing quality can be faked easily. Unusual send times and links alone are not indicators; both appear in legitimate email regularly."
+    },
+    {
+      "id": "ch33-q11",
+      "type": "mcq",
+      "prompt": "What is the primary reason that security awareness training alone is insufficient as an organization's only defense against social engineering?",
+      "choices": [
+        "Training is too expensive for most organizations to run",
+        "Employees forget training within days",
+        "Even well-trained people will sometimes be deceived; technical controls and procedures provide backstops when humans make mistakes",
+        "Social engineering only works on employees who have never received training"
+      ],
+      "answer": 2,
+      "explanation": "Attackers need to succeed only once; defenders need to succeed every time. Even experienced, security-trained people can be deceived by a well-crafted attack under the right circumstances. Technical backstops — MFA, email authentication, out-of-band verification procedures — catch successful social engineering attempts before they become successful breaches."
+    },
+    {
+      "id": "ch33-q12",
+      "type": "short",
+      "prompt": "A security-aware colleague tells you: 'I don't worry about phishing because I always check that there's a padlock icon in my browser before entering any credentials.' Explain why this reasoning is flawed.",
+      "answer": "The padlock icon (a TLS/HTTPS connection) confirms that the communication between your browser and the server is encrypted — it does not verify that the server is legitimate. Attackers can and do obtain valid TLS certificates for their fake websites, meaning a phishing site can display a padlock just as legitimately as the real site. HTTPS means 'encrypted,' not 'trustworthy.' You should verify the full domain name, not just the presence of a padlock.",
+      "explanation": "This is a very common misconception. TLS (Chapter 18) provides encryption, not authentication of the site's legitimacy. Certificate Authorities do issue certificates to malicious domains. The full domain name — not just the protocol indicator — is what must be verified. This connects the TLS concepts from Part II to practical phishing defense."
+    },
+    {
+      "id": "ch33-q13",
+      "type": "lab",
+      "prompt": "Go to HaveIBeenPwned.com (a free, legitimate service run by security researcher Troy Hunt) and enter your email address. Review the list of data breaches your email appears in. For each breach that included passwords, consider: if you were still using that same password anywhere today, an attacker performing credential stuffing could use it. Document which accounts you should change passwords on, and enable MFA on at least one account you care about. This is a real, practical security improvement on your own accounts.",
+      "answer": "HaveIBeenPwned will show you which data breaches have included your email address and what types of data were exposed. For any breach that included passwords, you should change your password on that service (if you still use it) and on any other account where you may have reused the same password. Enabling MFA on important accounts (email, banking, work accounts) means that even if a password is compromised, the account remains protected.",
+      "explanation": "This lab provides immediate, practical value: the student discovers real exposure, takes real defensive action, and experiences why password reuse is dangerous. It connects to Chapter 24 (authentication), Chapter 32 (credential stuffing botnets), and the social engineering chapter's emphasis on credential harvesting as a phishing goal."
+    },
+    {
+      "id": "ch33-q14",
+      "type": "short",
+      "prompt": "Describe the organizational culture change that makes verification behavior socially normal rather than seen as obstructionist, and explain why it matters for social engineering defense.",
+      "answer": "Organizations should explicitly communicate — through policy, leadership example, and reinforced norms — that pausing to verify unusual requests is not a sign of distrust or obstruction but is the correct professional behavior. Leaders should model this by welcoming verification requests directed at them. Managers should praise employees who catch and report suspected social engineering attempts. When employees fear that questioning an urgent request will make them look unhelpful or get them in trouble, the social pressure that attackers rely on is amplified. A culture that reverses this makes verification the default response to unusual requests, removing the social leverage attackers depend on.",
+      "explanation": "A complete answer identifies both the problem (social pressure discourages verification) and the solution (culture change that reframes verification as correct behavior). Mentioning leadership modeling and explicit policy communication shows understanding that culture change requires both messaging and reinforcement."
+    }
+  ]
+}
