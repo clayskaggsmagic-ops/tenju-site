@@ -1,0 +1,157 @@
+{
+  "chapter": "ch43",
+  "questions": [
+    {
+      "id": "ch43-q01",
+      "type": "mcq",
+      "prompt": "A network analyst notices that a workstation is making HTTPS connections to the same external IP address every 47 to 73 seconds, continuously for the past six hours. No user is logged into the machine. What does this traffic pattern most likely indicate?",
+      "choices": [
+        "A background software update service checking for patches",
+        "A C2 implant beaconing with jitter to avoid detection",
+        "A legitimate application performing health checks on a cloud service",
+        "A misconfigured browser repeatedly retrying a failed connection"
+      ],
+      "answer": 1,
+      "explanation": "The combination of regular but slightly randomized interval (jitter), no user logged in, six hours of continuous activity, and consistent destination is the hallmark of an implant's sleep-and-callback loop with jitter. Software updates typically run at scheduled times, not continuously for hours. Health checks for legitimate cloud services would be documented by the software vendor. A retrying browser wouldn't jitter its retry interval or run for six hours without a user session."
+    },
+    {
+      "id": "ch43-q02",
+      "type": "mcq",
+      "prompt": "A DNS resolver log shows a workstation making 3,800 DNS queries in one hour to subdomains of 'syncsvc-updates.net', each subdomain being a 40-character string of random-looking characters. All queries return NXDOMAIN or odd TXT records. What is most likely happening?",
+      "choices": [
+        "A domain generation algorithm running as the machine searches for its C2 server",
+        "DNS tunneling being used as a C2 or exfiltration channel",
+        "A misbehaving application caching DNS incorrectly",
+        "A security scanner performing DNS enumeration"
+      ],
+      "answer": 1,
+      "explanation": "High-entropy 40-character subdomain labels are characteristic of base64 or hex-encoded data — the signature of DNS tunneling. 3,800 queries in one hour is dramatically more than normal DNS activity. The consistent parent domain and varying high-entropy subdomains match the tunneling pattern exactly. DGA traffic would vary the parent domain entirely. A misbehaving app wouldn't encode data in subdomains. A security scanner would query known hosts, not random-looking subdomains."
+    },
+    {
+      "id": "ch43-q03",
+      "type": "mcq",
+      "prompt": "An attacker successfully installs an implant on a Windows server. To ensure it survives the next reboot, they add an entry pointing to the implant executable in the HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Run registry key. What category of MITRE ATT&CK technique is this?",
+      "choices": [
+        "Defense Evasion (TA0005)",
+        "Persistence via Boot or Logon Autostart Execution (T1547)",
+        "Credential Access (TA0006)",
+        "Initial Access (TA0001)"
+      ],
+      "answer": 1,
+      "explanation": "Registry Run keys are a sub-technique of T1547 (Boot or Logon Autostart Execution) under the Persistence tactic (TA0003). Specifically, HKCU Run keys are T1547.001. Defense Evasion covers hiding activity, not autostart. Credential Access covers stealing credentials. Initial Access covers how an attacker first enters the environment — this is post-compromise persistence."
+    },
+    {
+      "id": "ch43-q04",
+      "type": "mcq",
+      "prompt": "Why are WMI event subscriptions considered a stealthier persistence mechanism than Registry Run keys on Windows?",
+      "choices": [
+        "WMI subscriptions are encrypted by Windows and cannot be read by security tools",
+        "WMI subscriptions run only in kernel mode, which antivirus cannot monitor",
+        "WMI subscriptions are stored in the WMI repository database rather than well-known filesystem or registry locations, making them harder to find during manual incident response",
+        "WMI subscriptions delete themselves after triggering, leaving no artifact"
+      ],
+      "answer": 2,
+      "explanation": "WMI subscriptions are stored in the WMI object repository — a binary database at %SystemRoot%\\System32\\wbem\\repository — rather than in the obvious Run key locations or startup folders that incident responders typically check. They're not encrypted or kernel-only; security tools and EDR products can detect them. They don't delete themselves — they persist until explicitly removed."
+    },
+    {
+      "id": "ch43-q05",
+      "type": "mcq",
+      "prompt": "An attacker collects 12 GB of documents from a file server, compresses them into a password-protected archive, and uploads 150 MB per night to a cloud storage service over two months. What detection control is most likely to catch this over time?",
+      "choices": [
+        "A firewall rule blocking outbound HTTPS to cloud services",
+        "Antivirus scanning the archive file for malware signatures",
+        "DLP monitoring for unusual data volume or sensitive content patterns moving toward network egress, correlated over days",
+        "A patch management system ensuring the file server is up to date"
+      ],
+      "answer": 2,
+      "explanation": "DLP monitors for data moving toward network egress, can detect sensitive content patterns even in compressed files in some configurations, and correlates transfer volumes over time. Blocking HTTPS to cloud services would break legitimate business workflows. Antivirus doesn't detect data exfiltration — it detects malware signatures, and a password-protected archive of legitimate documents has no signature. Patching doesn't detect ongoing exfiltration."
+    },
+    {
+      "id": "ch43-q06",
+      "type": "short",
+      "prompt": "An attacker uses domain fronting to disguise their C2 traffic. Explain mechanistically how this technique works and why the network monitoring team sees traffic to a legitimate domain.",
+      "answer": "Domain fronting routes C2 traffic through a CDN that hosts thousands of customers including legitimate websites. The implant establishes a TLS connection using a benign domain's certificate as the outer envelope — the TLS SNI field (which is visible to network monitoring before encryption) shows the legitimate domain. Inside the encrypted TLS session, the HTTP Host header specifies the attacker's C2 domain, also hosted on the same CDN. Network monitoring tools see only the outer TLS handshake with the legitimate domain — the inner Host header is inside the encrypted tunnel. The CDN reads the inner Host header and routes the connection to the attacker's C2 server.",
+      "explanation": "A good answer distinguishes the outer TLS envelope (visible to monitoring) from the inner HTTP routing (hidden inside encryption), and explains the CDN's role in routing based on the Host header the monitoring team cannot see."
+    },
+    {
+      "id": "ch43-q07",
+      "type": "mcq",
+      "prompt": "An attacker clears the Windows Security event log on a compromised server. A defender reviews the incident the next morning. Why might the clearing not destroy all the evidence of what happened?",
+      "choices": [
+        "Windows automatically backs up event logs to a hidden partition",
+        "Event logs were forwarded in real time to a centralized SIEM before they were cleared, and the clearing action itself generated an event that was also forwarded",
+        "Microsoft encrypts all event logs and stores copies in the cloud by default",
+        "The Security log cannot be cleared by any user, including administrators"
+      ],
+      "answer": 1,
+      "explanation": "If logs are forwarded in real time to a SIEM, the forwarded copies exist on a system the attacker doesn't control and cannot erase. The clearing action generates Windows Event ID 1102 (Security log cleared), which is forwarded before the clear completes. Windows does not auto-backup logs to a hidden partition or Microsoft's cloud by default. The Security log can be cleared by accounts with the 'Manage Auditing and Security Log' privilege."
+    },
+    {
+      "id": "ch43-q08",
+      "type": "short",
+      "prompt": "Describe three distinct Linux persistence mechanisms an attacker might use to ensure their implant survives a system reboot.",
+      "answer": "First, cron job: add an entry to the user's crontab or a system cron directory that re-launches the implant at a regular interval or at boot (using @reboot). Second, systemd service unit: create a unit file in /etc/systemd/system/ or ~/.config/systemd/user/ that starts the implant at boot and restarts it on failure, giving it the appearance of a legitimate service. Third, shell profile injection: add a command launching the implant to ~/.bashrc, ~/.bash_profile, or /etc/profile.d/ so it starts every time a user opens a new shell session. SSH authorized_keys is a fourth option: add an attacker-controlled public key to give persistent SSH access independent of any implant.",
+      "explanation": "A complete answer names at least three mechanisms, explains where each stores its configuration, and explains the trigger (boot, login, shell start). Understanding the storage location matters for defenders who need to look for these during incident response."
+    },
+    {
+      "id": "ch43-q09",
+      "type": "mcq",
+      "prompt": "What is the primary advantage of exfiltrating data to a legitimate cloud storage service (like Dropbox or Google Drive) versus exfiltrating to an attacker-owned server?",
+      "choices": [
+        "Cloud services provide faster upload speeds",
+        "Cloud storage is more secure for the attacker's collected data",
+        "Cloud storage domains are typically on allowlists and trusted by corporate firewalls and DLP tools, making the traffic harder to flag as suspicious",
+        "Cloud services encrypt the data, preventing any inspection"
+      ],
+      "answer": 2,
+      "explanation": "Legitimate cloud storage services are trusted business tools — their domains appear on corporate allowlists, employees legitimately use them, and DLP rules often exclude them or require much higher confidence to alert on. Connections to an attacker-owned server with no prior history are far more likely to be flagged. Speed and encryption are not the key advantage in this context — evasion of trust-based controls is."
+    },
+    {
+      "id": "ch43-q10",
+      "type": "lab",
+      "prompt": "On your own Windows machine, open PowerShell and run: Get-ScheduledTask | Where-Object {$_.State -ne 'Disabled'} | Select-Object TaskName, TaskPath, State\n\nReview the list of active scheduled tasks. Note any tasks with unusual names, unusual task paths, or that don't correspond to software you recognize. Do not modify or delete any tasks — only inventory and review. Then run: reg query HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Run\n\nReview what programs are configured to start with your user session.",
+      "answer": "You should see scheduled tasks for legitimate software — Windows Update, antivirus, backup agents, and installed applications. Any task with a random-looking name, running from a temp directory or user profile, or with an unknown executable path deserves investigation. The Run key should list programs you recognize. Unknown executables or paths to temp directories in either location would be high-priority findings.",
+      "explanation": "This exercise practices the defensive audit step of reviewing persistence locations — the same step a defender or incident responder performs. Familiarizing yourself with what 'normal' looks like on your own machine builds the baseline needed to recognize anomalies."
+    },
+    {
+      "id": "ch43-q11",
+      "type": "mcq",
+      "prompt": "An organization wants to limit C2 channel options for any malware that reaches their endpoints. Which network control is most effective at forcing all outbound traffic through inspection points?",
+      "choices": [
+        "Deploying antivirus on all endpoints",
+        "Implementing strict egress filtering that routes all outbound traffic through an inspecting proxy and blocks direct outbound connections",
+        "Enabling full-disk encryption on all workstations",
+        "Requiring multi-factor authentication for all logins"
+      ],
+      "answer": 1,
+      "explanation": "Strict egress filtering — blocking direct outbound internet connections and routing all HTTP/HTTPS through an inspecting proxy — forces all traffic through a chokepoint where it can be inspected, logged, and filtered against threat intelligence. This limits direct C2 channels to those that can tunnel through the allowed proxy. Antivirus detects known malware signatures but doesn't limit C2 channels. Full-disk encryption protects stored data but has no effect on network traffic. MFA protects authentication but doesn't limit outbound network paths."
+    },
+    {
+      "id": "ch43-q12",
+      "type": "short",
+      "prompt": "Explain what timestomping is, what forensic process it disrupts, and how a forensic investigator might still reconstruct timeline information despite it.",
+      "answer": "Timestomping modifies a file's metadata timestamps — MTIME (last modified), ATIME (last accessed), and CTIME (last status change) — using tools or system calls that allow setting arbitrary timestamp values. It disrupts forensic timeline analysis: investigators correlate file timestamps to reconstruct what happened when. A timestomped file appears to have been created years ago rather than yesterday. Investigators can partially overcome this by examining timestamps stored in multiple locations: the filesystem timestamps that were modified, the MFT (Master File Table) record on NTFS which maintains its own $MFT_MTIME and $MFT_CTIME fields (which are harder to modify simultaneously), Volume Shadow Copies or backups that preserve pre-attack state, log entries for file access events from Sysmon or security software, and application-level metadata (document properties, EXIF data) which may contain independent timestamps.",
+      "explanation": "A good answer explains what timestomping modifies, what forensic technique it disrupts, and at least two alternative timestamp sources investigators can check. This connects to incident response skills (Chapter 48)."
+    },
+    {
+      "id": "ch43-q13",
+      "type": "mcq",
+      "prompt": "A DGA-based malware sample makes DNS queries for 500 domain names in the first minute after infection. Most return NXDOMAIN. It successfully connects to the one registered domain. What detection strategy is most effective against this behavior?",
+      "choices": [
+        "Blocking all DNS queries from workstations",
+        "Maintaining a blocklist of the specific domains the malware uses",
+        "Analyzing DNS query patterns for high NXDOMAIN rates and high-entropy domain names characteristic of DGA output, using DNS analytics tools",
+        "Deploying a firewall rule blocking outbound UDP port 53"
+      ],
+      "answer": 2,
+      "explanation": "DGA detection requires pattern analysis — the volume of NXDOMAIN responses and the entropy of queried domains are the diagnostic signals. A blocklist can't keep up with the algorithmically generated domains (thousands per day) and the attacker registers new ones constantly. Blocking all DNS or all DNS over UDP would break internet connectivity for the entire organization. DNS analytics tools score query entropy and NXDOMAIN rates per source, alerting on outliers."
+    },
+    {
+      "id": "ch43-q14",
+      "type": "short",
+      "prompt": "A red team uses Cobalt Strike in an authorized penetration test. After the engagement, the security team reviews the TTPs (Tactics, Techniques, and Procedures) used. How does testing against a known C2 framework like Cobalt Strike help the organization improve its real-world defenses?",
+      "answer": "Cobalt Strike and similar frameworks are used by both red teams and real-world attackers. MITRE ATT&CK extensively documents Cobalt Strike's specific TTPs — beaconing behavior, default User-Agent strings, malleable C2 profile characteristics, persistence mechanisms, credential dumping methods. Testing against Cobalt Strike validates whether the organization's detection controls (EDR, SIEM rules, network monitoring) fire on the same behaviors real attackers use. Gaps found in the authorized test reveal exactly which detection rules are missing or misconfigured. Because real threat groups also use Cobalt Strike, the detections developed from red team testing directly improve detection of actual intrusions using the same tooling.",
+      "explanation": "A strong answer connects the red team use of known tools to real-world threat groups using the same tools, and explains how the detection coverage validated in a test translates to production defense improvement."
+    }
+  ]
+}

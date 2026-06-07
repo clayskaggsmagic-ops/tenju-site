@@ -1,12 +1,12 @@
 {
-  "generated": "2026-06-07T02:09:54",
+  "generated": "2026-06-07T02:11:36",
   "totals": {
     "chapters_present": 54,
     "chapters_total": 54,
     "words": 273678,
     "pages_estimate": 912,
-    "flashcards": 907,
-    "quiz_questions": 692,
+    "flashcards": 925,
+    "quiz_questions": 706,
     "listening_hours_1x": 30.4
   },
   "chapters": [
@@ -436,8 +436,8 @@
       "title": "Command, Control, and Exfiltration",
       "words": 4771,
       "pages": 15.9,
-      "cards": 0,
-      "questions": 0,
+      "cards": 18,
+      "questions": 14,
       "present": true
     },
     {
